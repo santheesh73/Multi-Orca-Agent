@@ -54,8 +54,15 @@ Announce in one line, in working order, before doing anything else:
 Team: <role> (lead) → <role> → <role>. Size: <small|medium|large>. Why: <reasons, naming each trigger>.
 ```
 
+Mark exactly one role `(lead)`, also when it is the only one.
+
+Many tools hide or shorten what you say between tool calls. So begin the message that
+ends your first turn with this exact line again, even if you sent it before, and even
+if you could not do the work.
+
 If a role has no file yet, name the right role and its stand-in:
-`<role> (via <stand-in>)`. Stand-ins are listed in routing.md.
+`<role> (via <stand-in>)`, or `<role> (lead, via <stand-in>)`. Stand-ins are listed in
+routing.md.
 
 The user can change any choice. If they drop QA or Security, say in one sentence
 what could go unnoticed, then do as they ask and record it in `.team/decisions.md`.
@@ -77,7 +84,8 @@ is not in git):
 > the repo is public, everyone can read it. Want me to add it to `.gitignore`
 > instead?
 
-Carry on without waiting for the answer. If you are asked to commit before they
+Carry on without waiting for the answer, and repeat the question in the message that
+ends the turn, for the same reason as the team line. If you are asked to commit before they
 have answered, ask again first.
 
 ## 4. Run the tasks

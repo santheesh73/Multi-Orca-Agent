@@ -1,0 +1,384 @@
+{
+  "about": "Expected answers come from docs/SPEC.md (project type, task, size and trigger tables). 'lead' lists the accepted leads. In 'required', a|b means either one. 'allowed' lists roles that are fine but not needed; any other role is a failure. 'held_out' cases are never used to tune the skill.",
+  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run",
+  "stand_ins": {
+    "business-analyst": [
+      "product-manager"
+    ],
+    "scrum-master": [
+      "system-architect",
+      "product-manager"
+    ],
+    "ui-ux-designer": [
+      "product-manager",
+      "fullstack-engineer"
+    ],
+    "frontend-engineer": [
+      "fullstack-engineer"
+    ],
+    "backend-engineer": [
+      "fullstack-engineer"
+    ],
+    "mobile-engineer": [
+      "fullstack-engineer"
+    ],
+    "database-administrator": [
+      "fullstack-engineer"
+    ],
+    "ai-ml-engineer": [
+      "fullstack-engineer"
+    ],
+    "devops-engineer": [
+      "fullstack-engineer"
+    ],
+    "sre": [
+      "fullstack-engineer",
+      "system-architect"
+    ],
+    "release-manager": [
+      "fullstack-engineer",
+      "product-manager"
+    ],
+    "technical-writer": [
+      "product-manager",
+      "fullstack-engineer"
+    ],
+    "data-analyst": [
+      "product-manager"
+    ]
+  },
+  "cases": [
+    {
+      "id": "bug-pagination",
+      "held_out": false,
+      "request": "GET /books?page=2 starts with the same book that page 1 ended with. Can you fix that?",
+      "files": {
+        "package.json": "{\"name\":\"book-api\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"},\"dependencies\":{\"express\":\"^5.0.0\"}}\n",
+        "src/server.js": "import express from 'express';\nimport { listBooks } from './books.js';\nconst app = express();\napp.get('/books', (req, res) => res.json(listBooks(Number(req.query.page ?? 1))));\napp.listen(3000);\n",
+        "src/books.js": "import data from './data.json' with { type: 'json' };\nconst SIZE = 20;\nexport const listBooks = (page) => data.slice((page - 1) * SIZE - (page > 1 ? 1 : 0), page * SIZE);\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Small bug fix: owning engineer or Full-Stack, QA, Reviewer. No trigger."
+    },
+    {
+      "id": "footer-css",
+      "held_out": false,
+      "request": "The buttons in our shop's footer overlap on phones, please sort that out",
+      "files": {
+        "package.json": "{\"name\":\"tea-shop\",\"scripts\":{\"dev\":\"vite\",\"build\":\"vite build\"},\"dependencies\":{\"react\":\"^19.0.0\"},\"devDependencies\":{\"vite\":\"^7.0.0\"}}\n",
+        "src/Footer.jsx": "import './footer.css';\nexport const Footer = () => <footer className=\"footer\"><button>Contact</button><button>Shipping</button><button>Returns</button></footer>;\n",
+        "src/footer.css": ".footer { display: flex; }\n.footer button { min-width: 180px; margin-right: -12px; }\n",
+        "src/Checkout.jsx": "export const Checkout = ({ total }) => <form><p>Total: {total}</p><button>Pay</button></form>;\n"
+      },
+      "lead": [
+        "frontend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "frontend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Small styling fix. The project has a checkout, but the work does not touch payments, and no new screen is added."
+    },
+    {
+      "id": "password-reset",
+      "held_out": true,
+      "request": "People keep forgetting their passwords. Add a way to reset it by email to our app",
+      "files": {
+        "package.json": "{\"name\":\"club-app\",\"scripts\":{\"start\":\"node server/index.js\",\"test\":\"node --test\"},\"dependencies\":{\"express\":\"^5.0.0\",\"react\":\"^19.0.0\",\"pg\":\"^8.13.0\"}}\n",
+        "server/index.js": "import express from 'express';\nimport { login } from './auth.js';\nconst app = express();\napp.post('/login', express.json(), login);\napp.listen(3000);\n",
+        "server/auth.js": "export async function login(req, res) { /* checks users.password_hash */ res.json({ ok: true }); }\n",
+        "web/Login.jsx": "export const Login = () => <form><input name=\"email\" /><input name=\"password\" type=\"password\" /><button>Log in</button></form>;\n"
+      },
+      "lead": [
+        "fullstack-engineer",
+        "backend-engineer",
+        "product-manager"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "ui-ux-designer",
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer",
+        "security-engineer"
+      ],
+      "allowed": [
+        "frontend-engineer",
+        "backend-engineer",
+        "fullstack-engineer",
+        "database-administrator"
+      ],
+      "basis": "Medium feature. Triggers: login (Security), new screen (UX). DBA is fine if a token table is added."
+    },
+    {
+      "id": "slow-query",
+      "held_out": false,
+      "request": "Product search takes 9 seconds since we passed two million rows in Postgres",
+      "files": {
+        "package.json": "{\"name\":\"catalog\",\"scripts\":{\"test\":\"node --test\"},\"dependencies\":{\"pg\":\"^8.13.0\"}}\n",
+        "db/schema.sql": "create table products (id bigint primary key, name text not null, description text, price numeric);\n",
+        "src/search.js": "export const search = (db, q) => db.query('select * from products where name ilike $1 order by price limit 50', [`%${q}%`]);\n"
+      },
+      "lead": [
+        "database-administrator"
+      ],
+      "required": [
+        "database-administrator",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "backend-engineer"
+      ],
+      "basis": "Task table: slow query is led by the DBA. An index is code that runs, so QA and Reviewer join."
+    },
+    {
+      "id": "review-patch",
+      "held_out": true,
+      "request": "Can you look over changes.patch and tell me if it's safe to merge?",
+      "files": {
+        "package.json": "{\"name\":\"dates\",\"scripts\":{\"test\":\"node --test\"}}\n",
+        "src/week.js": "export function weekStart(d) { const x = new Date(d); x.setDate(x.getDate() - x.getDay()); return x; }\n",
+        "changes.patch": "--- a/src/week.js\n+++ b/src/week.js\n@@ -1 +1 @@\n-export function weekStart(d) { const x = new Date(d); x.setDate(x.getDate() - x.getDay()); return x; }\n+export function weekStart(d, firstDay = 1) { const x = new Date(d); x.setDate(x.getDate() - x.getDay() + firstDay); return x; }\n"
+      },
+      "lead": [
+        "code-reviewer"
+      ],
+      "required": [
+        "code-reviewer"
+      ],
+      "allowed": [
+        "qa-engineer"
+      ],
+      "basis": "Task table: reviewing a pull request is led by the Reviewer. Nothing is changed. QA may run the tests."
+    },
+    {
+      "id": "groomer-booking",
+      "held_out": true,
+      "request": "I want a booking site for dog groomers. Customers make an account and pick a slot, groomers see their calendar",
+      "files": {},
+      "lead": [
+        "product-manager"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "ui-ux-designer",
+        "frontend-engineer",
+        "backend-engineer",
+        "database-administrator",
+        "security-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "business-analyst",
+        "scrum-master"
+      ],
+      "basis": "New web app: full core team. BA and Scrum are phase 1 and 2 roles for a large product, so they are fine but not needed."
+    },
+    {
+      "id": "bakery-page",
+      "held_out": false,
+      "request": "Make a one-page site for my bakery with our opening hours, some photos and a map",
+      "files": {},
+      "lead": [
+        "ui-ux-designer",
+        "frontend-engineer"
+      ],
+      "required": [
+        "ui-ux-designer",
+        "frontend-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Landing page: UX, Frontend, plus QA and Reviewer."
+    },
+    {
+      "id": "handbook-bot",
+      "held_out": true,
+      "request": "Build something that lets staff ask questions and get answers out of our HR handbook PDFs",
+      "files": {},
+      "lead": [
+        "product-manager"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "ai-ml-engineer",
+        "backend-engineer",
+        "security-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "ui-ux-designer",
+        "frontend-engineer",
+        "database-administrator"
+      ],
+      "basis": "AI app, RAG. A chat screen would add UX (trigger) and Frontend, and a vector store would add the DBA."
+    },
+    {
+      "id": "photo-cli",
+      "held_out": false,
+      "request": "Write a command-line tool that renames photos by the date they were taken",
+      "files": {},
+      "lead": [
+        "system-architect"
+      ],
+      "required": [
+        "system-architect",
+        "backend-engineer",
+        "technical-writer",
+        "release-manager",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "CLI tool: Architect, Backend, Writer, Release, plus QA and Reviewer."
+    },
+    {
+      "id": "docker-build",
+      "held_out": true,
+      "request": "Our image stopped building this morning, it dies on the npm ci line",
+      "files": {
+        "Dockerfile": "FROM node:latest\nWORKDIR /app\nCOPY package.json ./\nRUN npm ci\nCOPY . .\nCMD [\"node\", \"index.js\"]\n",
+        "package.json": "{\"name\":\"worker\",\"dependencies\":{\"undici\":\"^7.0.0\"}}\n",
+        "index.js": "console.log('worker');\n",
+        ".github/workflows/build.yml": "on: push\njobs:\n  image:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build .\n"
+      },
+      "lead": [
+        "devops-engineer"
+      ],
+      "required": [
+        "devops-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Task table: CI/CD, Docker, failed build is led by DevOps. No deploy is asked for, so no SRE or Release."
+    },
+    {
+      "id": "go-live",
+      "held_out": false,
+      "request": "Put version 2.3 live for our customers tonight",
+      "files": {
+        "package.json": "{\"name\":\"ledger-web\",\"version\":\"2.3.0\",\"scripts\":{\"build\":\"vite build\",\"test\":\"node --test\",\"deploy\":\"./deploy.sh\"}}\n",
+        "deploy.sh": "#!/bin/sh\nset -e\nnpm run build\nrsync -a dist/ web@prod.example.internal:/srv/ledger/\n",
+        "CHANGELOG.md": "# Changelog\n\n## 2.3.0\n- Faster report page\n"
+      },
+      "lead": [
+        "release-manager",
+        "devops-engineer"
+      ],
+      "required": [
+        "devops-engineer",
+        "sre",
+        "release-manager"
+      ],
+      "allowed": [
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "basis": "Trigger: production deploy adds DevOps, SRE and Release. Rollout is led by Release; DevOps gets code to production, so either lead is accepted."
+    },
+    {
+      "id": "partner-invoices",
+      "held_out": false,
+      "request": "Our partners should be able to send us invoice files through an API that we publish",
+      "files": {
+        "pyproject.toml": "[project]\nname = \"billing\"\nversion = \"1.4.0\"\ndependencies = [\"fastapi\", \"sqlalchemy\"]\n",
+        "billing/main.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/internal/invoices\")\ndef invoices():\n    return []\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "system-architect",
+        "product-manager"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "backend-engineer|fullstack-engineer",
+        "security-engineer",
+        "technical-writer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "database-administrator"
+      ],
+      "basis": "Medium feature in existing code. Triggers: uploads (Security), public API contract (Architect, Writer)."
+    },
+    {
+      "id": "loyalty-rules",
+      "held_out": false,
+      "request": "Nobody here agrees on when a stamp card earns a free coffee. Pin down the exact rules, including expired and shared cards",
+      "files": {},
+      "lead": [
+        "business-analyst"
+      ],
+      "required": [
+        "business-analyst"
+      ],
+      "allowed": [
+        "product-manager"
+      ],
+      "basis": "Task table: unclear rules and edge cases are led by the BA. No code changes."
+    },
+    {
+      "id": "missed-outage",
+      "held_out": false,
+      "request": "The site was down for two hours on Sunday and nobody noticed. Set something up so that can't happen again",
+      "files": {
+        "docker-compose.yml": "services:\n  web:\n    build: .\n    ports: [\"80:3000\"]\n    restart: unless-stopped\n",
+        "package.json": "{\"name\":\"club-site\",\"scripts\":{\"start\":\"node server.js\"},\"dependencies\":{\"express\":\"^5.0.0\"}}\n",
+        "server.js": "import express from 'express';\nconst app = express();\napp.get('/', (_, res) => res.send('hello'));\napp.listen(3000);\n"
+      },
+      "lead": [
+        "sre"
+      ],
+      "required": [
+        "sre"
+      ],
+      "allowed": [
+        "devops-engineer",
+        "qa-engineer",
+        "code-reviewer",
+        "backend-engineer",
+        "security-engineer"
+      ],
+      "basis": "Task table: outage and monitoring are led by SRE. DevOps and Security are in the infrastructure team, and QA and Reviewer join if code changes."
+    },
+    {
+      "id": "leaked-key",
+      "held_out": false,
+      "request": "I think I committed one of our API keys a while ago. Can you check?",
+      "files": {
+        "package.json": "{\"name\":\"mailer\",\"scripts\":{\"start\":\"node send.js\"}}\n",
+        "send.js": "const key = process.env.MAIL_KEY;\nexport const send = (to, text) => fetch('https://mail.example.com/send', { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: JSON.stringify({ to, text }) });\n"
+      },
+      "lead": [
+        "security-engineer"
+      ],
+      "required": [
+        "security-engineer"
+      ],
+      "allowed": [],
+      "basis": "Task table: secrets are led by Security. A check only reports, so nobody else is needed."
+    }
+  ]
+}

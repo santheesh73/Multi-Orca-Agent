@@ -25,8 +25,10 @@ work out which engineer owns the code.
 | CLI tool, library | system-architect, backend-engineer, technical-writer, release-manager |
 | Infrastructure | devops-engineer, sre, security-engineer |
 
-Drop a role from the row if it would have nothing to produce, for example the
-database-administrator when nothing is stored.
+Keep every role in the row. Drop one only when the thing it works on does not exist
+in this product, for example the database-administrator when nothing is stored. "The
+job is small" or "that can come later" is not a reason. A tool or library always has
+usage instructions and a version, so its technical-writer and release-manager stay.
 
 ## 3. Task and lead
 
@@ -97,6 +99,10 @@ technical-writer, data-analyst.
 Apply the table in SKILL.md. A trigger adds roles even to a Small job. It matches
 what the work changes, not every topic the project contains: a colour change in a
 shop does not touch payments.
+
+Personal data means data about people that the product stores, sends, or shows to
+someone else. A tool that only handles its user's own files on their own machine does
+not count.
 
 ## 6. Stand-ins
 
