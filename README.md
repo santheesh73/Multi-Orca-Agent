@@ -46,7 +46,7 @@ one it has.
 
 | Tool | Status |
 |---|---|
-| Claude Code | Tested, see [the results](evals/RESULTS.md) |
+| Claude Code | Tested once, not yet complete: see [the results](evals/RESULTS.md) |
 | Codex | Untested |
 | Cursor | Untested |
 
