@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Check a project's .team/ folder: state.json and the handoff files.
+
+Usage: python3 check_team.py [project-folder]     (default: current folder)
+
+Optional helper. Needs only Python 3.8+. Reads files, changes nothing, and makes
+no network calls. Exit code 0 = no problems, 1 = problems, 2 = no .team folder.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROLES = set(
+    "product-manager business-analyst scrum-master system-architect ui-ux-designer "
+    "frontend-engineer backend-engineer fullstack-engineer mobile-engineer "
+    "database-administrator ai-ml-engineer qa-engineer code-reviewer "
+    "security-engineer devops-engineer sre release-manager technical-writer "
+    "data-analyst supervisor".split()
+)
+CHOICES = {
+    "schema": [1],
+    "mode": ["solo", "subagent", "parallel"],
+    "size": ["small", "medium", "large"],
+    "phase": ["plan", "design", "build", "verify", "ship", "support", "done"],
+}
+APPROVALS = {"plan", "design", "ship"}
+APPROVAL_VALUES = ["pending", "approved", "skipped"]
+TASK_FIELDS = {"id", "role", "status", "depends_on", "owns", "attempts"}
+TASK_STATUS = ["todo", "doing", "done", "blocked", "failed"]
+HANDOFF_STATUS = ["done", "blocked", "failed"]
+HANDOFF_SECTIONS = ["files_changed", "evidence", "open_issues"]
+
+
+def check_fields(found, wanted, where):
+    """Report fields that are missing or not part of the format."""
+    problems = [f"{where}: missing '{f}'" for f in sorted(wanted - found)]
+    return problems + [f"{where}: unknown field '{f}'" for f in sorted(found - wanted)]
+
+
+def check_state(state):
+    if not isinstance(state, dict):
+        return ["state.json: must be a JSON object"]
+    problems = check_fields(set(state), set(CHOICES) | {"approvals", "tasks"}, "state.json")
+    for field, allowed in CHOICES.items():
+        if field in state and state[field] not in allowed:
+            problems.append(f"state.json: {field} is {state[field]!r}, expected one of {allowed}")
+
+    approvals = state.get("approvals")
+    approvals = approvals if isinstance(approvals, dict) else {}
+    problems += check_fields(set(approvals), APPROVALS, "state.json approvals")
+    for name, value in approvals.items():
+        if value not in APPROVAL_VALUES:
+            problems.append(f"state.json approvals: {name} is {value!r}, expected one of {APPROVAL_VALUES}")
+
+    tasks = state.get("tasks")
+    if not isinstance(tasks, list) or not all(isinstance(t, dict) for t in tasks):
+        return problems + ["state.json: tasks must be a list of objects"]
+    status_of = {str(t.get("id")): t.get("status") for t in tasks}
+    if len(status_of) != len(tasks):
+        problems.append("state.json: two tasks share an id")
+    for task in tasks:
+        where = f"task {task.get('id')}"
+        problems += check_fields(set(task), TASK_FIELDS, where)
+        if task.get("role") not in ROLES:
+            problems.append(f"{where}: unknown role {task.get('role')!r}")
+        if task.get("status") not in TASK_STATUS:
+            problems.append(f"{where}: status is {task.get('status')!r}, expected one of {TASK_STATUS}")
+        if not isinstance(task.get("owns"), list):
+            problems.append(f"{where}: owns must be a list")
+        attempts = task.get("attempts")
+        if type(attempts) is not int or attempts < 0:
+            problems.append(f"{where}: attempts must be a whole number, 0 or more")
+        elif attempts >= 3 and task.get("status") != "failed":
+            problems.append(f"{where}: {attempts} failed attempts, so status must be 'failed' until the user decides")
+        depends_on = task.get("depends_on")
+        if not isinstance(depends_on, list):
+            problems.append(f"{where}: depends_on must be a list")
+            continue
+        for dep in map(str, depends_on):
+            if dep not in status_of:
+                problems.append(f"{where}: depends on {dep}, which does not exist")
+            elif task.get("status") in ("doing", "done") and status_of[dep] != "done":
+                problems.append(f"{where}: is {task['status']} but {dep} is {status_of[dep]}")
+    return problems
+
+
+def parse_handoff(text):
+    """Return (header fields, {section name: section text})."""
+    match = re.match(r"---\n(.*?)\n---\n(.*)", text.replace("\r\n", "\n"), re.S)
+    if not match:
+        return {}, {}
+    header = dict(re.findall(r"^(\w+):[ \t]*(.*?)[ \t]*$", match.group(1), re.M))
+    parts = re.split(r"^## +(\w+)[ \t]*$", match.group(2), flags=re.M)
+    return header, {n: body.strip() for n, body in zip(parts[1::2], parts[2::2])}
+
+
+def check_handoff(path):
+    header, sections = parse_handoff(path.read_text(encoding="utf-8"))
+    where = f"handoffs/{path.name}"
+    if not header:
+        return [f"{where}: no '---' header with task, role, status and next"]
+    problems = check_fields(set(header), {"task", "role", "status", "next"}, where)
+    if header.get("status") not in HANDOFF_STATUS:
+        problems.append(f"{where}: status is {header.get('status')!r}, expected one of {HANDOFF_STATUS}")
+    if path.name != f"{header.get('task')}-{header.get('role')}.md":
+        problems.append(f"{where}: name must be <task>-<role>.md and match the header")
+    for name in HANDOFF_SECTIONS:
+        if not sections.get(name):
+            problems.append(f"{where}: section '{name}' is missing or empty")
+    if sections.get("evidence", "").lower().strip("-* .") in ("none", "n/a", "todo", "tbd"):
+        problems.append(f"{where}: evidence is only a placeholder")
+    return problems
+
+
+def check_team(project):
+    team = Path(project) / ".team"
+    try:
+        state = json.loads((team / "state.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return ["state.json: file is missing"]
+    except ValueError as error:
+        return [f"state.json: not valid JSON ({error})"]
+    problems = check_state(state)
+    for path in sorted((team / "handoffs").glob("*.md")):
+        problems += check_handoff(path)
+    tasks = state.get("tasks") if isinstance(state, dict) else None
+    for task in tasks if isinstance(tasks, list) else []:
+        if not isinstance(task, dict) or task.get("status") != "done":
+            continue
+        path = team / "handoffs" / f"{task.get('id')}-{task.get('role')}.md"
+        if not path.is_file():
+            problems.append(f"task {task.get('id')}: done, but handoffs/{path.name} is missing")
+        elif parse_handoff(path.read_text(encoding="utf-8"))[0].get("status") != "done":
+            problems.append(f"task {task.get('id')}: done, but its handoff does not say done")
+    return problems
+
+
+def main():
+    project = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    if not (project / ".team").is_dir():
+        print(f"No .team folder in {project.resolve()}")
+        return 2
+    problems = check_team(project)
+    for problem in problems:
+        print(f"PROBLEM  {problem}")
+    print(f"{len(problems)} problem(s) found" if problems else "OK: state and handoffs are valid")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

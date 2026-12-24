@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "mode": "solo",
+  "size": "medium",
+  "phase": "build",
+  "approvals": { "plan": "approved", "design": "approved", "ship": "skipped" },
+  "tasks": [
+    { "id": "T1", "role": "product-manager", "status": "done", "depends_on": [], "owns": [".team/docs/prd.md"], "attempts": 0 },
+    { "id": "T2", "role": "system-architect", "status": "done", "depends_on": ["T1"], "owns": [".team/docs/architecture.md"], "attempts": 0 },
+    { "id": "T3", "role": "fullstack-engineer", "status": "doing", "depends_on": ["T2"], "owns": ["src/cli.js"], "attempts": 0 },
+    { "id": "T4", "role": "qa-engineer", "status": "todo", "depends_on": ["T3"], "owns": ["test/**"], "attempts": 0 },
+    { "id": "T5", "role": "code-reviewer", "status": "todo", "depends_on": ["T4"], "owns": [], "attempts": 0 }
+  ]
+}

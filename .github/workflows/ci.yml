@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  skill:
+    name: Validate the skill
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the Agent Skills validator
+        run: pip install "git+https://github.com/agentskills/agentskills@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
+      - name: Spec check
+        run: skills-ref validate skills/multi-orca-agent
+      - name: Repo rules (size, local links, role sections)
+        run: python tools/check_repo.py
+      - name: Tests for the scripts
+        run: python -m unittest discover -s evals
+
+  links:
+    name: Check web links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --max-retries 3 "**/*.md"
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  secrets:
+    name: Scan for secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Install gitleaks
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Prove the scanner catches a secret
+        run: |
+          # A random fake key, made here so it is never committed.
+          mkdir "$RUNNER_TEMP/probe"
+          echo "github_token = \"ghp_$(openssl rand -hex 18)\"" > "$RUNNER_TEMP/probe/config.txt"
+          if gitleaks dir --redact --no-banner "$RUNNER_TEMP/probe"; then
+            echo "::error::gitleaks missed the fake key"
+            exit 1
+          fi
+      - name: Scan every commit
+        run: gitleaks git --redact --no-banner .
