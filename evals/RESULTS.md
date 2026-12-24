@@ -4,8 +4,8 @@ Run on 2026-12-24 in Claude Code only, with the runners' default model, a mid-si
 Nobody has reported results for Codex or Cursor yet. Model output varies, so expect small
 differences when you repeat this.
 
-**v0.1 is not finished.** Still open: the third routing pass, a repeat of the project
-tests on the current version, and a first successful CI run.
+**v0.1 is not finished.** Still open: the third routing pass, and a repeat of the project
+tests on the current version.
 
 ## Routing: 15 requests
 
@@ -63,6 +63,9 @@ One run each. The skill changed a little after these runs, so they need repeatin
 - Mobile apps, data dashboards and prototypes in routing (the `todo` test covers a small
   app)
 - Deploying, and anything that needs the ship phase
-- CI: the workflow has not run yet. Its steps, except the web link check, were run by
-  hand and passed: the validator, the repo rules, the script tests, and the secret
-  scanner, which caught a fake key and found none in this repo's history
+
+## CI
+
+All three jobs passed on commit b2453cb: the validator with the repo rules and script
+tests, the web links, and the secret scan. The scan job first proves that the scanner
+catches a random fake key, then scans every commit.
