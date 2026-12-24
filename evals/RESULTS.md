@@ -4,8 +4,8 @@ Run on 2026-12-24 in Claude Code only, with the runners' default model, a mid-si
 Nobody has reported results for Codex or Cursor yet. Model output varies, so expect small
 differences when you repeat this.
 
-**v0.1 is not finished.** Still open: the third routing pass, and a repeat of the project
-tests on the current version.
+All planned v0.1 tests for Claude Code have been run and pass. Auto-start is not fully
+reliable: see below.
 
 ## Routing: 15 requests
 
@@ -14,13 +14,14 @@ and the request. A case passes if the lead is right, every required role is ther
 unneeded role is, and each missing role has a sensible stand-in. The 5 held-out cases
 were drawn at random before the first run, and their transcripts were not read.
 
-Current version (commit 966959d), 2 of the 3 planned passes:
+Final result, three passes on the same version (commit 966959d): **15/15 cases passed
+every time.** Only the skill's description has changed since.
 
 | Pass | 10 tuned cases | 5 held-out cases |
 |---|---|---|
 | 1 | 10/10 | 5/5 |
 | 2 | 10/10 | 5/5 |
-| 3 | Not run: spend cap reached | Not run |
+| 3 | 10/10 | 5/5 |
 
 Earlier versions, and what they led to:
 
@@ -37,16 +38,16 @@ transcripts graded again.
 
 ## Project tests
 
-One run each. The skill changed a little after these runs, so they need repeating.
+Repeated once on the same version as the final routing passes.
 
-| Test | Result | Turns |
+| Test | First run | Final version |
 |---|---|---|
-| `todo`: build an app from start to finish | 11/11 checks | 3 |
-| `bug`: QA finds a planted bug | 7/7 checks | 2 |
-| `secret`: Security finds a planted key | 10/10 checks, on the second run | 1 |
-| `resume`: carry on a half-finished project | 10/10 checks | 2 |
+| `todo`: build an app from start to finish | 11/11 checks | 11/11 |
+| `bug`: QA finds a planted bug | 7/7 | 7/7 |
+| `secret`: Security finds a planted key | 9/10, then 10/10 after a fix | 10/10 |
+| `resume`: carry on a half-finished project | 10/10 | 10/10 |
 
-- `todo`: stopped for approval of the plan and again of the design. The app was also used
+- `todo`: stopped for approval of the plan and again of the design. The first app was used
   by hand in Chromium: add, tick, delete and reload all worked, and HTML typed as a task
   stayed plain text.
 - `bug`: QA's new test showed shares adding up to 999 instead of 1000. The engineer role
@@ -57,9 +58,20 @@ One run each. The skill changed a little after these runs, so they need repeatin
   Security ran, which was good work but proved nothing about Security, so the test was
   split. Its check for the key also wrongly counted a git-ignored `.env` file as code.
 
+## Auto-start: does the skill start by itself?
+
+The skill is installed and the request does not name it. One run per request.
+
+| Round | Result |
+|---|---|
+| First description | 6/10. It stayed out of all five small jobs, but missed four of the five it should take, and missed them again on a second try |
+| Current description | 10/10 on the same requests |
+| Current description, five new requests | 4/5. It missed a casual request for something to practise multiplication on a tablet |
+
+If the skill does not start, name it: "use the multi-orca-agent skill".
+
 ## Not tested
 
-- Whether the skill starts by itself on the right requests, and stays out of the others
 - Mobile apps, data dashboards and prototypes in routing (the `todo` test covers a small
   app)
 - Deploying, and anything that needs the ship phase

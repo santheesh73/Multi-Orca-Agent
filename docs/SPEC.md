@@ -265,5 +265,7 @@ Changes:
    CI after the first push. Don't mark it as passing until that run has been
    seen.
 
+Later the same day the owner raised the usage cap for v0.1 test runs from $10 to $14.
+
 Checkpoint: after the six role files are written, show the owner SKILL.md,
 routing.md and one role file before spending usage on evals. Then stop and wait.

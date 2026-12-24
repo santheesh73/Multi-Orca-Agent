@@ -33,8 +33,9 @@ Ask for something to be built, or name the team:
 - "Get the team to review this branch."
 - "Carry on with this project." (when there is a `.team/` folder)
 
-It is meant to start by itself for new products, features and multi-step work, and stay
-out of one-line fixes and questions. You can change the team at any time. If you drop QA
+It should start by itself for new products, features and multi-step work, and stay
+out of one-line fixes and questions. It can miss a casually worded request, so name it if it
+does not start. You can change the team at any time. If you drop QA
 or Security, it tells you what could be missed, then does as you say.
 
 ## Status
@@ -46,7 +47,7 @@ one it has.
 
 | Tool | Status |
 |---|---|
-| Claude Code | Tested once, not yet complete: see [the results](evals/RESULTS.md) |
+| Claude Code | Tested, see [the results](evals/RESULTS.md) |
 | Codex | Untested |
 | Cursor | Untested |
 

@@ -6,13 +6,14 @@
 | Repo rules: size, links, role sections | `python3 tools/check_repo.py` | No |
 | The scripts themselves | `python3 -m unittest discover -s evals` | No |
 | Routing: 15 requests | `python3 evals/run_routing.py --spend-log spend.jsonl --out <folder>` | Yes |
+| Auto-start: 10 requests | `python3 evals/run_autostart.py --spend-log spend.jsonl --out <folder>` | Yes |
 | Project tests | `python3 evals/run_scenario.py <name> --spend-log spend.jsonl --out <folder>` | Yes |
 
 CI runs the first three, a web link check and a secret scan. It does not run the model
 tests, because they need a paid account. The latest results are in
 [evals/RESULTS.md](evals/RESULTS.md).
 
-The two model runners use the `claude` command. They hide this repo from the test
+The model runners use the `claude` command. They hide this repo from the test
 sessions, which needs Linux and root, and they stop before `--cap` dollars. Give the
 validator the folder path as written above: it fails on `.`.
 
