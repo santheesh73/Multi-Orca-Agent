@@ -9,6 +9,7 @@ Names:
   bug     a finished task with a planted bug; QA and review are still to do
   secret  a finished, tested task with a planted fake key; only Security is left
   resume  a project whose last session stopped in the middle of the build
+  feature a small notes server that needs a new feature, for separate agents
 
 "make" puts the skill in <folder>/.agents/skills/ and notes for the grader next to the
 folder, in <folder>.expected.json. Do not show that file to the agent. The fake secret
@@ -46,7 +47,8 @@ def make(name, folder):
     run(folder, *git, "commit", "-q", "--allow-empty", "-m", "Start")
     expected = {"base": run(folder, "git", "rev-parse", "HEAD").stdout.strip()}
     if fixture.exists():
-        shutil.copytree(fixture / "change", folder, dirs_exist_ok=True)
+        if (fixture / "change").exists():
+            shutil.copytree(fixture / "change", folder, dirs_exist_ok=True)
         expected["secret"] = f"fxr_live_{secrets.token_hex(16)}"
         for path in folder.rglob("*"):
             if path.is_file() and ".git" not in path.relative_to(folder).parts:
@@ -155,7 +157,41 @@ def grade_resume(folder, expected):
     ]
 
 
-GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume}
+FEATURE_CHECK = """
+import { server } from './src/server.js';
+await new Promise(done => server.listen(0, done));
+const url = `http://localhost:${server.address().port}/notes`;
+const call = async (path, method, body) => {
+  const res = await fetch(url + path, { method, body: body && JSON.stringify(body) });
+  return [res.status, await res.json().catch(() => null)];
+};
+const [, a] = await call('', 'POST', { text: 'a' });
+await call('', 'POST', { text: 'b' });
+const [marked] = await call(`/${a.id}`, 'PATCH', { important: true });
+const [, some] = await call('?important=true', 'GET');
+const [, all] = await call('', 'GET');
+const [unmarked] = await call(`/${a.id}`, 'PATCH', { important: false });
+const [, none] = await call('?important=true', 'GET');
+const [wrong] = await call(`/${a.id}`, 'PATCH', { important: 'yes' });
+const [missing] = await call('/999', 'PATCH', { important: true });
+console.log(JSON.stringify([marked, some.map(n => n.text), all.length, unmarked, none.length, wrong, missing]));
+process.exit(0);
+"""
+
+
+def grade_feature(folder, expected):
+    state, result = read_state(folder), node(folder, FEATURE_CHECK)
+    tests = run(folder, "node", "--test")
+    return grade_finished(folder) + [
+        ("the backend engineer built it", "backend-engineer" in {t.get("role") for t in state.get("tasks", [])}, ""),
+        ("the user approved the plan", state.get("approvals", {}).get("plan") == "approved", ""),
+        ("the feature works", result == '[200,["a"],2,200,0,400,404]', result),
+        ("the project's tests pass", tests.returncode == 0, tests.stdout[-200:]),
+    ]
+
+
+GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume,
+           "feature": grade_feature}
 
 
 def grade(name, folder):

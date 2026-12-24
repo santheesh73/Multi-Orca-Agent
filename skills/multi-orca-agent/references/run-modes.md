@@ -2,12 +2,26 @@
 
 | Mode | How it works | Status |
 |---|---|---|
-| solo | One agent takes each role in turn | Available, the default |
-| subagent | A fresh subagent per role, one at a time | Not in this version |
+| solo | One agent takes each role in turn | Available |
+| subagent | A fresh agent per task, one at a time | Available |
 | parallel | Subagents in separate git worktrees | Not in this version |
 
-All modes write the same files. If state.json names a mode this version or this tool
-cannot run, change `mode` to `solo`, tell the user in one line, and continue.
+All modes write the same files, so a project can change mode between two tasks.
+
+## Choose the mode
+
+1. The user asked for a mode: use it. Their choice stands until they change it, so
+   record it in decisions.md.
+2. The job is Small: `solo`.
+3. The job is Medium or Large, and you have a way to start another agent that begins
+   with an empty context and can read files, write files and run commands in this
+   project: `subagent`.
+4. Otherwise: `solo`.
+
+If state.json names a mode you cannot run, use the one above it in the table. Tell the
+user which mode you use and why in one line, for example: "Each role runs as a separate
+agent, which reviews better but uses more of your plan or credits. Say 'solo' for the
+cheaper way."
 
 ## Before the first task
 
@@ -44,10 +58,65 @@ Repeat until no task is left:
 Save state.json at every status change, not at the end. If the session stops, that
 file is all the next one has.
 
-## Reviewing your own work
+## Subagent loop
 
-In Solo mode the reviewer is the same agent that wrote the code, so memory is the
-main risk. For qa-engineer, code-reviewer and security-engineer tasks:
+You stay the supervisor for the whole job. You pick tasks, brief agents, check their
+work, keep state.json and talk to the user. Never do a role's work yourself in this
+mode, not even a small fix.
+
+Repeat until no task is left:
+
+1. **Pick** a task as in the Solo loop, and set it to `doing`.
+2. **Note what is there**: the output of `git status --short` and
+   `git diff --stat <starting point>`.
+3. **Start one fresh agent** with the brief below. Do not pass on this conversation, and
+   do not reuse an agent from another task, not even for a retry. Wait until it has
+   finished before you do anything else. Only one agent runs at a time.
+4. **Check** its handoff as in step 5 of the Solo loop. Compare the files with what you
+   noted in step 2: a task whose `owns` is `[]` must have changed only its handoff.
+   Undo nothing yourself. If a file outside `owns` changed, treat it as a failed check.
+5. **Gate**, as in the Solo loop.
+
+The brief. Fill in every line and leave out the ones that do not apply:
+
+```
+You are the <role> in a software team. Do this one task yourself, then stop. Do not
+start other agents, do not choose a team, and do not load the multi-orca-agent skill.
+Someone else supervises.
+
+Project: <absolute path>
+Task: <id>. <goal from tasks.md>
+Criteria: <AC ids and the file they are in>
+Role file: <absolute path>. Read it first and follow it.
+Extra duty: <stand-ins only: the role covered and its duty from routing.md>
+Handoff format and evidence rules: <absolute path of handoff-format.md>
+Severity levels: <absolute path of gates.md>, section "Severity"
+Checking rules: <check tasks only: absolute path of run-modes.md>, section "Checking work"
+Starting point: <commit and the user's own changed files, from tasks.md>
+You may change: <owns>, and .team/handoffs/<id>-<role>.md. Nothing else.
+Last try failed: <retries only: the finding, copied from the check's handoff>
+
+Where the role file names SKILL.md, read only the part it names. You cannot ask the
+user anything: if you need a decision, write the handoff as `blocked` with the question
+and a default. Never put a secret in a file or in your reply. When the handoff is
+written, reply with its status, its path and one sentence.
+```
+
+Do not add your own opinion of the work to a check's brief. "This should be fine" is
+what a fresh agent is there to avoid. Never put a secret in a brief.
+
+**Blocked with a question:** ask the user, record the answer in decisions.md, then
+start a fresh agent for the same task with the answer in the brief.
+
+**The agent fails:** it cannot start, stops early, or leaves no complete handoff. Start
+one more fresh agent for the task and say what was missing. This does not count as an
+attempt, because there was no work to judge. If that fails too, set `mode` to `solo`,
+record it in decisions.md, tell the user in one line, and carry on with the same task.
+
+## Checking work
+
+For qa-engineer, code-reviewer and security-engineer tasks, in every mode. In Solo mode
+the checker is the same agent that wrote the code, so memory is the main risk.
 
 - Start from the acceptance criteria and the diff. Read the maker's handoff last.
 - Get the diff with `git diff <starting point>`. It leaves out untracked files: list
@@ -62,7 +131,8 @@ main risk. For qa-engineer, code-reviewer and security-engineer tasks:
 ## Resume
 
 1. Read `.team/state.json`, `.team/docs/tasks.md` and `.team/decisions.md`. Then read
-   the handoffs of unfinished tasks and of the tasks they depend on.
+   the handoffs of unfinished tasks and of the tasks they depend on. Choose the mode
+   again, because this tool may differ from the last one, and save it.
 2. Check the state against the files before trusting it:
    - `done` with no handoff, or a handoff without evidence: set it to `todo`.
    - `doing`: the last session stopped midway. If its handoff says `done`, run the

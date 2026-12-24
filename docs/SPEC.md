@@ -269,3 +269,27 @@ Later the same day the owner raised the usage cap for v0.1 test runs from $10 to
 
 Checkpoint: after the six role files are written, show the owner SKILL.md,
 routing.md and one role file before spending usage on evals. Then stop and wait.
+
+## 2026-12-24: approval of the v0.2 plan
+
+1. Run mode: Medium and Large jobs use Subagent mode when the tool can start separate
+   agents. Small jobs use Solo. The user can choose either. This replaces "Solo
+   (default)" under RUN MODES.
+2. Usage cap for v0.2 test runs: $18, separate from v0.1.
+3. Pushes: `feat/v0.2` may be pushed without asking. Ask before opening a pull request,
+   merging, or pushing to any other branch.
+4. Auto-start for casually worded requests is improved in v0.2 and scored on new
+   requests that the description was not tuned to.
+
+Checkpoint: build Subagent mode and the backend-engineer role, run one small project,
+then show the owner the result and its cost. Then stop and wait.
+
+v0.2 is done when:
+1. Every v0.1 check still passes, including the four project tests in Solo mode.
+2. A small web app with a database is built with all six new roles, each task by a
+   separate agent.
+3. QA and Security catch the planted bug and the planted secret in Subagent mode.
+4. A project started in Solo mode resumes in Subagent mode, and the other way round.
+5. Without separate agents, the skill falls back to Solo mode and finishes.
+6. All 15 routing cases pass three times, and 5 new held-out cases are reported
+   separately.

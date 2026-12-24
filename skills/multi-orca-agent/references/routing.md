@@ -119,7 +119,6 @@ phase, give it one task.
 | technical-writer | product-manager | Run every command before writing it down | Docs only |
 | scrum-master | system-architect | Split work into tasks with one owner and no shared files | Architecture document |
 | frontend-engineer | fullstack-engineer | Check keyboard use, narrow screens, and error states | Application code it owns |
-| backend-engineer | fullstack-engineer | Validate input at the boundary, follow the API contract | Application code it owns |
 | mobile-engineer | fullstack-engineer | Say what could not be tested without a device | Application code it owns |
 | ai-ml-engineer | fullstack-engineer | Test with fixed sample inputs, treat model output as untrusted | Application code it owns |
 | database-administrator | fullstack-engineer | Write a way back for every migration, test it on a copy | Schemas and migrations |
