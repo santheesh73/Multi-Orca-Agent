@@ -78,10 +78,13 @@ def grade_agents(work, agents):
     ]
 
 
-def ask(prompt, first, session, work, sessions, args, spend, label):
-    """One turn. Returns the reply text, or None if the cap would be passed."""
+def ask(prompt, first, session, work, sessions, args, spend, label, before):
+    """One turn. Returns (reply or None if the cap would be passed, agents, session cost).
+
+    A resumed session reports its cost since the first turn, so subtract `before`.
+    """
     if not spend.reserve(TURN_CAP):
-        return None, []
+        return None, [], before
     tools = "Read,Write,Edit,Glob,Grep,Bash" + (",Agent" if args.agents else "")
     command = [str(EVALS / "isolate.sh"), str(work), str(sessions), "claude", "-p", prompt,
                "--model", args.model, "--session-id" if first else "--resume", session,
@@ -89,12 +92,13 @@ def ask(prompt, first, session, work, sessions, args, spend, label):
                "--tools", tools, "--allowed-tools", tools,
                "--max-budget-usd", str(TURN_CAP), "--output-format", "stream-json", "--verbose"]
     run = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    _, cost, _ = read_stream(run.stdout)
+    session_cost = read_stream(run.stdout)[1] or before
+    cost = session_cost - before
     text, agents = read_agents(run.stdout)
     spend.record(label, cost, TURN_CAP)
     (args.out / f"{label.replace(' ', '-')}.jsonl").write_text(run.stdout + run.stderr)
     print(f"--- {label}: ${cost:.2f}, {len(agents)} separate agents\n{text[-1500:]}\n", flush=True)
-    return text, agents
+    return text, agents, session_cost
 
 
 def main():
@@ -112,10 +116,10 @@ def main():
     scenario.make(args.name, work)
     sessions.mkdir()
 
-    spend, session, extra, replies, agents = Spend(args.spend_log, args.cap), str(uuid.uuid4()), [], [], []
+    spend, session, extra, replies, agents, cost = Spend(args.spend_log, args.cap), str(uuid.uuid4()), [], [], [], 0.0
     for turn in range(1, args.max_turns + 1):
         prompt = FIRST[args.name] if turn == 1 else APPROVE
-        reply, started = ask(prompt, turn == 1, session, work, sessions, args, spend, f"{args.name} turn {turn}")
+        reply, started, cost = ask(prompt, turn == 1, session, work, sessions, args, spend, f"{args.name} turn {turn}", cost)
         if reply is None:
             print("Stopped: the next turn could pass the spend cap")
             break
