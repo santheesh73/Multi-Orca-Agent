@@ -83,6 +83,8 @@ Easy to confuse:
 - qa-engineer and code-reviewer join whenever code changes. Code is anything that
   runs: application code, tests, migrations, pipelines, infrastructure. Plans and
   documents are not code; for those, the user is the reviewer.
+- Add scrum-master to a Large job when three or more build tasks need splitting, or when
+  the user asks for a breakdown. Otherwise system-architect splits the work.
 - A job that only reads or reports (a review, an audit, an analysis) needs its lead
   alone, plus triggers.
 - If qa-engineer or code-reviewer is the lead, do not add it a second time.
@@ -113,15 +115,10 @@ phase, give it one task.
 
 | Role | Stand-in | Extra duty | May edit |
 |---|---|---|---|
-| business-analyst | product-manager | Write each rule with its limits and one example per edge case | PRD |
-| ui-ux-designer | product-manager | Write the user flow: each screen, its empty, loading and error states, keyboard use | PRD |
 | data-analyst | product-manager | Define each metric: formula, source, period | PRD |
 | technical-writer | product-manager | Run every command before writing it down | Docs only |
-| scrum-master | system-architect | Split work into tasks with one owner and no shared files | Architecture document |
-| frontend-engineer | fullstack-engineer | Check keyboard use, narrow screens, and error states | Application code it owns |
 | mobile-engineer | fullstack-engineer | Say what could not be tested without a device | Application code it owns |
 | ai-ml-engineer | fullstack-engineer | Test with fixed sample inputs, treat model output as untrusted | Application code it owns |
-| database-administrator | fullstack-engineer | Write a way back for every migration, test it on a copy | Schemas and migrations |
 | devops-engineer | fullstack-engineer | Run the pipeline step locally where possible | Config and pipeline files |
 | sre | fullstack-engineer | Write the check that proves the service is healthy | Config and infrastructure files |
 | release-manager | fullstack-engineer | Version, changelog, rollback steps | Release files |

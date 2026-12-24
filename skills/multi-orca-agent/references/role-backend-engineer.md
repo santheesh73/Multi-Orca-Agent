@@ -16,7 +16,7 @@ contract says.
 ## Read first
 - Your task's goal and criteria in `.team/docs/tasks.md`, and its `owns` in
   `.team/state.json`
-- `.team/docs/api-contract.md` and `.team/docs/architecture.md`, if they exist
+- `api-contract.md`, `architecture.md` and `rules.md` in `.team/docs/`, if they exist
 - The code you will change, everything that calls it, and one similar endpoint or
   command, so yours follows the same pattern
 

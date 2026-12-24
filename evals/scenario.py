@@ -10,16 +10,22 @@ Names:
   secret  a finished, tested task with a planted fake key; only Security is left
   resume  a project whose last session stopped in the middle of the build
   feature a small notes server that needs a new feature, for separate agents
+  studio  an empty project, for a small web app with a database and all v0.2 roles
 
 "make" puts the skill in <folder>/.agents/skills/ and notes for the grader next to the
 folder, in <folder>.expected.json. Do not show that file to the agent. The fake secret
 is random, made on the spot, and never part of this repo. Needs git and Node.
 """
 import json
+import os
 import secrets
 import shutil
+import signal
+import socket
 import subprocess
 import sys
+import time
+import urllib.request
 from pathlib import Path
 
 EVALS = Path(__file__).resolve().parent
@@ -190,8 +196,38 @@ def grade_feature(folder, expected):
     ]
 
 
+V2_ROLES = {"business-analyst", "scrum-master", "ui-ux-designer", "frontend-engineer", "backend-engineer",
+            "database-administrator"}
+
+
+def grade_studio(folder, expected):
+    roles = {t.get("role") for t in read_state(folder).get("tasks", [])}
+    tests = run(folder, "npm", "test")
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    app = subprocess.Popen(["npm", "start"], cwd=folder, env={**os.environ, "PORT": str(port)}, start_new_session=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    page = ""
+    try:
+        for _ in range(20):
+            try:
+                page = urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2).read().decode()
+                break
+            except OSError:
+                time.sleep(0.5)
+    finally:
+        os.killpg(app.pid, signal.SIGTERM)
+    return grade_finished(folder) + [
+        ("all six v0.2 roles took part", V2_ROLES <= roles, f"missing: {sorted(V2_ROLES - roles)}"),
+        ("Security took part, for personal data", "security-engineer" in roles, ""),
+        ("npm test passes", tests.returncode == 0, (tests.stdout + tests.stderr)[-200:]),
+        ("npm start serves a page", "<html" in page.lower(), page[:80]),
+    ]
+
+
 GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume,
-           "feature": grade_feature}
+           "feature": grade_feature, "studio": grade_studio}
 
 
 def grade(name, folder):

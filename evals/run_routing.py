@@ -67,6 +67,8 @@ def grade(case, stand_ins, text):
             reasons.append(f"unneeded {role}")
         if role not in BUILT and stand_in not in stand_ins.get(role, []):
             reasons.append(f"{role} has no sensible stand-in (got {stand_in})")
+        if role in BUILT and stand_in:
+            reasons.append(f"{role} has its own file, but {stand_in} stands in")
     return reasons
 
 

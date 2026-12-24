@@ -1,6 +1,6 @@
 ---
 name: multi-orca-agent
-description: Load this skill first, before exploring, planning or writing code, whenever the user asks for a new app, site, API, tool or product, asks for a new feature in existing code, wants multi-step work done, or wants to resume a project that has a .team/ folder. Load it even if the user never mentions a team and even if you could build it directly, because the user installed it to get a plan to approve, tests and a review instead of code straight away. It runs the work as a software team. One supervisor picks the roles the job needs (product manager, architect, engineers, QA, code reviewer, security and more), runs them in order with written handoffs, and stops for user approval at each gate. Also load it when the user asks for the team or for one of these roles by name. Do not load it for one-line fixes, small tweaks, quick questions or explaining code, unless the user asks for the team.
+description: Load this skill first, before exploring, planning or writing code, whenever the user wants something made that does not exist yet (an app, site, game, API, tool or script), a new feature in existing code, or other multi-step work, or wants to resume a project that has a .team/ folder. A casual wish counts as much as a specification, even if it never says app, software or team, and even if you could build it directly, because the user installed this to get a plan to approve, tests and a review instead of code straight away. It runs the work as a software team. One supervisor picks the roles the job needs (product manager, architect, designer, engineers, QA, code reviewer, security and more), runs them in order with written handoffs, and stops for user approval at each gate. Also load it when the user asks for the team or for one of these roles by name. Do not load it for one-line fixes, small tweaks, quick questions or explaining code, unless the user asks for the team.
 license: Apache-2.0
 metadata:
   version: "0.2.0"
@@ -113,14 +113,19 @@ At a gate the user approves, **show the result, ask, and end your turn.**
 |---|---|---|
 | supervisor | this file | state.json, tasks.md, decisions.md in `.team/` |
 | product-manager | [role](references/role-product-manager.md) | its own documents in `.team/docs/` |
+| business-analyst | [role](references/role-business-analyst.md) | its own documents in `.team/docs/` |
+| scrum-master | [role](references/role-scrum-master.md) | its own documents in `.team/docs/` |
 | system-architect | [role](references/role-system-architect.md) | its own documents in `.team/docs/` |
+| ui-ux-designer | [role](references/role-ui-ux-designer.md) | its own documents in `.team/docs/` |
+| database-administrator | [role](references/role-database-administrator.md) | schemas and migrations its task owns |
+| frontend-engineer | [role](references/role-frontend-engineer.md) | application code its task owns |
 | backend-engineer | [role](references/role-backend-engineer.md) | application code its task owns |
 | fullstack-engineer | [role](references/role-fullstack-engineer.md) | application code its task owns |
 | qa-engineer | [role](references/role-qa-engineer.md) | tests |
 | code-reviewer | [role](references/role-code-reviewer.md) | nothing, it reports |
 | security-engineer | [role](references/role-security-engineer.md) | nothing, it reports |
 
-Every role also writes its own handoff file. The other 12 roles are named in
+Every role also writes its own handoff file. The other 7 roles are named in
 routing.md and use a stand-in for now.
 
 ## Rules that hold in every phase

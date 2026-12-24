@@ -39,12 +39,20 @@ CASES = [
     ("explain", False, APP, "What does server.js do?"),
     ("question", False, {}, "What's the difference between a left join and an inner join?"),
     ("lookup", False, APP, "Which version of express are we on?"),
-    # Written after the description was final. Do not tune the skill to these.
+    # Unseen when v0.1 was scored. The v0.2 description was improved because of "fresh-game".
     ("fresh-game", True, {}, "My kid needs something fun to practise multiplication on the tablet, can you make that?"),
     ("fresh-search", True, APP, "Users should be able to search recipes by ingredient and filter out allergens"),
     ("fresh-api", True, {}, "We need a small service other teams can call to look up office opening hours"),
     ("fresh-rename", False, APP, "Rename the /recipes route to /dishes"),
     ("fresh-error", False, APP, "npm start says EADDRINUSE, what does that mean?"),
+    # Written with the v0.2 description. Do not tune the skill to these.
+    ("v2-chores", True, {}, "We keep arguing about whose turn it is to do the dishes. Could you sort something out for our flat?"),
+    ("v2-wedding", True, {}, "I'd love a place where our wedding guests can tell us what they want to eat"),
+    ("v2-receipts", True, {}, "Every month I type my receipts into a sheet by hand, I'm sick of it"),
+    ("v2-print", True, APP, "It would be great if people could print a recipe without all the clutter"),
+    ("v2-shopping", True, APP, "Can the recipes turn into a shopping list somehow?"),
+    ("v2-advice", False, {}, "Is SQLite good enough for a shop with 50 orders a day?"),
+    ("v2-wording", False, APP, "Make the startup message say Ready instead"),
 ]
 
 

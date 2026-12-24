@@ -12,10 +12,11 @@
 - AC1: Given ..., when ..., then ...
 
 ## Rules and edge cases
-<!-- Limits, formats, permissions, what happens on conflict. -->
+<!-- Limits, formats, permissions, what happens on conflict. With a business-analyst on
+the team: "See rules.md". -->
 
 ## User flow
-<!-- Only if there is a screen: each screen, how the user moves between them, and
+<!-- Only if there is a screen and no ui-ux-designer on the team: each screen, how the user moves between them, and
 its empty, loading and error states. -->
 
 ## Triggers

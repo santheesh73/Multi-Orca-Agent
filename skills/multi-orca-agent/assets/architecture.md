@@ -19,6 +19,7 @@ stored. -->
 |---|---|---|
 
 ## Work split
+<!-- With a scrum-master on the team: "See work-split.md", and list the shared files. -->
 
 | Role | Goal | Owns (files) | Depends on | Criteria |
 |---|---|---|---|---|

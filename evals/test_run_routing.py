@@ -8,18 +8,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_routing import grade, parse_team, read_stream  # noqa: E402
 from spend import Spend  # noqa: E402
 
-CASE = {"lead": ["frontend-engineer"], "allowed": ["system-architect"],
-        "required": ["frontend-engineer|fullstack-engineer", "qa-engineer", "code-reviewer"]}
-STAND_INS = {"frontend-engineer": ["fullstack-engineer"], "sre": ["fullstack-engineer"]}
-GOOD = ("Team: frontend-engineer (lead, via fullstack-engineer) → qa-engineer → code-reviewer. "
+CASE = {"lead": ["mobile-engineer"], "allowed": ["system-architect"],
+        "required": ["mobile-engineer|fullstack-engineer", "qa-engineer", "code-reviewer"]}
+STAND_INS = {"mobile-engineer": ["fullstack-engineer"], "sre": ["fullstack-engineer"]}
+GOOD = ("Team: mobile-engineer (lead, via fullstack-engineer) → qa-engineer → code-reviewer. "
         "Size: small. Why: styling.")
 
 
 class Grader(unittest.TestCase):
     def test_reads_team_line(self):
         self.assertEqual(parse_team("Hi\n" + GOOD), (
-            {"frontend-engineer": "fullstack-engineer", "qa-engineer": None, "code-reviewer": None},
-            ["frontend-engineer"]))
+            {"mobile-engineer": "fullstack-engineer", "qa-engineer": None, "code-reviewer": None},
+            ["mobile-engineer"]))
 
     def test_reads_markdown_and_separate_notes(self):
         team, leads = parse_team("**Team:** `sre` (lead) (via fullstack-engineer) -> `qa-engineer`. Size: small.")
@@ -32,7 +32,7 @@ class Grader(unittest.TestCase):
         for change, reason in [
             (("Team:", "The team:"), "no readable"),
             (("(lead, via", "(via"), "lead is missing"),
-            (("qa-engineer", "qa-engineer (lead)"), "lead is ['frontend-engineer', 'qa-engineer']"),
+            (("qa-engineer", "qa-engineer (lead)"), "lead is ['mobile-engineer', 'qa-engineer']"),
             ((" → code-reviewer", ""), "missing code-reviewer"),
             (("code-reviewer.", "code-reviewer → security-engineer."), "unneeded security-engineer"),
             ((", via fullstack-engineer", ""), "no sensible stand-in"),
