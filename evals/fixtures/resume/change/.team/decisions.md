@@ -1,0 +1,3 @@
+- 2026-01-12 | Plan approved by the user | reply: "yes, that's it" | supervisor
+- 2026-01-12 | parseArgs, not a package | built in | system-architect
+- 2026-01-12 | Design approved by the user | reply: "ok go" | supervisor

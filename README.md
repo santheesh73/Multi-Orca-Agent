@@ -1,0 +1,81 @@
+# Multi-Orca-Agent
+
+An [Agent Skill](https://agentskills.io) that makes one coding agent work like a
+software team. A supervisor picks the roles a job needs, runs them in order, and stops
+for your approval before it builds.
+
+```
+Team: product-manager (lead) → system-architect → backend-engineer (via fullstack-engineer)
+→ qa-engineer → code-reviewer. Size: medium. Why: a new feature in existing code.
+```
+
+- **Only the roles you need.** A bug fix gets an engineer, QA and a reviewer. A new
+  product gets a full team.
+- **Written handoffs with evidence.** A task is not done until its file shows the
+  command that was run and what came out.
+- **You approve the plan, the design and any release.** The agent stops and asks.
+- **Pick up where you left off.** Everything is in `.team/`, so a new session can
+  continue.
+
+## Install
+
+```bash
+npx skills add santheesh73/Multi-Orca-Agent
+```
+
+Or copy `skills/multi-orca-agent` into the folder where your tool looks for skills.
+
+## Use
+
+Ask for something to be built, or name the team:
+
+- "Use the multi-orca-agent skill to add CSV export to the reports page."
+- "Get the team to review this branch."
+- "Carry on with this project." (when there is a `.team/` folder)
+
+It is meant to start by itself for new products, features and multi-step work, and stay
+out of one-line fixes and questions. You can change the team at any time. If you drop QA
+or Security, it tells you what could be missed, then does as you say.
+
+## Status
+
+This is v0.1. It has Solo mode, where one agent takes each role in turn, and 6 of the 19
+roles: product-manager, system-architect, fullstack-engineer, qa-engineer, code-reviewer
+and security-engineer. For the other 13, it names the right role and uses the closest
+one it has.
+
+| Tool | Status |
+|---|---|
+| Claude Code | Tested, see [the results](evals/RESULTS.md) |
+| Codex | Untested |
+| Cursor | Untested |
+
+To test another tool, follow [TESTING.md](TESTING.md).
+
+## What to know before you rely on it
+
+- **Written gates are not enforcement.** The skill is a set of instructions. An agent can
+  skip a step or misjudge one. Protect your main branch, require your own CI checks to
+  pass before merging, and use your tool's permission settings for anything risky.
+- **In Solo mode, the agent that wrote the code also reviews it**, as a separate step from
+  the diff and the test output. That finds real problems, but it is weaker than a second
+  person. Read the diff yourself.
+- **`.team/` is plain text in your project.** In a public repo everyone can read it. The
+  skill offers to add it to `.gitignore`.
+- **It costs more than asking directly**, because every role reads and writes files.
+
+## What is in the box
+
+| Path | What it is |
+|---|---|
+| [skills/multi-orca-agent/SKILL.md](skills/multi-orca-agent/SKILL.md) | The supervisor |
+| [references/](skills/multi-orca-agent/references) | Routing, gates, run modes, handoff format and the role files |
+| [assets/](skills/multi-orca-agent/assets) | Templates for the documents and the state file |
+| [scripts/check_team.py](skills/multi-orca-agent/scripts/check_team.py) | Optional check for `.team/`. Needs Python 3 |
+| [evals/](evals) | The tests and their results |
+| [docs/SPEC.md](docs/SPEC.md) | The design and the milestones |
+
+Next: v0.2 adds a fresh subagent per role and six more roles.
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) ·
+Licensed under [Apache-2.0](LICENSE)

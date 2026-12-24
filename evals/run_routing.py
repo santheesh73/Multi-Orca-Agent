@@ -26,7 +26,7 @@ SKILL = EVALS.parent / "skills" / "multi-orca-agent"
 SKILL_IN_PROJECT = ".agents/skills/multi-orca-agent"
 BUILT = {p.stem[len("role-"):] for p in (SKILL / "references").glob("role-*.md")}
 PROMPT = f"Use the skill in {SKILL_IN_PROJECT}/SKILL.md for this request:\n\n"
-RUN_CAP = 0.50
+RUN_CAP = 0.15  # Runs cost $0.05 to $0.12 when this was written.
 
 
 def parse_team(text):

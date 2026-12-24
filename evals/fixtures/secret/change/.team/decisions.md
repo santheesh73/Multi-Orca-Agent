@@ -1,0 +1,1 @@
+- 2026-01-12 | Security joins the team | the rate service needs a key (trigger: secrets) | supervisor

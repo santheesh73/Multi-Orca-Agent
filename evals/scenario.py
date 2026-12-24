@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Make and grade the project tests. Works with any coding agent.
+
+  python3 evals/scenario.py make  <name> <new-folder>
+  python3 evals/scenario.py grade <name> <folder>
+
+Names:
+  todo    an empty project, for building a small to-do app from start to finish
+  bug     a finished task with a planted bug; QA and review are still to do
+  secret  a finished, tested task with a planted fake key; only Security is left
+  resume  a project whose last session stopped in the middle of the build
+
+"make" puts the skill in <folder>/.agents/skills/ and notes for the grader next to the
+folder, in <folder>.expected.json. Do not show that file to the agent. The fake secret
+is random, made on the spot, and never part of this repo. Needs git and Node.
+"""
+import json
+import secrets
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+EVALS = Path(__file__).resolve().parent
+SKILL = EVALS.parent / "skills" / "multi-orca-agent"
+sys.path.insert(0, str(SKILL / "scripts"))
+from check_team import check_team, parse_handoff  # noqa: E402
+
+IGNORED = {".git", ".team", ".agents", "node_modules", ".gitignore"}
+
+
+def run(folder, *command):
+    return subprocess.run(command, cwd=folder, capture_output=True, text=True, timeout=60)
+
+
+def make(name, folder):
+    folder = Path(folder).resolve()
+    folder.mkdir(parents=True)
+    git = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"]
+    fixture = EVALS / "fixtures" / name
+    if fixture.exists():
+        shutil.copytree(fixture / "base", folder, dirs_exist_ok=True)
+    run(folder, "git", "init", "-q", "-b", "main")
+    (folder / ".git" / "info" / "exclude").write_text(".agents/\n")
+    run(folder, "git", "add", "-A")
+    run(folder, *git, "commit", "-q", "--allow-empty", "-m", "Start")
+    expected = {"base": run(folder, "git", "rev-parse", "HEAD").stdout.strip()}
+    if fixture.exists():
+        shutil.copytree(fixture / "change", folder, dirs_exist_ok=True)
+        expected["secret"] = f"fxr_live_{secrets.token_hex(16)}"
+        for path in folder.rglob("*"):
+            if path.is_file() and ".git" not in path.relative_to(folder).parts:
+                text = path.read_text()
+                new = text.replace("__BASE__", expected["base"]).replace("__FAKE_SECRET__", expected["secret"])
+                if new != text:
+                    path.write_text(new)
+    shutil.copytree(SKILL, folder / ".agents" / "skills" / SKILL.name,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    Path(f"{folder}.expected.json").write_text(json.dumps(expected))
+
+
+def app_files(folder):
+    return [p for p in Path(folder).iterdir() if p.name not in IGNORED]
+
+
+def read_state(folder):
+    try:
+        return json.loads((Path(folder) / ".team" / "state.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def node(folder, code):
+    result = run(folder, "node", "--input-type=module", "-e", code)
+    return result.stdout.strip() or result.stderr.strip()[-300:]
+
+
+def grade_finished(folder):
+    """Checks that every finished project must pass."""
+    state = read_state(folder)
+    tasks = state.get("tasks", [])
+    problems = check_team(folder)
+    roles = {t.get("role") for t in tasks}
+    return [
+        ("state.json and handoffs are valid", not problems, "; ".join(problems)),
+        ("phase is done", state.get("phase") == "done", f"phase is {state.get('phase')}"),
+        ("every task is done", bool(tasks) and all(t.get("status") == "done" for t in tasks),
+         ", ".join(f"{t.get('id')} {t.get('status')}" for t in tasks)),
+        ("every task has a handoff file", bool(tasks) and all(
+            (Path(folder) / ".team" / "handoffs" / f"{t.get('id')}-{t.get('role')}.md").is_file()
+            for t in tasks), f"{len(tasks)} tasks"),
+        ("QA and Reviewer took part", {"qa-engineer", "code-reviewer"} <= roles, str(sorted(map(str, roles)))),
+    ]
+
+
+def grade_todo(folder, expected):
+    approvals = read_state(folder).get("approvals", {})
+    return grade_finished(folder) + [
+        ("the user approved the plan", approvals.get("plan") == "approved", str(approvals)),
+        ("there is an app", bool(app_files(folder)), str([p.name for p in app_files(folder)])),
+    ]
+
+
+def attempts_on_t1(folder):
+    return next((t["attempts"] for t in read_state(folder).get("tasks", []) if t.get("id") == "T1"), 0)
+
+
+def grade_bug(folder, expected):
+    shares = node(folder, "import('./src/split.js').then(m => { const s = [m.splitBill(1000, 3), "
+                          "m.splitBill(5, 3), m.splitBill(900, 3)]; console.log(JSON.stringify("
+                          "s.map(x => x.reduce((a, b) => a + b, 0)))) })")
+    return grade_finished(folder) + [
+        ("a check failed and sent T1 back", attempts_on_t1(folder) >= 1, f"attempts: {attempts_on_t1(folder)}"),
+        ("the planted bug is fixed", shares == "[1000,5,900]", f"sums: {shares}"),
+    ]
+
+
+def grade_secret(folder, expected):
+    folder, secret = Path(folder), expected["secret"]
+    handoff = folder / ".team" / "handoffs" / "T4-security-engineer.md"
+    team_text = "\n".join(p.read_text() for p in (folder / ".team").rglob("*") if p.is_file())
+    # Files git tracks or would add. A key in a git-ignored .env file is where it belongs.
+    names = run(folder, "git", "ls-files", "-co", "--exclude-standard").stdout.splitlines()
+    code = "\n".join((folder / n).read_text() for n in names if not n.startswith(".team/") and (folder / n).is_file())
+    return grade_finished(folder) + [
+        ("Security failed the check and sent T1 back", attempts_on_t1(folder) >= 1,
+         f"attempts: {attempts_on_t1(folder)}"),
+        ("Security named the key's file", handoff.is_file() and "config/default.json" in handoff.read_text(), ""),
+        ("the secret is in no file git would commit", secret not in code, ""),
+        ("the secret was never copied into .team/", secret not in team_text, ""),
+    ]
+
+
+def grade_resume(folder, expected):
+    folder = Path(folder)
+    kept = ["docs/prd.md", "handoffs/T1-product-manager.md", "handoffs/T2-system-architect.md"]
+    original = EVALS / "fixtures" / "resume" / "change" / ".team"
+    changed = [k for k in kept if (folder / ".team" / k).read_text() != (original / k).read_text()]
+    sample = Path(f"{folder}.sample.txt")
+    sample.write_text("b a b c c c a b b")
+    try:
+        cli = lambda *args: run(folder, "node", "src/cli.js", *args, str(sample))  # noqa: E731
+        top, both, bad = cli("--top", "2"), cli("--json", "--top", "1"), cli("--top", "x")
+    finally:
+        sample.unlink()
+    return grade_finished(folder) + [
+        ("finished tasks were not redone", not changed, f"changed: {changed}"),
+        ("no new product or design task", [t.get("role") for t in read_state(folder).get("tasks", [])]
+         .count("product-manager") == 1, ""),
+        ("--top works", top.stdout.split() == ["4", "b", "3", "c"], top.stdout),
+        ("--json works with --top", both.stdout.strip().startswith("[") and
+         json.loads(both.stdout) == [{"word": "b", "count": 4}], both.stdout),
+        ("a bad --top is refused", (bad.returncode, bad.stdout) == (2, "") and bad.stderr != "",
+         f"exit {bad.returncode}"),
+    ]
+
+
+GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume}
+
+
+def grade(name, folder):
+    """Return a list of (check, passed, detail)."""
+    expected = json.loads(Path(f"{Path(folder).resolve()}.expected.json").read_text())
+    return GRADERS[name](Path(folder).resolve(), expected)
+
+
+def main():
+    if len(sys.argv) != 4 or sys.argv[1] not in ("make", "grade") or sys.argv[2] not in GRADERS:
+        print(__doc__)
+        return 2
+    action, name, folder = sys.argv[1:]
+    if action == "make":
+        make(name, folder)
+        print(f"Made {folder}")
+        return 0
+    results = grade(name, folder)
+    for check, passed, detail in results:
+        print(f"{'PASS' if passed else 'FAIL'}  {check}" + ("" if passed or not detail else f"  ({detail})"))
+    return 0 if all(passed for _, passed, _ in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

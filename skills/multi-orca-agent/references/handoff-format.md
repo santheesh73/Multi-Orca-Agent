@@ -43,7 +43,8 @@ Task status:
 ## Handoff file
 
 One file per task: `.team/handoffs/T3-fullstack-engineer.md`. On a retry, update
-the same file and add a line to `## attempts`.
+the same file and add a line to `## attempts` for the try that failed. That line is
+the only record left of it, so name each critical finding with its `file:line`.
 
 ```markdown
 ---
@@ -67,7 +68,7 @@ next: T4
 - none
 
 ## attempts
-- 1: failed. Empty input crashed the exporter (found in T4). Fixed the null check.
+- 1: failed. Critical: src/export.js:12 crashed on empty input (found in T4). Fixed.
 ```
 
 | Field | Rule |
@@ -78,7 +79,7 @@ next: T4
 | `files_changed` | Every file added, edited or deleted. `- none` if nothing changed |
 | `evidence` | See below. Never empty |
 | `open_issues` | Problems left, each with a severity (see gates.md). `- none` if clean |
-| `attempts` | Only after a retry |
+| `attempts` | Only after a retry. One line per failed try, in the maker's and the checker's file |
 
 What `status` means depends on the role:
 

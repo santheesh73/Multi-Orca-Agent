@@ -24,7 +24,9 @@ Find out, by running it, whether the software does what the criteria say.
    order, after a restart.
 2. Run the existing tests and record how many pass, fail and are skipped.
 3. Write the missing tests with the project's own test runner. If there is none, use
-   the one built into the language; do not add a dependency.
+   the one built into the language; do not add a dependency. If a test needs something
+   this machine has but the project does not declare, such as a browser driver, say so
+   in `open_issues` with how to install it.
 4. Make sure each new test can fail: expect a wrong value once, see it fail, then
    restore it. For a bug fix, also run the new test on the old code, in a temporary
    copy made with `git worktree add <temp folder> <starting point>`. It must fail

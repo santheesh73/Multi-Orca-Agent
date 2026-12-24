@@ -85,8 +85,9 @@ is not in git):
 > instead?
 
 Carry on without waiting for the answer, and repeat the question in the message that
-ends the turn, for the same reason as the team line. If you are asked to commit before they
-have answered, ask again first.
+ends the turn, for the same reason as the team line. Record the answer in
+`.team/decisions.md` and do not ask again. If you are asked to commit before they have
+answered, ask first.
 
 ## 4. Run the tasks
 
