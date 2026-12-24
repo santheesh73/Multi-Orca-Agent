@@ -86,8 +86,10 @@ def read_stream(stdout):
             if block["type"] == "text":
                 text.append(block["text"])
             elif block["type"] == "tool_use":
-                for value in block["input"].values():
-                    if isinstance(value, str) and (".." in value or re.match(r"/(?!mnt/work)", value)):
+                # Only look at paths. File contents and search text may well contain "..".
+                keys = ("file_path", "path", "pattern") if block["name"] == "Glob" else ("file_path", "path")
+                for value in (block["input"].get(key, "") for key in keys):
+                    if ".." in Path(value).parts or re.match(r"/(?!mnt/work)", value):
                         outside.append(value)
     return "\n".join(text), cost, outside
 

@@ -42,7 +42,7 @@ class Grader(unittest.TestCase):
                 self.assertIn(reason, "; ".join(grade(CASE, STAND_INS, GOOD.replace(*change))))
 
     def test_looking_outside_the_folder_is_seen(self):
-        line = ('{"type":"assistant","message":{"content":[{"type":"tool_use","input":{"file_path":"%s"}}]}}')
+        line = ('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"%s","content":"wait..."}}]}}')
         self.assertEqual(read_stream(line % "/mnt/work/a.js")[2], [])
         self.assertEqual(read_stream(line % "/home/x/docs/SPEC.md")[2], ["/home/x/docs/SPEC.md"])
         self.assertEqual(read_stream(line % "../evals/x")[2], ["../evals/x"])

@@ -23,7 +23,8 @@ relative to the user's project.
 
 ## 2. Route the request
 
-Read [routing.md](references/routing.md) and choose the team in this order:
+Read [routing.md](references/routing.md) now, every time, even when the answer looks
+obvious. Then choose the team in this order:
 
 1. Existing or new code
 2. Project type
@@ -44,9 +45,10 @@ design, and again when you see the diff.
 | Prompts, models, AI output | ai-ml-engineer |
 | A production deploy | devops-engineer, sre, release-manager, and user approval |
 
-Use the fewest roles that meet the acceptance criteria. One lead per task. If two
-roles fit, pick the one that owns the main output. If it is still unclear, ask the
-user one question.
+**Whenever code changes, qa-engineer and code-reviewer are on the team**, even for one
+line. Only the user can drop them. Beyond that, use the fewest roles that meet the
+acceptance criteria. One lead per task. If two roles fit, pick the one that owns the
+main output. If it is still unclear, ask the user one question.
 
 Announce in one line, in working order, before doing anything else:
 
