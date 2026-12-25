@@ -33,8 +33,8 @@ obvious. Then choose the team in this order:
 5. Triggers (below)
 6. Announce the team
 
-**Triggers always add roles, whatever the size.** Check them now, again after the
-design, and again when you see the diff.
+**Triggers always add roles, whatever the size**, and each added role gets a task in its
+own phase. Check them now, again after the design, and again when you see the diff.
 
 | The work touches | Add |
 |---|---|

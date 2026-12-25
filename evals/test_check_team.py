@@ -149,6 +149,25 @@ class CheckTeam(unittest.TestCase):
         self.sent_back(("T3", "frontend-engineer", "done", ["T1"]))
         self.assertNotIn("T3: is done but T1", self.run_check()[1])
 
+    def test_every_role_finishes_before_the_job_does(self):
+        self.state["phase"] = "done"
+        self.assertProblem("T2: is todo, but phase is 'done'")
+
+    def test_no_phase_starts_before_the_approval_it_needs(self):
+        self.state.update(size="medium", phase="build")
+        self.state["approvals"]["design"] = "pending"
+        self.assertProblem("approvals.design is still 'pending'")
+
+    def test_small_job_with_a_design_role_does_not_stop(self):
+        self.state["phase"] = "design"
+        self.state["tasks"][1].update(role="system-architect", depends_on=[], owns=[".team/docs/architecture.md"])
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_small_job_has_no_pending_plan(self):
+        self.state["approvals"]["plan"] = "pending"
+        self.assertProblem("a small job does not stop for it")
+
     def test_before(self):
         task = self.state["tasks"][1]
         task["status"] = "doing"

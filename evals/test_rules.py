@@ -11,6 +11,14 @@ def read(name):
     return " ".join((REFERENCES / f"{name}.md").read_text(encoding="utf-8").split())
 
 
+class Phases(unittest.TestCase):
+    def test_every_role_has_a_phase(self):
+        table = "".join(line for line in (REFERENCES / "gates.md").read_text(encoding="utf-8").splitlines()
+                        if line.startswith("|")).replace("engineers", ", ".join(BUILDERS))
+        for path in REFERENCES.glob("role-*.md"):
+            self.assertIn(path.stem[len("role-"):], table)
+
+
 class OldTests(unittest.TestCase):
     def test_builders_name_the_test_and_leave_it_to_qa(self):
         for role in BUILDERS:

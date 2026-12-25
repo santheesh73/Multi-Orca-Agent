@@ -87,6 +87,14 @@ def check_state(state):
         if value not in APPROVAL_VALUES:
             problems.append(f"state.json approvals: {name} is {value!r}, expected one of {APPROVAL_VALUES}")
 
+    phase, phases = state.get("phase"), CHOICES["phase"]
+    for name in ("plan", "design"):
+        if approvals.get(name) == "pending":
+            if state.get("size") == "small":
+                problems.append(f"state.json approvals: {name} is 'pending', but a small job does not stop for it")
+            elif phase in phases and phases.index(phase) > phases.index(name):
+                problems.append(f"state.json: phase is {phase!r}, but approvals.{name} is still 'pending'")
+
     tasks = state.get("tasks")
     if not isinstance(tasks, list) or not all(isinstance(t, dict) for t in tasks):
         return problems + ["state.json: tasks must be a list of objects"]
@@ -105,6 +113,8 @@ def check_state(state):
             problems.append(f"{where}: is doing without 'before', so its changes cannot be told apart")
         if task.get("role") not in ROLES:
             problems.append(f"{where}: unknown role {task.get('role')!r}")
+        if phase == "done" and task.get("status") != "done":
+            problems.append(f"{where}: is {task.get('status')}, but phase is 'done'")
         if task.get("status") not in TASK_STATUS:
             problems.append(f"{where}: status is {task.get('status')!r}, expected one of {TASK_STATUS}")
         if not isinstance(task.get("owns"), list):

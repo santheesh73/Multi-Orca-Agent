@@ -5,22 +5,25 @@ evidence in the handoffs, not on a role saying it is finished.
 
 | Phase | Roles | Gate | User approves |
 |---|---|---|---|
-| plan | product-manager, business-analyst | Every acceptance criterion can be checked by running or opening something | Yes |
-| design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Yes |
-| build | engineers | The build command exits 0 and every criterion was exercised once | No |
+| plan | product-manager, business-analyst | Every acceptance criterion can be checked by running or opening something | Medium and Large |
+| design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Medium and Large |
+| build | database-administrator, engineers; devops-engineer and sre when it is not a release | The build command exits 0 and every criterion was exercised once | No |
 | verify | qa-engineer, code-reviewer, security-engineer | Tests pass, every criterion has a result, no open critical issue | No |
 | ship | devops-engineer, sre, release-manager | Staging works, going back was tried there, and the way back for live is written | Yes, before live changes |
 | support | technical-writer, data-analyst | Every command in the docs was run as written | No |
 
 ## Which phases a job needs
 
-- Small: build, verify. Set `approvals.plan` and `.design` to `skipped`.
-- Medium: plan, design, build, verify.
-- Large: plan, design, build, verify, then support if a document was asked for or
-  is required by a trigger.
-- Ship: only when the user asks to deploy or release. Otherwise set
-  `approvals.ship` to `skipped`.
-- Skip any phase that has no role on the team, and set its approval to `skipped`.
+A phase runs if a role on the team belongs to it, whatever the size, also when only a
+trigger brought that role in. Every role on the team gets a task. Skip the other phases.
+
+An approval is `pending` if the user will be asked, and `skipped` if not:
+
+- `approvals.plan` and `.design`, Small: `skipped`, even if the phase runs. Check its gate
+  yourself and go on without a stop.
+- `approvals.plan` and `.design`, Medium and Large: `pending` if the phase runs.
+- `approvals.ship`, any size: `pending` if something will be put where other people can
+  reach it. A version number and a changelog alone need no staging and no approval.
 
 If the project has no build step, the build gate is: the program starts, or the
 changed file loads, without an error.

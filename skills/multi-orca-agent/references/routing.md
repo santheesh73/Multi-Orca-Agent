@@ -97,6 +97,8 @@ Medium.
   the user asks for a breakdown. Otherwise system-architect splits the work.
 - A job that only reads or reports (a review, an audit, an analysis) needs its lead
   alone, plus triggers.
+- A role that a trigger adds works in its own phase, on a Small job too. The gates file says
+  when that needs the user's approval.
 - If qa-engineer or code-reviewer is the lead, do not add it a second time.
 - If a Small job turns out to need a product decision, stop, re-size it to Medium
   and tell the user.
