@@ -161,10 +161,11 @@ the checker is the same agent that wrote the code, so memory is the main risk.
 
 When a role has already finished a check in this job, and code changed or was added since, the
 next check by that role covers only the change. That is so for a repeated task and for a new one.
+Work that no check by this role has covered yet is still checked in full.
 
 - The change is the diff from the snapshot in that role's last check task (`before`) to now.
   Note that id before you replace it. If it is lost, or that check never finished, check
-  everything.
+  everything. The same goes for a project without git.
 - QA runs all tests, repeats what failed, and tests the criteria that the changed code serves.
 - The reviewer reads the change and whatever calls it.
 - Security looks at the entry points and the data that the change touches, and searches the

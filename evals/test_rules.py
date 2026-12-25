@@ -32,6 +32,9 @@ class CheckingAgain(unittest.TestCase):
         self.assertIn("### Checking again", (REFERENCES / "run-modes.md").read_text(encoding="utf-8"))
         self.assertNotIn("again in full", read("gates"))
 
+    def test_work_nobody_has_checked_is_checked_in_full(self):
+        self.assertIn("Work that no check by this role has covered yet is still checked in full", read("run-modes"))
+
     def test_tests_still_run_in_full_and_a_lost_snapshot_means_a_full_check(self):
         self.assertIn("QA runs all tests", read("run-modes"))
         self.assertIn("If it is lost, or that check never finished, check everything", read("run-modes"))
