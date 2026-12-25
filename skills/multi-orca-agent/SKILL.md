@@ -129,7 +129,12 @@ At a gate the user approves, **show the result, ask, and end your turn.**
 | code-reviewer | [role](references/role-code-reviewer.md) | nothing, it reports |
 | security-engineer | [role](references/role-security-engineer.md) | nothing, it reports |
 
-Every role also writes its own handoff file. The other 7 roles are named in
+| devops-engineer | [role](references/role-devops-engineer.md) | pipeline, container and deploy files its task owns |
+| sre | [role](references/role-sre.md) | monitoring files its task owns, `.team/docs/runbook.md` |
+| release-manager | [role](references/role-release-manager.md) | version, changelog, `.team/docs/release.md` |
+| technical-writer | [role](references/role-technical-writer.md) | documents its task owns |
+
+Every role also writes its own handoff file. The other 3 roles are named in
 routing.md and use a stand-in for now.
 
 ## Rules that hold in every phase

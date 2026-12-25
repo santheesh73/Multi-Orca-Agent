@@ -24,8 +24,9 @@ All of these must hold. Otherwise run the tasks one at a time.
 
 When you ask for the design to be approved, and the conditions above can be met, add one
 line: which tasks could run at the same time, that it saves time but not cost, and that it
-uses a plan's short-term limit faster. Build one at a time unless the user says yes. Record
-the answer in decisions.md.
+uses a plan's short-term limit faster. If one task is much bigger than the others, say that
+it will save little, because the round takes as long as its longest task. Build one at a
+time unless the user says yes. Record the answer in decisions.md.
 
 ## One round
 

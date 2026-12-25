@@ -9,7 +9,7 @@ evidence in the handoffs, not on a role saying it is finished.
 | design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Yes |
 | build | engineers | The build command exits 0 and every criterion was exercised once | No |
 | verify | qa-engineer, code-reviewer, security-engineer | Tests pass, every criterion has a result, no open critical issue | No |
-| ship | devops-engineer, sre, release-manager | Staging works and a rollback plan is written | Yes |
+| ship | devops-engineer, sre, release-manager | Staging works, going back was tried there, and the way back for live is written | Yes, before live changes |
 | support | technical-writer, data-analyst | Every command in the docs was run as written | No |
 
 ## Which phases a job needs
@@ -24,6 +24,21 @@ evidence in the handoffs, not on a role saying it is finished.
 
 If the project has no build step, the build gate is: the program starts, or the
 changed file loads, without an error.
+
+## Shipping
+
+1. release-manager: version, changelog and release plan. "Not ready" stops here.
+2. devops-engineer: the new version on staging, back to the old one, and forward again.
+3. sre: the health check on staging, and the limits that mean "go back".
+4. **Gate.** Show the version, the place, what changes for users, what was tried, the way
+   back and what cannot be undone. Ask: "Put <version> on <place>?" End your turn.
+5. Only after a yes: a new task for devops-engineer to deploy to live, then one for sre to
+   check it. Put the user's words in the brief. If the check fails, devops-engineer goes
+   back at once; the yes covers that too.
+
+A yes covers one version in one place, once. If there is no staging, make a test copy on this
+machine and say what it cannot show. If the deploy needs a login or a key you do not have,
+give the user the exact commands and wait for the result.
 
 ## Asking for approval
 
