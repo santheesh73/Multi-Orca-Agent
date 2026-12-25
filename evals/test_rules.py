@@ -19,6 +19,12 @@ class Phases(unittest.TestCase):
             self.assertIn(path.stem[len("role-"):], table)
 
 
+class DescribedFeatures(unittest.TestCase):
+    def test_a_project_document_counts_as_a_clear_request(self):
+        self.assertIn("or a document in the project does", read("routing"))
+        self.assertIn("every rule in it needs a criterion", read("run-modes"))
+
+
 class ExistingFields(unittest.TestCase):
     def test_whoever_writes_the_plan_or_the_contract_keeps_their_meaning(self):
         for name in ("role-product-manager", "role-system-architect", "run-modes"):

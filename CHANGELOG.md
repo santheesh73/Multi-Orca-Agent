@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (unreleased, not tested with a model yet)
+
+- A feature that a document in the project already describes is a small job, without a product
+  manager and an architect. A change to the database or a new screen still makes it a medium one
+
 ## 1.1.0 (unreleased)
 
 - A clear small feature is now a small job: engineer, QA and reviewer in one session, without

@@ -17,7 +17,8 @@ How to work with the team. To install it, see the [README](../README.md).
    on a test copy. Then you are asked about that one version in that one place.
 7. **Support**, when it is needed: documentation or an analysis.
 
-A bug fix or a clear small feature has no approval for a plan or a design. You get the
+A bug fix or a clear small feature has no approval for a plan or a design. A feature is also
+clear when a document in your project says how it should work. You get the
 engineer, QA and the reviewer without any questions in between. If such a job changes the
 database or an API that others use, the role for that joins, still without a stop.
 
