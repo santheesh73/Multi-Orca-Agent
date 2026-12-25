@@ -46,11 +46,11 @@ Ask for the team, or for what it gives you:
 
 - "Use the multi-orca-agent skill to add CSV export to the reports page."
 - "Get the team to review this branch."
-- "I want to approve a plan before you build this."
+- "Use the team for this. I want to approve the plan, and somebody else should do the checks."
 - "Carry on with this project." (when there is a `.team/` folder)
 
-Without such a wish it should stay out of the way, however large the work is. If it does not
-start when you want it, name it. You can change the team at any time. If you drop QA
+Without such a wish it should stay out of the way, however large the work is. If you only ask for
+a plan, your agent may write one itself, without the team. Name the team to be sure. You can change the team at any time. If you drop QA
 or Security, it tells you what could be missed, then does as you say.
 
 The [guide](docs/GUIDE.md) shows a job from start to finish, and [examples](examples) has
