@@ -219,8 +219,8 @@ ask what is next.
      `owns`, keep the work that is sound, and carry on from there. Keep its `before`; if
      it has none, use the starting point.
    - `failed`: ask the user before trying again. If they agree, set `attempts` to 0.
-3. An approval that is `pending` is still pending. Show the result and ask again,
-   whatever the documents say.
+3. An approval that is `pending` is still pending, whatever the documents say. If its gate has
+   been reached, show the result and ask again.
 4. Tell the user in one line: the phase, how many tasks are done, and what is next.
    Then return to the loop. Do not redo tasks that are `done`.
 

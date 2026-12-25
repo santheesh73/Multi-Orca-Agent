@@ -158,6 +158,19 @@ class CheckTeam(unittest.TestCase):
         self.state["approvals"]["design"] = "pending"
         self.assertProblem("approvals.design is still 'pending'")
 
+    def design_with_a_pending_plan(self, size):
+        self.state.update(size=size, phase="design")
+        self.state["approvals"].update(plan="pending", design="pending")
+        return self.run_check()[1]
+
+    def test_a_medium_job_asks_for_plan_and_design_together(self):
+        self.assertNotIn("still 'pending'", self.design_with_a_pending_plan("medium"))
+        self.state["phase"] = "build"
+        self.assertProblem("approvals.plan is still 'pending'")
+
+    def test_a_large_job_asks_for_the_plan_first(self):
+        self.assertIn("approvals.plan is still 'pending'", self.design_with_a_pending_plan("large"))
+
     def test_small_job_with_a_design_role_does_not_stop(self):
         self.state["phase"] = "design"
         self.state["tasks"][1].update(role="system-architect", depends_on=[], owns=[".team/docs/architecture.md"])

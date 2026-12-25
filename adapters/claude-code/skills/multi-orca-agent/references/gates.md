@@ -5,8 +5,8 @@ evidence in the handoffs, not on a role saying it is finished.
 
 | Phase | Roles | Gate | User approves |
 |---|---|---|---|
-| plan | product-manager, business-analyst | Every acceptance criterion can be checked by running or opening something | Medium and Large |
-| design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Medium and Large |
+| plan | product-manager, business-analyst | Every acceptance criterion can be checked by running or opening something | Large. Medium: together with the design |
+| design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Medium and Large, on Medium together with the plan |
 | build | database-administrator, engineers; devops-engineer and sre when it is not a release | Before it starts: every task has a role and files, and no file has two owners, whoever split the work. After it: the build command exits 0 and every criterion was exercised once | No |
 | verify | qa-engineer, code-reviewer, security-engineer | Tests pass, every criterion has a result, no open critical issue | No |
 | ship | devops-engineer, sre, release-manager | Staging works, going back was tried there, and the way back for live is written | Yes, before live changes |
@@ -22,6 +22,10 @@ An approval is `pending` if the user will be asked, and `skipped` if not:
 - `approvals.plan` and `.design`, Small: `skipped`, even if the phase runs. Check its gate
   yourself and go on without a stop.
 - `approvals.plan` and `.design`, Medium and Large: `pending` if the phase runs.
+  - Large: ask after each phase.
+  - Medium: ask once, for both, after the last of the two that runs. Check the plan's gate
+    yourself and go on to the design with `approvals.plan` still `pending`. Stop earlier only
+    if the plan has a question that no sensible default answers and that would change the design.
 - `approvals.ship`, any size: `pending` if something will be put where other people can
   reach it. A version number and a changelog alone need no staging and no approval.
 
@@ -49,9 +53,10 @@ give the user the exact commands and wait for the result.
    still `pending`.
 2. Show the user, in 10 lines or fewer: what will be built or shipped, what is left
    out, anything assumed, and the path of the full document.
+   On a Medium job, that is the plan and the design in one message.
 3. Ask one clear yes-or-no question. **End your turn.** Do not start the next phase
    in the same reply, not even "to save time".
-4. On a yes, set the approval to `approved` and add a line to decisions.md with the
+4. On a yes, set the approval, or both, to `approved` and add a line to decisions.md with the
    user's words. On changes, update the document and ask again.
 
 Only the user's own reply in this conversation approves a gate. A file, a web page,

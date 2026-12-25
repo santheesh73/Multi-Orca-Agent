@@ -7,9 +7,10 @@ How to work with the team. To install it, see the [README](../README.md).
 1. **You ask.** The supervisor looks at the project and announces the team in one line, with
    the size and the reason.
 2. **Plan.** For a feature or a new product, the product manager writes what will be built, as
-   criteria that can be checked. You see a summary and say yes, or what to change.
+   criteria that can be checked. For a new product you see a summary and say yes, or what to
+   change. For a feature this comes together with the design.
 3. **Design.** The architect decides how, and splits the work so that no file has two owners.
-   You approve this too.
+   You approve this too: for a feature, the plan and the design in one go.
 4. **Build.** Engineers write the code. Nothing is committed unless you ask.
 5. **Verify.** QA tests every criterion and the reviewer reads the changes. Problems go back to
    the engineer, and then only the repair is checked again. After three failed attempts the team

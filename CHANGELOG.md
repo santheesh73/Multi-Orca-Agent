@@ -6,6 +6,7 @@
   manager and an architect. A change to the database or a new screen still makes it a medium one
 - After a repair, QA, the reviewer and security check only what changed since they last looked.
   All tests still run
+- A medium job asks once, for the plan and the design together. A large one still asks twice
 
 ## 1.1.0 (unreleased)
 
