@@ -9,6 +9,9 @@
 - Releases: the new version and the way back are tried on staging before the user is asked,
   and a yes covers one version in one place
 - A failure that real use would never reach is no longer critical
+- Fixed: agents could stop programs by name (`pkill`) or delete by wildcard in `/tmp`, which
+  could hit the user's own programs and files. 0.2.0 has this problem
+- Fixed: a repeated review could start before QA had finished
 - New tests: two engineers at once, two tasks that share a file, a session killed during the
   build, a practice release, and unseen routing requests
 

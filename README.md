@@ -53,7 +53,7 @@ devops-engineer, sre, release-manager and technical-writer. For the other 3, it 
 | Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes |
 
 Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents
-used about three times as much as Solo for the same job. Parallel saves time, not money, and only
+used two to five times as much as Solo for the same job. Parallel saves time, not money, and only
 when there are several build tasks of about the same size. It never commits to your
 repository.
 
