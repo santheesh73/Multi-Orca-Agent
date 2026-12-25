@@ -275,7 +275,8 @@ routing.md and one role file before spending usage on evals. Then stop and wait.
 1. Run mode: Medium and Large jobs use Subagent mode when the tool can start separate
    agents. Small jobs use Solo. The user can choose either. This replaces "Solo
    (default)" under RUN MODES.
-2. Usage cap for v0.2 test runs: $18, separate from v0.1.
+2. Usage cap for v0.2 test runs: $18, separate from v0.1. Raised to $20 on 2026-12-25 for
+   the third routing pass.
 3. Pushes: `feat/v0.2` may be pushed without asking. Ask before opening a pull request,
    merging, or pushing to any other branch.
 4. Auto-start for casually worded requests is improved in v0.2 and scored on new

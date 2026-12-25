@@ -5,7 +5,7 @@
 Run on 2026-12-24 and 25 in Claude Code only, with the runners' default model, a mid-size
 one. Codex and Cursor are still untested.
 
-**One item is open:** the third final routing pass did not fit under the spend cap.
+All planned v0.2 tests have been run and pass. Auto-start still misses some casual requests.
 
 ## Routing: 20 requests
 
@@ -16,7 +16,7 @@ not read.
 |---|---|---|---|
 | Final 1 | f6aeda9 | 10/10 | 10/10 |
 | Final 2 | f6aeda9 | 10/10 | 10/10 |
-| Final 3 | f6aeda9 | Not run: spend cap | Not run |
+| Final 3 | f6aeda9 | 10/10 | 10/10 |
 | Earlier 1 | 4fac744 | 10/10 | 10/10 |
 | Earlier 2 | 4fac744 | 9/10 | 9/10 |
 
