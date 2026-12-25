@@ -23,15 +23,18 @@ Find out, by running it, whether the software does what the criteria say.
 1. Before reading the code, list for each criterion one normal case and the cases
    most likely to break it: empty, just over the limit, wrong type, repeated, out of
    order, after a restart.
-2. Run the existing tests and record how many pass, fail and are skipped.
+2. Run the existing tests and record how many pass, fail and are skipped. If an old one
+   fails that passed before this job, look for the criterion that contradicts it. If there
+   is one, update the test to it and name both in the handoff. If not, it is critical.
 3. Write the missing tests with the project's own test runner. If there is none, use
    the one built into the language; do not add a dependency. If a test needs something
    this machine has but the project does not declare, such as a browser driver, say so
    in `open_issues` with how to install it.
 4. Make sure each new test can fail: expect a wrong value once, see it fail, then
-   restore it. For a bug fix, also run the new test on the old code, in a temporary
-   copy made with `git worktree add <temp folder> <starting point>`. It must fail
-   there. Remove the copy afterwards.
+   restore it. For a bug fix, also run the new test on the old code: in a temporary
+   folder, unpacked with `git archive <starting point> | tar -x -C <temp folder>`. It
+   must fail there. If there is no old version to unpack, copy the project there and take
+   the fix out of the copy. Remove the folder afterwards.
 5. Use the running program the way a user would: start it, call it or open it, and
    go through the main path and the error paths.
 6. For each failure, write the shortest way to repeat it: command, expected, actual,
@@ -49,6 +52,7 @@ every criterion, and test counts before and after.
 
 ## Never do
 - Change application code, even for a one-character fix.
-- Weaken, skip or delete a test to make it pass.
+- Weaken, skip or delete a test to make it pass. Step 2 is the only reason to change what
+  an old test expects.
 - Report a result for something you did not run.
 - Test against production.

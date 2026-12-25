@@ -332,3 +332,47 @@ all the phases and then we can test it finally"). So:
 3. Until then, the README and the changelog say that the new parts have not been tested with
    a model.
 4. Pull requests and merges still need the owner's yes.
+
+## 2026-12-25: approval of the v1.1 plan
+
+1. A clear small feature counts as Small: the request says what should happen, one engineer
+   can do it in existing code, and it needs no database change and no new screen. Team:
+   engineer, QA, Reviewer, plus triggers. There is no approval stop. This changes "Medium
+   (feature)" under ROUTING.
+2. The public API trigger means an API that people outside the project use.
+3. Protection nobody asked for is listed for the owner of the project, not built.
+4. Trial: Medium jobs use Mixed mode, where one agent plans and builds and separate agents do
+   the checks. It stays only if the scores hold. This changes the v0.2 approval, point 1.
+5. Expected test answers change only where these rules affect them. Each change is listed in
+   the pull request.
+   After the trial (approved 2026-12-25): a gap in the request with a normal default that is
+   easy to change later does not make a feature Medium. The default is named at the end.
+6. Two larger, vaguer tasks are added to the comparison with using no skill.
+7. Usage cap for v1.1 test runs: $28. Checkpoint: after a trial on the four small comparison
+   tasks, stop and show the owner.
+8. Pushes: `feat/v1.1` may be pushed without asking. Ask before opening a pull request or
+   merging.
+
+## 2026-12-25: seven rule gaps closed in v1.1
+
+The owner listed the gaps. Where these differ from the text above, they win:
+
+1. One job is one round. After `done`, a new request archives `state.json` and `docs/` in
+   `.team/archive/<n>/`. Decisions and handoffs stay, task ids go on, approvals start again.
+2. When code changes, every finished check of it runs again: QA, Reviewer, Security.
+3. `state.json` tasks have an optional field `before`: a git snapshot from just before the
+   task. Scope is judged against it, in every mode. The starting point is a snapshot too, with
+   the commit or "no commits" next to it.
+4. QA updates an old test that an acceptance criterion contradicts. Any other old test that
+   breaks is critical.
+5. A phase runs if any role on the team belongs to it, whatever the size. This replaces
+   "Small and medium jobs skip phases they don't need". Small jobs still have no approval of
+   a plan or design.
+6. The supervisor splits the work when there is no Architect or Scrum Master.
+
+## 2026-12-25: after the v1.1 test runs
+
+1. The rule that existing fields keep their meaning also binds the Product Manager, and the
+   supervisor when it writes the criteria.
+2. The comparison has a third larger task, `vouchers`, written before any run of it.
+3. Mixed mode stays for Medium jobs, because the scores held (point 4 of the v1.1 plan).

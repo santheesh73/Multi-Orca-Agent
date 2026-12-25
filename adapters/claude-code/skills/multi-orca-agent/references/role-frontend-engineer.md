@@ -40,15 +40,18 @@ Working interface code in the files the task owns, and the handoff. It says what
 in the browser, at which widths, and what was seen.
 
 ## Done when
-- The build exits 0, and every test that passed before still passes.
+- The build exits 0, and every test that passed before still passes, except one that a
+  criterion contradicts. The handoff names that test and the criterion.
 - Every criterion of the task was carried out in the running page, or `open_issues` says
   why it could not be and what is untested.
 - The main task can be finished with the keyboard alone, nothing overflows at 360 pixels,
   and the browser logs no errors.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Trust a check in the browser as the only check. Say in `open_issues` if the server does
   not make it too.
 - Remove a focus outline without putting a visible one in its place.
-- Edit, skip or delete tests. If a test is wrong, say so in `open_issues`.
+- Edit, skip or delete a test that you did not write in this task. If a criterion
+  contradicts an old one, name both in `open_issues`; qa-engineer updates it.
 - Add a dependency without naming it, and the reason, in the handoff.

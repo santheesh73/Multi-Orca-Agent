@@ -1,0 +1,41 @@
+"""Rules that stand in more than one file of the skill must not drift apart."""
+import unittest
+from pathlib import Path
+
+REFERENCES = Path(__file__).resolve().parent.parent / "skills" / "multi-orca-agent" / "references"
+BUILDERS = ("frontend-engineer", "backend-engineer", "fullstack-engineer", "mobile-engineer", "ai-ml-engineer")
+
+
+def read(name):
+    """The file as one line, so that a line break does not hide a phrase."""
+    return " ".join((REFERENCES / f"{name}.md").read_text(encoding="utf-8").split())
+
+
+class Phases(unittest.TestCase):
+    def test_every_role_has_a_phase(self):
+        table = "".join(line for line in (REFERENCES / "gates.md").read_text(encoding="utf-8").splitlines()
+                        if line.startswith("|")).replace("engineers", ", ".join(BUILDERS))
+        for path in REFERENCES.glob("role-*.md"):
+            self.assertIn(path.stem[len("role-"):], table)
+
+
+class ExistingFields(unittest.TestCase):
+    def test_whoever_writes_the_plan_or_the_contract_keeps_their_meaning(self):
+        for name in ("role-product-manager", "role-system-architect", "run-modes"):
+            self.assertIn("An existing field keeps its meaning", read(name), name)
+
+
+class OldTests(unittest.TestCase):
+    def test_builders_name_the_test_and_leave_it_to_qa(self):
+        for role in BUILDERS:
+            self.assertIn("If a criterion contradicts an old one, name both in `open_issues`; "
+                          "qa-engineer updates it.", read(f"role-{role}"), role)
+
+    def test_no_criterion_no_exception(self):
+        self.assertIn("If not, it is critical", read("role-qa-engineer"))
+        self.assertIn("If there is none, it is critical", read("role-code-reviewer"))
+        self.assertIn("No criterion, no exception", read("gates"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -20,13 +20,16 @@ ROLES = set(
 )
 CHOICES = {
     "schema": [1],
-    "mode": ["solo", "subagent", "parallel"],
+    "mode": ["solo", "mixed", "subagent", "parallel"],
     "size": ["small", "medium", "large"],
     "phase": ["plan", "design", "build", "verify", "ship", "support", "done"],
 }
 APPROVALS = {"plan", "design", "ship"}
 APPROVAL_VALUES = ["pending", "approved", "skipped"]
+CHECKS = ["qa-engineer", "code-reviewer", "security-engineer"]  # In the order they run.
+BUILDERS = ["frontend-engineer", "backend-engineer", "fullstack-engineer", "mobile-engineer", "ai-ml-engineer"]
 TASK_FIELDS = {"id", "role", "status", "depends_on", "owns", "attempts"}
+OPTIONAL_TASK_FIELDS = {"before"}
 TASK_STATUS = ["todo", "doing", "done", "blocked", "failed"]
 HANDOFF_STATUS = ["done", "blocked", "failed"]
 HANDOFF_SECTIONS = ["files_changed", "evidence", "open_issues"]
@@ -36,6 +39,38 @@ def check_fields(found, wanted, where):
     """Report fields that are missing or not part of the format."""
     problems = [f"{where}: missing '{f}'" for f in sorted(wanted - found)]
     return problems + [f"{where}: unknown field '{f}'" for f in sorted(found - wanted)]
+
+
+def checked_work(name, by_id):
+    """The tasks whose work a check looks at: what it depends on, directly or through another check."""
+    found, seen, todo = set(), {name}, [name]
+    while todo:
+        for dep in map(str, by_id[todo.pop()]["depends_on"]):
+            if dep in by_id and dep not in seen:
+                seen.add(dep)
+                if by_id[dep].get("role") in CHECKS:
+                    todo.append(dep)
+                else:
+                    found.add(dep)
+    return found
+
+
+def check_order(tasks):
+    """QA, then the reviewer, then security. A later check cannot stand on an earlier one that must run again."""
+    by_id = {str(t.get("id")): t for t in tasks if isinstance(t.get("depends_on"), list)}
+    checks = {name: CHECKS.index(t["role"]) for name, t in by_id.items() if t.get("role") in CHECKS}
+    problems = []
+    for name in checks:
+        task = by_id[name]
+        if task.get("status") not in ("doing", "done"):
+            continue
+        for other in checks:
+            if (checks[other] < checks[name] and by_id[other].get("status") != "done"
+                    and other not in map(str, task["depends_on"])  # That one is reported below.
+                    and checked_work(name, by_id) & checked_work(other, by_id)):
+                problems.append(f"task {name}: is {task['status']} but {other}, an earlier check of the "
+                                f"same work, is {by_id[other].get('status')}")
+    return problems
 
 
 def check_state(state):
@@ -53,21 +88,40 @@ def check_state(state):
         if value not in APPROVAL_VALUES:
             problems.append(f"state.json approvals: {name} is {value!r}, expected one of {APPROVAL_VALUES}")
 
+    phase, phases = state.get("phase"), CHOICES["phase"]
+    for name in ("plan", "design"):
+        if approvals.get(name) == "pending":
+            if state.get("size") == "small":
+                problems.append(f"state.json approvals: {name} is 'pending', but a small job does not stop for it")
+            elif phase in phases and phases.index(phase) > phases.index(name):
+                problems.append(f"state.json: phase is {phase!r}, but approvals.{name} is still 'pending'")
+
     tasks = state.get("tasks")
     if not isinstance(tasks, list) or not all(isinstance(t, dict) for t in tasks):
         return problems + ["state.json: tasks must be a list of objects"]
+    problems += check_order(tasks)
+    sent_back = {str(t.get("id")) for t in tasks if t.get("attempts") not in (0, None)}
     status_of = {str(t.get("id")): t.get("status") for t in tasks}
     if len(status_of) != len(tasks):
         problems.append("state.json: two tasks share an id")
     for task in tasks:
         where = f"task {task.get('id')}"
-        problems += check_fields(set(task), TASK_FIELDS, where)
+        problems += check_fields(set(task) - OPTIONAL_TASK_FIELDS, TASK_FIELDS, where)
+        before = task.get("before")
+        if "before" in task and not (before == "no git" or re.fullmatch(r"[0-9a-f]{40,64}", str(before))):
+            problems.append(f"{where}: before is {before!r}, expected a full snapshot id or 'no git'")
+        elif before is None and task.get("status") == "doing":
+            problems.append(f"{where}: is doing without 'before', so its changes cannot be told apart")
         if task.get("role") not in ROLES:
             problems.append(f"{where}: unknown role {task.get('role')!r}")
+        if phase == "done" and task.get("status") != "done":
+            problems.append(f"{where}: is {task.get('status')}, but phase is 'done'")
         if task.get("status") not in TASK_STATUS:
             problems.append(f"{where}: status is {task.get('status')!r}, expected one of {TASK_STATUS}")
         if not isinstance(task.get("owns"), list):
             problems.append(f"{where}: owns must be a list")
+        elif not task["owns"] and task.get("role") in BUILDERS and task.get("status") in ("doing", "done"):
+            problems.append(f"{where}: builds something, but owns no files")
         attempts = task.get("attempts")
         if type(attempts) is not int or attempts < 0:
             problems.append(f"{where}: attempts must be a whole number, 0 or more")
@@ -80,6 +134,8 @@ def check_state(state):
         for dep in map(str, depends_on):
             if dep not in status_of:
                 problems.append(f"{where}: depends on {dep}, which does not exist")
+            elif task.get("status") == "done" and dep in sent_back and task.get("role") not in CHECKS:
+                continue  # Finished work stands when something it uses is repaired. A check does not.
             elif task.get("status") in ("doing", "done") and status_of[dep] != "done":
                 problems.append(f"{where}: is {task['status']} but {dep} is {status_of[dep]}")
     return problems
@@ -113,6 +169,20 @@ def check_handoff(path):
     return problems
 
 
+def check_archive(team, state):
+    """A task id from an earlier round must not come back: its handoff would be overwritten."""
+    problems, used = [], {}
+    for path in sorted((team / "archive").glob("*/state.json")):
+        try:
+            for task in json.loads(path.read_text(encoding="utf-8"))["tasks"]:
+                used.setdefault(str(task["id"]), path.parent.name)
+        except (ValueError, KeyError, TypeError):
+            problems.append(f"archive/{path.parent.name}/state.json: cannot be read")
+    tasks = state.get("tasks") if isinstance(state, dict) else None
+    ids = [str(t.get("id")) for t in tasks if isinstance(t, dict)] if isinstance(tasks, list) else []
+    return problems + [f"task {i}: the id was already used in archive/{used[i]}" for i in ids if i in used]
+
+
 def check_team(project):
     team = Path(project) / ".team"
     try:
@@ -121,7 +191,7 @@ def check_team(project):
         return ["state.json: file is missing"]
     except ValueError as error:
         return [f"state.json: not valid JSON ({error})"]
-    problems = check_state(state)
+    problems = check_state(state) + check_archive(team, state)
     for path in sorted((team / "handoffs").glob("*.md")):
         problems += check_handoff(path)
     tasks = state.get("tasks") if isinstance(state, dict) else None

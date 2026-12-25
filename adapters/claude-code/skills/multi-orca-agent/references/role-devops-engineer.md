@@ -45,6 +45,7 @@ each command, its exit code, and the version before and after.
 - The changed step ran and exited 0, or `open_issues` says why it could not run here.
 - For a release, staging went to the new version, back, and forward again, with output.
 - No secret is in a file, a log or the handoff.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Deploy to live, or anywhere other people can reach, without the user's yes for that version.

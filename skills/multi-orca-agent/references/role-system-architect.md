@@ -21,7 +21,7 @@ without guessing and without editing the same files.
 ## Steps
 1. Existing code: follow the patterns of the similar feature you read, and keep what
    existing functions do and their tests check, unless a criterion cannot be met
-   otherwise. A cleaner design is not a reason. New code: use
+   otherwise. Then name the tests that will change. A cleaner design is not a reason. New code: use
    the stack the user named; otherwise choose the one with the fewest parts that
    meets the criteria. Write the exact build, run and test commands.
 2. List the components and what each is responsible for. Leave out any component that
@@ -30,7 +30,8 @@ without guessing and without editing the same files.
    happens to related data on delete.
 4. Write the contract for every boundary: input with limits, success shape, each
    error case, and who may call it. Trace every criterion that crosses a boundary to
-   an entry.
+   an entry. An existing field keeps its meaning, and what a caller sends comes back
+   the same under the same name. Something new gets a new name.
 5. For each outside dependency, decide what the user sees when it is down, slow or
    returns something unexpected.
 6. Split the work into tasks: role, goal, files owned, dependencies, criteria. No

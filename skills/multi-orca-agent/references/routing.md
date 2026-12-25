@@ -76,17 +76,30 @@ Easy to confuse:
 
 | Size | Choose it when | Team, in order |
 |---|---|---|
-| Small | A bug fix, or a job that belongs to one role | lead → qa-engineer → code-reviewer |
-| Medium | A feature: new behaviour in existing code | product-manager → system-architect → engineers → qa-engineer → code-reviewer |
+| Small | A bug fix, a clear small feature (below), or a job that belongs to one role | lead → qa-engineer → code-reviewer |
+| Medium | Any other feature: new behaviour in existing code | product-manager → system-architect → engineers → qa-engineer → code-reviewer |
 | Large | A new product or app | The project-type team, by phase → qa-engineer → code-reviewer |
+
+A **clear small feature** meets all three. If one does not hold, or you are not sure, it is
+Medium.
+
+1. The request says what should happen, and you can write the criteria from it and from the
+   existing code. A gap with a normal default that is easy to change later is fine: take the
+   default and name it when you finish. A gap that is hard to undo, or that changes what the
+   feature is for, is not.
+2. One engineer can do it in existing code.
+3. It changes no database structure and adds no screen.
 
 - qa-engineer and code-reviewer join whenever code changes. Code is anything that
   runs: application code, tests, migrations, pipelines, infrastructure. Plans and
   documents are not code; for those, the user is the reviewer.
 - Add scrum-master to a Large job when three or more build tasks need splitting, or when
-  the user asks for a breakdown. Otherwise system-architect splits the work.
+  the user asks for a breakdown. Otherwise system-architect splits the work, or the
+  supervisor if there is no system-architect.
 - A job that only reads or reports (a review, an audit, an analysis) needs its lead
   alone, plus triggers.
+- A role that a trigger adds works in its own phase, on a Small job too. The gates file says
+  when that needs the user's approval.
 - If qa-engineer or code-reviewer is the lead, do not add it a second time.
 - If a Small job turns out to need a product decision, stop, re-size it to Medium
   and tell the user.
@@ -105,6 +118,10 @@ shop does not touch payments.
 Personal data means data about people that the product stores, sends, or shows to
 someone else. A tool that only handles its user's own files on their own machine does
 not count.
+
+An API that outsiders use means that people outside the project call it: partners,
+customers, a published library. If nothing says so, assume that only the project's own app
+uses it. Then an endpoint or function adds no role by itself.
 
 A production deploy means the request is to put a new version in front of users. Work on
 something that is already live, or that will be deployed some day, does not count.

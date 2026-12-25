@@ -1,0 +1,9 @@
+{
+  "digits": { "EUR": 2, "PLN": 2, "JPY": 0 },
+  "rates": [
+    { "currency": "PLN", "from": "2026-01-01", "euros": 0.2345 },
+    { "currency": "JPY", "from": "2026-01-01", "euros": 0.0061 },
+    { "currency": "PLN", "from": "2026-02-10", "euros": 0.24 },
+    { "currency": "JPY", "from": "2026-02-10", "euros": 0.0058 }
+  ]
+}

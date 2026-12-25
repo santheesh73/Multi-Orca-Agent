@@ -54,17 +54,25 @@ real results with their plans and handoffs.
 
 ## Status
 
-This is v1.0, with all 19 roles.
+This is v1.1, with all 19 roles.
 
-**Do not use it for small, clear tasks.** On four of them, the skill scored the same as
-asking directly and cost 4 to 50 times as much ([the numbers](evals/RESULTS.md)). What you
-get for the extra cost is a plan you approve, tests, a review and a written record. Whether
-large or vague work turns out better with it, we have not measured.
+**It has not made better code than asking directly** ([the numbers](evals/RESULTS.md)):
+
+| Compared with no skill | Hidden checks | Cost |
+|---|---|---|
+| Four small, clear tasks, v1.0 | The same | 4 to 50 times as much |
+| Three larger tasks, v1.1, one or two runs each | The same, or one check worse | 7 to 14 times as much |
+
+What you get for the extra cost is a plan you approve, more tests, a review, a written record
+you can carry on from, and a list of faults that were there before. Use it when you want those.
+For small, clear tasks, ask directly. Our tasks were easy enough for the model alone, so whether
+the skill helps with harder work is not known.
 
 | Mode | How it works | Used for |
 |---|---|---|
 | Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents |
-| Subagent | A fresh agent per task, one at a time | Medium and large jobs |
+| Mixed | One agent plans and builds, a fresh agent does each check | Medium jobs |
+| Subagent | A fresh agent per task, one at a time | Large jobs |
 | Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes |
 
 Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents

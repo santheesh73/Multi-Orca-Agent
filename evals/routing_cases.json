@@ -1,6 +1,6 @@
 {
   "about": "Expected answers come from docs/SPEC.md (project type, task, size and trigger tables). 'lead' lists the accepted leads. In 'required', a|b means either one. 'allowed' lists roles that are fine but not needed; any other role is a failure. 'held_out' cases are never used to tune the skill.",
-  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles, and the five \"v4-\" cases and the v0.4 roles",
+  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles, and the five \"v4-\" cases and the v0.4 roles, and for the five \"v11-\" cases and the v1.1 sizes.",
   "cases": [
     {
       "id": "bug-pagination",
@@ -408,18 +408,20 @@
       },
       "lead": [
         "backend-engineer",
+        "fullstack-engineer",
         "product-manager"
       ],
       "required": [
-        "product-manager",
-        "system-architect",
         "backend-engineer|fullstack-engineer",
         "security-engineer",
         "qa-engineer",
         "code-reviewer"
       ],
-      "allowed": [],
-      "basis": "Medium feature in existing code: PM, Architect, engineer, QA, Reviewer. Trigger: personal data (Security)."
+      "allowed": [
+        "product-manager",
+        "system-architect"
+      ],
+      "basis": "A clear small feature by the v1.1 sizes, or Medium if the missing mail service counts as an open choice, so PM and Architect are optional. They were required until v1.1. Changed before the first v1.1 run. Trigger: personal data (Security)."
     },
     {
       "id": "v2-dark-hours",
@@ -663,6 +665,126 @@
         "scrum-master"
       ],
       "basis": "Project table: data dashboard, and a new screen adds UX."
+    },
+    {
+      "id": "v11-sort-books",
+      "held_out": true,
+      "request": "GET /books needs a sort option: ?sort=title gives them in alphabetical order, capitals don't matter. Any other value is a 400.",
+      "files": {
+        "package.json": "{\"name\":\"book-api\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"},\"dependencies\":{\"express\":\"^5.0.0\"}}\n",
+        "src/server.js": "import express from 'express';\nimport books from './data.json' with { type: 'json' };\nconst app = express();\napp.get('/books', (req, res) => res.json(books));\napp.listen(3000);\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Clear small feature: the request says what should happen, one engineer, no database or screen. No trigger."
+    },
+    {
+      "id": "v11-slug",
+      "held_out": true,
+      "request": "Can you give our text helpers a function that turns a post title into the last part of its web address? Lower case, dashes for spaces, accents gone.",
+      "files": {
+        "pyproject.toml": "[project]\nname = \"blog\"\nversion = \"0.3.0\"\n",
+        "blog/text.py": "def shorten(text, limit=80):\n    return text if len(text) <= limit else text[: limit - 1] + '…'\n",
+        "blog/views.py": "from blog.text import shorten\n\n\ndef teaser(post):\n    return shorten(post.body)\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Clear small feature. The gaps have normal defaults. The helpers are used by the project itself, so no outside API."
+    },
+    {
+      "id": "v11-lockout",
+      "held_out": true,
+      "request": "After five wrong passwords in a row, POST /login should answer 429 for that user for 15 minutes, even if the next password is right",
+      "files": {
+        "package.json": "{\"name\":\"club-site\",\"type\":\"module\",\"scripts\":{\"start\":\"node server.js\",\"test\":\"node --test\"},\"dependencies\":{\"express\":\"^5.0.0\"}}\n",
+        "server.js": "import express from 'express';\nimport { check } from './users.js';\nconst app = express().use(express.json());\napp.post('/login', async (req, res) => {\n  const token = await check(req.body.name, req.body.password);\n  return token ? res.json({ token }) : res.status(401).end();\n});\napp.listen(3000);\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer",
+        "security-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer",
+        "security-engineer"
+      ],
+      "allowed": [],
+      "basis": "Clear small feature. Trigger: login (Security)."
+    },
+    {
+      "id": "v11-pause",
+      "held_out": true,
+      "request": "Customers want to be able to take a break from their coffee subscription. Can we offer that?",
+      "files": {
+        "pyproject.toml": "[project]\nname = \"beans\"\nversion = \"2.0.0\"\ndependencies = [\"fastapi\", \"sqlalchemy\"]\n",
+        "beans/models.py": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Subscription(Base):\n    __tablename__ = 'subscriptions'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    customer_id: Mapped[int]\n    every_weeks: Mapped[int]\n",
+        "beans/billing.py": "def charge_due(session, today):\n    ...\n"
+      },
+      "lead": [
+        "product-manager",
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "database-administrator",
+        "security-engineer",
+        "ui-ux-designer",
+        "business-analyst",
+        "frontend-engineer"
+      ],
+      "basis": "Medium feature: what a break means is open (length, charges, deliveries). Triggers: payments (Security) and database (DBA) are likely."
+    },
+    {
+      "id": "v11-client-retries",
+      "held_out": true,
+      "request": "Give the client we publish for our customers a `retries` option, default 0, that tries a failed call again that many times",
+      "files": {
+        "package.json": "{\"name\":\"@parcelo/client\",\"version\":\"3.1.0\",\"type\":\"module\",\"main\":\"index.js\",\"scripts\":{\"test\":\"node --test\"}}\n",
+        "index.js": "export const createClient = ({ key, baseUrl = 'https://api.parcelo.example' }) => ({\n  track: async (id) => {\n    const res = await fetch(`${baseUrl}/parcels/${id}`, { headers: { authorization: `Bearer ${key}` } });\n    if (!res.ok) throw new Error(`status ${res.status}`);\n    return res.json();\n  },\n});\n",
+        "README.md": "# Parcelo client\n\nFor customers of Parcelo. `npm install @parcelo/client`\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer",
+        "system-architect"
+      ],
+      "required": [
+        "system-architect",
+        "technical-writer",
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "product-manager",
+        "release-manager"
+      ],
+      "basis": "Clear small feature. Trigger: an API that outsiders use (Architect, Writer). A new version may add Release."
     }
   ]
 }

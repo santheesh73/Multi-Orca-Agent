@@ -15,6 +15,7 @@ Never do:
 
 - Change the contract, the schema or the interface to make your part easier. Hand off
   as `blocked` and say what is needed.
-- Edit, skip or delete tests. If a test is wrong, say so in `open_issues`.
+- Edit, skip or delete a test that you did not write in this task. If a criterion
+  contradicts an old one, name both in `open_issues`; qa-engineer updates it.
 - Swallow an error, or send internal details such as a stack trace to the caller.
 - Add a dependency without naming it, and the reason, in the handoff.

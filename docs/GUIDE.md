@@ -17,8 +17,12 @@ How to work with the team. To install it, see the [README](../README.md).
    on a test copy. Then you are asked about that one version in that one place.
 7. **Support**, when it is needed: documentation or an analysis.
 
-A bug fix skips the plan and the design. You then get the engineer, QA and the reviewer
-without any questions in between.
+A bug fix or a clear small feature has no approval for a plan or a design. You get the
+engineer, QA and the reviewer without any questions in between. If such a job changes the
+database or an API that others use, the role for that joins, still without a stop.
+
+If your request changes something that an old test expects, QA updates that test. Any other
+old test that breaks holds up the work.
 
 ## The roles
 
@@ -57,6 +61,7 @@ database-administrator. The full rules are in
 | `docs/` | The plan, the design, the task list and other documents |
 | `handoffs/` | One file per task: what changed, the commands that were run and their output, open problems |
 | `decisions.md` | Choices, and your words when you approved something |
+| `archive/` | The plan and tasks of earlier jobs |
 
 Read `open_issues` in the last handoffs before you use the result. Real examples are in
 [examples/](../examples).
@@ -64,6 +69,10 @@ Read `open_issues` in the last handoffs before you use the result. Real examples
 **To continue later**, open the project in a new session and say "Carry on with this project."
 Another tool that reads Agent Skills should be able to pick it up as well, but we have only
 tested Claude Code.
+
+**To ask for something new** when a job is done, just ask. The plan and the task list of the
+last job move to `.team/archive/`, and the decisions and handoffs stay. If the last job is not
+done, you are asked whether to finish, pause or replace it.
 
 **To start over**, move or delete `.team/` yourself.
 
@@ -92,7 +101,8 @@ python3 <skill folder>/scripts/check_team.py <project folder>
 
 For a small fix, a question, an experiment you will throw away, or a small feature you can
 describe exactly, ask your agent directly. In [our comparison](../evals/RESULTS.md) the team
-scored the same on such tasks and cost 4 to 50 times as much.
+scored the same on such tasks and cost 4 to 50 times as much. On three larger tasks it did not
+score better either, for 7 to 14 times the cost.
 
 It makes more sense when you want to agree on the plan first, need tests and a review on
 record, or will carry on over several sessions.

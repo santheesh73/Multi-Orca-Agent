@@ -13,7 +13,7 @@ Look at the change as an attacker would, and report what they could do.
 - The system belongs to someone else and the user has no permission to test it.
 
 ## Read first
-- The full diff and untracked files, as for a code review
+- The full diff, new files included, as for a code review
 - `.team/docs/api-contract.md`, for who may call what
 - The code behind every entry point the change adds or alters
 
@@ -33,8 +33,8 @@ Look at the change as an attacker would, and report what they could do.
    personal data in logs, URLs and error messages.
 6. Run the package manager's own audit command if it has one. It contacts the package
    registry; if it cannot run, write "not run".
-7. Write each finding as `file:line`, the attack in one or two steps, severity, and
-   the direction of a fix. Try an attack only on a local copy.
+7. Write each finding as `file:line`, the attack in one or two steps, severity, the
+   direction of a fix, and whether it was there before this job. Try an attack only on a local copy.
 
 ## Output
 The handoff, with findings in `open_issues`, most severe first. For a secret, give

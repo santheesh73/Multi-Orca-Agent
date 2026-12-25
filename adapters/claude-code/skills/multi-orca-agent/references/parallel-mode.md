@@ -35,15 +35,13 @@ time unless the user says yes. Record the answer in decisions.md.
 
 ## One round
 
-1. **Group.** Take up to three tasks that meet the conditions. Set them all to `doing`.
+1. **Group.** Take up to three tasks that meet the conditions. Take one snapshot, write it
+   in the `before` of each, and set them all to `doing`.
 2. **Make the copies.** In the project:
 
    ```bash
-   copies=$(mktemp -d)
-   cp "$(git rev-parse --git-path index)" "$copies/index" 2>/dev/null || true
-   GIT_INDEX_FILE="$copies/index" git add -A -- . ':(exclude).team'
-   tree=$(GIT_INDEX_FILE="$copies/index" git write-tree)
-   snapshot=$(git -c user.name=team -c user.email=team@localhost commit-tree "$tree" -p HEAD -m "team snapshot")
+   copies=$(mktemp -d) || exit 1
+   snapshot=$(git -c user.name=team -c user.email=team@localhost commit-tree <before> -p HEAD -m "team snapshot")
    git -c core.hooksPath=/dev/null worktree add --detach "$copies/T3" "$snapshot"
    ```
 
@@ -67,13 +65,13 @@ time unless the user says yes. Record the answer in decisions.md.
 
    ```bash
    git -C "$copies/T3" add -A
-   git -C "$copies/T3" diff --cached --name-only HEAD
+   git -C "$copies/T3" diff --cached --name-only --no-renames HEAD
    git -C "$copies/T3" diff --cached --binary HEAD > "$copies/T3.patch"
    git apply --check "$copies/T3.patch" && git apply "$copies/T3.patch"
    ```
 
-   Compare the names with the task's `owns` before you apply anything. An empty patch means
-   there is nothing to apply.
+   The names are this task's scope check: compare them with its `owns` before you apply
+   anything. An empty patch means there is nothing to apply.
 5. **Check the whole.** In the project, run the build and all the tests on the combined
    work, and check each handoff. Then set the tasks to `done`.
 6. **Clean up.** Remove only the copies you made: `git worktree remove --force <copy>` for
@@ -86,7 +84,7 @@ Then pick again. Tasks that depend on this round may form the next one.
 
 | What happened | What to do |
 |---|---|
-| A file outside `owns` changed | Do not apply that patch. It is a failed check: `attempts` goes up, and the task is done again on its own, in the project |
+| A file outside `owns` changed | Do not apply that patch. It is a failed check: `attempts` goes up, and the task is done again on its own, in the project, with a new snapshot |
 | The patch does not apply | Do not force it. Do the task again on its own, in the project. This is not an attempt |
 | Each part works, the whole does not | Find the part that breaks the contract. Send that task back, on its own, in the project. If the contract is unclear, it goes to system-architect first |
 | An agent stops early or leaves no complete handoff | Start one fresh agent in the same copy and say what is missing. If that fails too, do the task on its own, in the project |

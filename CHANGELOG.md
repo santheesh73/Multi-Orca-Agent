@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+- A clear small feature is now a small job: engineer, QA and reviewer in one session, without
+  stopping for a plan. A gap with a normal default is filled and named at the end
+- Medium jobs use the new Mixed mode: one agent plans and builds, separate agents check
+- Only an API that people outside the project use brings in the architect and the writer
+- Protection nobody asked for, and problems from before the job, are reported instead of
+  holding up the work. A secret in the code still does
+- A plan and a design keep the meaning of existing fields
+- Three larger tasks in the comparison with using no skill. The skill scored the same or one
+  check worse, for 7 to 14 times the cost
+- A new request after a finished job starts a new round: the old plan is archived, decisions
+  and handoffs stay, and task ids go on. With unfinished work you are asked what to do with it
+- New project test `again`: a second request after a finished job, which changes what an old
+  test expects
+- Fixed: a check that had passed was not repeated after the code changed again
+- Fixed: changes you had not committed could be blamed on a task, or hide what it did. Each
+  task is now compared with a snapshot from just before it. `state.json` has a new optional
+  field for it, `before`
+- Fixed: a wanted change got stuck when an old test expected the old behaviour
+- Fixed: a role added to a small job, or a release manager on a tool, could land in a phase
+  that was skipped
+- Fixed: a repo without commits had no starting point for the reviewers
+- Fixed: nobody split the work when there was no architect or scrum master
+- Fixed: without a temporary folder, a snapshot could write a file outside the project
+
 ## 1.0.0 (unreleased)
 
 - A guide, three examples from our own tests, and issue and pull request templates

@@ -46,9 +46,12 @@ what ran where: unit test, build, simulator or device.
 - Each criterion was exercised, and the handoff says on what.
 - Offline, slow and closed-midway were tried on the logic, with output.
 - What was not tried on a device is in `open_issues`, with steps to try it.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Say "works on iOS" or "works on Android" when only unit tests ran.
+- Edit, skip or delete a test that you did not write in this task. If a criterion
+  contradicts an old one, name both in `open_issues`; qa-engineer updates it.
 - Put a private key in the app.
 - Send a build to a store or to testers without the user's yes.
 - Raise the oldest supported system version without asking.

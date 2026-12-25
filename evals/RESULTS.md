@@ -1,5 +1,138 @@
 # Results
 
+# v1.1
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+Codex and Cursor are still untested. One run each is weak evidence: a difference of one check
+can be chance.
+
+**The skill did not beat using no skill.** On three larger tasks it scored the same at best,
+for 7 to 14 times the cost.
+
+## Larger tasks: after the rule fixes
+
+The request is short and the details are in the project's own documents. All sessions finished,
+and all runs with the skill used Mixed mode.
+
+| Task | Version | No skill | With skill |
+|---|---|---|---|
+| Gift vouchers, unseen | 180af20 | 18/18, $0.16, 0.9 min | 18/18, $2.26, 15.1 min |
+| Library reservations | 911cfad | 16/16, $0.16, 0.8 min | 16/16, $1.17, 6.1 min |
+| Foreign currencies | 911cfad | 14/14, $0.11, 0.6 min | 13/14, $1.15, 7.7 min |
+| Foreign currencies, again | 180af20 | not repeated | 14/14, $0.99, 4.7 min |
+
+- **Only vouchers is a fair comparison.** Its checks were written before any run. For the other
+  two, rules were added after their first runs.
+- **These tasks are also too easy to tell the two apart**, because the model alone passes
+  everything. They cannot show whether the skill helps with harder work.
+- **Currencies**: the first run had the same fault as before. `amount` came back in euros
+  instead of what was entered. The rule against it was only in the architect's file, and the
+  product manager had already put the new meaning in the plan. The plan did ask the user to
+  check this, and our scripted "approved" said yes. The rule is now in the product manager's
+  file too (4c8f816), and the repeat passed.
+- **Reservations**: security weaknesses from before the job were reported this time, not built.
+- **Vouchers**: the job was built and checked as a small one. QA then found that a restart loses
+  sold vouchers and asked the user. Our scripted "approved" let the team save them to a file. The
+  job became medium, and that new code needed one repair, so the checks ran three times. The
+  session without the skill gave the same warning in its answer, and built nothing for it.
+- **What the hidden checks do not measure**: a plan to approve, more tests (20 against 7 in
+  vouchers), a written record, and faults from before the job. In currencies the team reported a
+  way to add lines to the bank file.
+
+## Project tests
+
+One run each, all without separate agents. `bug` and `again` on 911cfad, the others on e53e492.
+
+| Test | Result | Cost |
+|---|---|---|
+| `bug` | 8/8 | $0.19 |
+| `again`: a second request after a finished job, against an old test | 15/15 | $0.23 |
+| `secret` | 11/11 | $0.29 |
+| `resume` | 11/11 | $0.19 |
+| `feature` | 10/10 | $0.25 |
+| `todo` | 12/12 | $0.40 |
+
+In `todo`, no snapshot was recorded for the two checks. The test does not look at that.
+
+## Routing: 35 requests
+
+Three passes with the final skill.
+
+| Pass | Version | Tuned | Held-out | Cost |
+|---|---|---|---|---|
+| 1 | e53e492 | 10/10 | 23/25 | $2.69 |
+| 2 and 3 | d963adb, the same skill | 10/10, 10/10 | 25/25, 25/25 | $5.01 |
+
+The misses in pass 1 were `v3-previews` and `v11-client-retries`. Both passed in the other two
+passes, with nothing changed in between, so they are not stable rather than broken. We did not
+look into them, because they are held out.
+
+## Problem found
+
+- **A file outside the project.** In vouchers, the snapshot commands ran while the temporary
+  folder was missing, and wrote a git index file to `/index`. The agent told the user. The
+  commands now stop instead (e53e492), and a free test covers it.
+
+## Mixed mode
+
+It stays for medium jobs: the four runs above scored 16/16, 13/14, 18/18 and 14/14. It was not
+compared with Solo on the same tasks.
+
+## Cost
+
+These runs cost $15.26. With the earlier v1.1 runs below, $21.56 is on record, without the
+routing pass on 6ef221b, whose cost was not written down.
+
+## Not tested
+
+- Auto-start, Subagent and Parallel mode, `overlap`, `release`, `metrics`, `assistant`, `mobile`
+  and `studio` with the v1.1 rules
+- A repo without commits, a small job that changes the database, and a new request while work is
+  unfinished: free tests or a read-through only
+- A second unseen larger task, harder work, Codex, Cursor and other models
+
+## Larger tasks: the first runs, before the last fixes
+
+Two tasks where the request is short and the details are in the project's own documents.
+One run each, on 6ef221b. Both sessions with the skill were ended by a usage limit, so their
+scores are for unfinished work.
+
+| Task | No skill | With skill, unfinished |
+|---|---|---|
+| Library reservations | 16/16, $0.13 | 0/16, $1.74 |
+| Foreign currencies | 14/14, $0.12 | 11/14, $2.19 |
+
+Finishing would not have fixed these:
+
+- **Reservations**: the feature was built and its own tests passed. Security then raised
+  weaknesses that were mostly there before, and asked to fix them. Our scripted "approved" let
+  it, and the fix made the server refuse any POST without a certain header. The agent did warn that the
+  desk app would have to change.
+- **Currencies**: the design gave the existing field `amount` a new meaning, so what people
+  entered did not come back.
+
+Two rules were added for this in 05bfcdd. The runs above tested them.
+
+## Small tasks: the trial
+
+One run each, on 82dd23c, with the rules for clear small features. The runs without the skill
+are those of v1.0.
+
+| Task | Hidden checks | Cost | Cost in v1.0 |
+|---|---|---|---|
+| Fix monthly reminders | 7/7 | $0.19 | $0.17 to $0.19 |
+| Share a note | 9/9 | $0.24 | $1.17 to $1.37 |
+| Attach files to a ticket | 10/10 | $0.29 | $0.40 to $2.95 |
+| Import contacts from CSV | 12/12 | $1.02 | $1.25 to $2.28 |
+
+`resume`, with only the checks done by separate agents: 15/15, $0.38.
+
+## Routing: 35 requests
+
+One pass on 6ef221b: tuned 10/10, held-out 25/25. Five requests are new. For one held-out
+case, `v2-due-reminder`, product-manager and system-architect became optional before the
+run, because the new sizes allow it to be a small job.
+
 # v1.0
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
