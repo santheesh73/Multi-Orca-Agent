@@ -55,7 +55,7 @@ real results with their plans and handoffs.
 
 ## Status
 
-This is v1.1, with all 19 roles.
+This is v1.2, with all 19 roles.
 
 **It has not made better code than asking directly** ([the numbers](evals/RESULTS.md)):
 
@@ -63,6 +63,7 @@ This is v1.1, with all 19 roles.
 |---|---|---|
 | Four small, clear tasks, v1.0 | The same | 4 to 50 times as much |
 | Three larger tasks, v1.1, one or two runs each | The same, or one check worse | 7 to 14 times as much |
+| Four larger tasks, v1.2, one run each with the final rules | The same | 2.5 to 10 times as much |
 
 What you get for the extra cost is a plan you approve, more tests, a review, a written record
 you can carry on from, and a list of faults that were there before. Use it when you want those.

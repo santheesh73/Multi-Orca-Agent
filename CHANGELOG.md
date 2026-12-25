@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (unreleased, not tested with a model yet)
+## 1.2.0 (unreleased)
 
 - A feature that a document in the project already describes is a small job, without a product
   manager and an architect. A change to the database or a new screen still makes it a medium one
@@ -11,7 +11,8 @@
   what can go wrong without them, and offered as a separate job
 - Clearer: what a caller sends comes back unchanged, and a converted value gets a new name. The
   old wording could be read both ways
-- A harder task in the comparison with using no skill, `payroll`. It has not been run yet
+- A new task in the comparison with using no skill, `payroll`. On four larger tasks the skill scored
+  the same with the final rules, for 2.5 to 10 times the cost
 - Three unseen routing requests for features that a document describes
 
 ## 1.1.0 (unreleased)

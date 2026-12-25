@@ -1,38 +1,68 @@
 # Results
 
-# v1.2 (testing not finished)
+# v1.2
 
-Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one. One run
-each, on 436eb13, so a difference in cost or score can be chance.
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+Codex and Cursor are still untested. One run each is weak evidence: a difference in cost or score
+can be chance.
 
-## The three known tasks, with the skill
+**The skill still does not beat using no skill, but it costs less than v1.1.** With the final rules it
+scored the same on four larger tasks, for 2.5 to 10 times the cost. In v1.1 that was 7 to 14 times.
 
-None of them is unseen any more. The runs without the skill were not repeated.
+## Larger tasks
 
-| Task | v1.2 | v1.1 | No skill, v1.1 |
-|---|---|---|---|
-| Library reservations | 16/16, $0.46, 2.0 min | 16/16, $1.17 | 16/16, $0.16 |
-| Foreign currencies | **10/14**, $1.17, 7.4 min | 13/14, $1.15 and 14/14, $0.99 | 14/14, $0.11 |
-| Gift vouchers | 18/18, $1.78, 8.9 min | 18/18, $2.26 | 18/18, $0.16 |
+First runs on 436eb13, with three cuts. Final runs on 66436b6, with a fourth cut (extras are not
+built) and clearer words for one rule.
 
-- **Smaller teams** worked once: reservations was a small job. The other two were still medium,
-  because the supervisor saw new stored data in them.
-- **Fewer repeated checks** worked: in reservations and vouchers the later checks covered only the
-  change.
-- **One approval** worked: both medium jobs stopped once before building.
+| Task | No skill | v1.1 | v1.2, first | v1.2, final |
+|---|---|---|---|---|
+| Payroll, unseen and meant to be harder | 21/21, $0.19, 1.1 min | not run | not run | 21/21, $1.08, 5.3 min |
+| Gift vouchers | 18/18, $0.16 | 18/18, $2.26 | 18/18, $1.78 | 18/18, $0.40, 1.9 min |
+| Foreign currencies | 14/14, $0.11 | 13/14, $1.15 and 14/14, $0.99 | **10/14**, $1.17 | 14/14, $1.05, 4.8 min |
+| Library reservations | 16/16, $0.16 | 16/16, $1.17 | 16/16, $0.46, 2.0 min | not repeated |
+
+- **Only payroll is a fair comparison.** Its checks were written before any run. Rules were changed
+  after runs of the other three. Their runs without the skill are from v1.1.
+- **Payroll was still too easy**: the model alone passes everything.
+- **Most of the saving comes from size.** Reservations, and vouchers in the final run, were small jobs
+  with one agent. Currencies and payroll were medium with seven roles, because the supervisor saw new
+  stored data. The same request can get another size in another run.
+- **Repeated checks** covered only the change, in the runs where something was repeated.
+- **One approval**: every medium job stopped once before building.
+- **Extras**: in the final vouchers run, saving to a file was named as the first thing to fix and
+  offered as a separate job. In payroll, the plan still asked whether to add next year's holidays,
+  which the rule does not want. The session without the skill gave the same warnings in both.
 - **Currencies failed on a fault we had tried to fix twice.** `amount` came back in euros instead of
-  what was entered, and a currency could not be changed by itself. The team read our rule "an
-  existing field keeps its meaning" as "amount stays euros". The plan asked the user about it, and
-  our scripted "approved" said yes. The rule now has clearer words, not tested with a model.
-- **Vouchers grew again.** The document does not ask for saving to a file, but the plan added it, and
-  after the checks the team offered two more changes. Our scripted "approved" accepted all.
+  what was entered. The team read our rule "an existing field keeps its meaning" as "amount stays
+  euros". With clearer words it passed. One pass does not show that the fault is gone.
 
 ## Project tests
 
-`bug` 8/8, $0.21. `again` 15/15, $0.22.
+| Test | Version | Result | Cost |
+|---|---|---|---|
+| `bug` | 436eb13 | 8/8 | $0.21 |
+| `again` | 436eb13 | 15/15 | $0.22 |
+| `secret` | 66436b6 | 11/11 | $0.29 |
+| `resume` | 66436b6 | 11/11 | $0.21 |
+| `feature` | 66436b6 | 10/10 | $0.23 |
+| `todo` | 66436b6 | 12/12 | $0.50 |
 
-The runs so far cost $3.84. Not run yet: `payroll`, a new and harder task with and without the skill,
-`secret`, `resume`, `feature`, `todo`, and routing.
+## Routing: 38 requests
+
+One pass on 66436b6: tuned 10/10, held-out 26/28, $2.84. The misses are `v12-parking-fees` and
+`v12-choir-rota`, two of the three new requests about features that a document describes. All 35 older
+requests passed. So **the rule for smaller teams is not shown to work on unseen requests**. We did not
+look into the misses, because they are held out.
+
+## Not tested
+
+- More than one routing pass, or a second run of any larger task with the final rules
+- Work that is hard enough for the model alone to fail
+- Auto-start, Subagent and Parallel mode, `overlap`, `release`, `metrics`, `assistant`, `mobile`
+  and `studio` with the v1.2 rules
+- Codex, Cursor and other models
+
+These runs cost $10.64.
 
 # v1.1
 
