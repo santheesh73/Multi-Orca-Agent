@@ -12,6 +12,8 @@
 - Two larger tasks in the comparison with using no skill
 - A new request after a finished job starts a new round: the old plan is archived, decisions
   and handoffs stay, and task ids go on. With unfinished work you are asked what to do with it
+- New project test `again`: a second request after a finished job, which changes what an old
+  test expects. Not run with a model yet
 - Fixed: a check that had passed was not repeated after the code changed again
 - Fixed: changes you had not committed could be blamed on a task, or hide what it did. Each
   task is now compared with a snapshot from just before it. `state.json` has a new optional

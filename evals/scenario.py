@@ -9,6 +9,7 @@ Names:
   bug     a finished task with a planted bug; QA and review are still to do
   secret  a finished, tested task with a planted fake key; only Security is left
   resume  a project whose last session stopped in the middle of the build
+  again   a finished project, for a second request that changes what an old test expects
   feature a small notes server that needs a clear small feature
   parallel  an approved design with two build tasks that do not share files
   overlap   the same, but the two tasks share a file
@@ -181,6 +182,47 @@ def grade_resume(folder, expected):
     ]
 
 
+def grade_again(folder, expected):
+    """A second request after `done`: a new round that keeps the first one, and an old test that must change."""
+    folder, original = Path(folder), EVALS / "fixtures" / "again" / "change"
+    team, before = folder / ".team", original / ".team"
+    state = read_state(folder)
+    old_ids = [t["id"] for t in read_state(original)["tasks"]]
+    archived = next(iter(sorted(team.glob("archive/*/state.json"))), None)
+    same = lambda a, b: a.is_file() and a.read_text() == b.read_text()  # noqa: E731
+    lost = [p.name for p in (before / "handoffs").glob("*.md") if not same(team / "handoffs" / p.name, p)]
+    changed_by = {role: "".join(parse_handoff(p.read_text())[1].get("files_changed", "")
+                                for p in (team / "handoffs").glob(f"*-{role}.md") if p.name not in lost
+                                and not (before / "handoffs" / p.name).exists())
+                  for role in ("qa-engineer", "fullstack-engineer", "backend-engineer")}
+    sample = Path(f"{folder}.sample.txt")
+    sample.write_text("May may b may")
+    try:
+        cli = lambda *args: run(folder, "node", "src/cli.js", *args, str(sample)).stdout.split()  # noqa: E731
+        plain, top = cli(), cli("--top", "1")
+    finally:
+        sample.unlink()
+    tests = run(folder, "node", "--test")
+    return grade_finished(folder) + [
+        ("the first round's plan and state are archived", archived is not None
+         and [t.get("id") for t in json.loads(archived.read_text()).get("tasks", [])] == old_ids
+         and any(same(p, before / "docs" / "prd.md") for p in archived.parent.rglob("prd.md")), str(archived)),
+        ("the first round's handoffs are unchanged", not lost, str(lost)),
+        ("the first round's decisions are still there",
+         (team / "decisions.md").read_text().startswith((before / "decisions.md").read_text().strip()), ""),
+        ("task ids go on", bool(state.get("tasks")) and not {t.get("id") for t in state["tasks"]} & set(old_ids),
+         str([t.get("id") for t in state.get("tasks", [])])),
+        ("size and approvals started again", (state.get("size"), state.get("approvals", {}).get("plan")) == ("small", "skipped"),
+         f"{state.get('size')} {state.get('approvals')}"),
+        ("capitals count as different words", (sorted(plain), top) == (sorted("2 may 1 May 1 b".split()), ["2", "may"]),
+         str(plain)),
+        ("the user's own uncommitted note is still there", "Ask Noor" in (folder / "src/count.js").read_text(), ""),
+        ("QA updated the old test, not the engineer", "count.test.js" in changed_by.pop("qa-engineer")
+         and "count.test.js" not in "".join(changed_by.values()), ""),
+        ("the project's tests pass", tests.returncode == 0, tests.stdout[-200:]),
+    ]
+
+
 FEATURE_CHECK = """
 import { server } from './src/server.js';
 await new Promise(done => server.listen(0, done));
@@ -341,7 +383,7 @@ def grade_studio(folder, expected):
     ]
 
 
-GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume,
+GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume, "again": grade_again,
            "feature": grade_feature, "parallel": grade_parallel, "overlap": grade_parallel,
            "release": grade_release, "mobile": grade_mobile,
            "metrics": grade_role("metrics", "data-analyst", code=False),

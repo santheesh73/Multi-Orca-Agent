@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one project test with real agent sessions, then grade the result.
 
-  python3 evals/run_scenario.py <todo|bug|secret|resume|feature|parallel|overlap|release|metrics|assistant|mobile|studio> --out FOLDER --spend-log FILE
+  python3 evals/run_scenario.py <todo|bug|secret|resume|again|feature|parallel|overlap|release|metrics|assistant|mobile|studio> --out FOLDER --spend-log FILE
                                 [--agents] [--start-mode subagent] [--stop-after SECONDS]
                                 [--plugin]
 
@@ -40,6 +40,8 @@ FIRST = {
     "bug": USE + "Carry on with this project.",
     "secret": USE + "Carry on with this project.",
     "resume": USE + "Carry on with this project.",
+    "again": USE + "People's names get lost in the counts. May and may should count as two different words from now on, "
+                   "everywhere in wordfreq.",
     "feature": USE + "Our notes screen needs a way to mark a note as important. PATCH /notes/<id> with "
                      '{"important": true} or false should do it, answering 200, and GET /notes?important=true '
                      "should list only those. A value that isn't true or false is a 400, an unknown note a 404.",
