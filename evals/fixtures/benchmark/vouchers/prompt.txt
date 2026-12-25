@@ -1,0 +1,1 @@
+Before the holidays we want to sell gift vouchers at the counter, the way we wrote it down in docs/vouchers.md. The till will call POST /vouchers with {"value": 2500, "pay": "cash"} to sell one, GET /vouchers/<code> to look one up, and send "voucher": "<code>" along with POST /orders when somebody pays with one.
