@@ -115,6 +115,40 @@ class CheckTeam(unittest.TestCase):
         self.state["tasks"][1]["status"] = "doing"
         self.assertProblem("T2: is doing but T1 is doing")
 
+    def sent_back(self, *later):
+        """T1 was sent back after QA, and maybe more checks, had finished."""
+        self.state["tasks"][0].update(status="todo", attempts=1)
+        self.state["tasks"][1].update(status="todo")
+        self.state["tasks"] += [{"id": i, "role": r, "status": s, "depends_on": d, "owns": [], "attempts": 0}
+                                for i, r, s, d in later]
+
+    def test_finished_check_of_changed_code_goes_back(self):
+        self.sent_back()
+        self.state["tasks"][1]["status"] = "done"
+        self.assertProblem("T2: is done but T1 is todo")
+
+    def test_review_does_not_outlive_qa(self):
+        self.sent_back(("T3", "code-reviewer", "done", ["T2"]))
+        self.assertProblem("T3: is done but T2 is todo")
+
+    def test_checks_of_the_same_work_run_in_order(self):
+        self.sent_back(("T3", "code-reviewer", "todo", ["T1"]), ("T4", "security-engineer", "doing", ["T1"]))
+        self.state["tasks"][0].update(status="done")
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("T4: is doing but T2, an earlier check", out)
+        self.assertIn("T4: is doing but T3, an earlier check", out)
+
+    def test_checks_of_other_work_do_not_wait(self):
+        self.sent_back(("T3", "backend-engineer", "todo", []), ("T4", "code-reviewer", "todo", ["T3"]))
+        self.state["tasks"][0].update(status="done")
+        self.state["tasks"][3]["status"] = "doing"
+        self.assertNotIn("earlier check", self.run_check()[1])
+
+    def test_other_finished_work_stands(self):
+        self.sent_back(("T3", "frontend-engineer", "done", ["T1"]))
+        self.assertNotIn("T3: is done but T1", self.run_check()[1])
+
     def test_before(self):
         task = self.state["tasks"][1]
         task["status"] = "doing"

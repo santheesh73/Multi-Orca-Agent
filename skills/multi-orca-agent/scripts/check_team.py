@@ -26,6 +26,7 @@ CHOICES = {
 }
 APPROVALS = {"plan", "design", "ship"}
 APPROVAL_VALUES = ["pending", "approved", "skipped"]
+CHECKS = ["qa-engineer", "code-reviewer", "security-engineer"]  # In the order they run.
 TASK_FIELDS = {"id", "role", "status", "depends_on", "owns", "attempts"}
 OPTIONAL_TASK_FIELDS = {"before"}
 TASK_STATUS = ["todo", "doing", "done", "blocked", "failed"]
@@ -37,6 +38,38 @@ def check_fields(found, wanted, where):
     """Report fields that are missing or not part of the format."""
     problems = [f"{where}: missing '{f}'" for f in sorted(wanted - found)]
     return problems + [f"{where}: unknown field '{f}'" for f in sorted(found - wanted)]
+
+
+def checked_work(name, by_id):
+    """The tasks whose work a check looks at: what it depends on, directly or through another check."""
+    found, seen, todo = set(), {name}, [name]
+    while todo:
+        for dep in map(str, by_id[todo.pop()]["depends_on"]):
+            if dep in by_id and dep not in seen:
+                seen.add(dep)
+                if by_id[dep].get("role") in CHECKS:
+                    todo.append(dep)
+                else:
+                    found.add(dep)
+    return found
+
+
+def check_order(tasks):
+    """QA, then the reviewer, then security. A later check cannot stand on an earlier one that must run again."""
+    by_id = {str(t.get("id")): t for t in tasks if isinstance(t.get("depends_on"), list)}
+    checks = {name: CHECKS.index(t["role"]) for name, t in by_id.items() if t.get("role") in CHECKS}
+    problems = []
+    for name in checks:
+        task = by_id[name]
+        if task.get("status") not in ("doing", "done"):
+            continue
+        for other in checks:
+            if (checks[other] < checks[name] and by_id[other].get("status") != "done"
+                    and other not in map(str, task["depends_on"])  # That one is reported below.
+                    and checked_work(name, by_id) & checked_work(other, by_id)):
+                problems.append(f"task {name}: is {task['status']} but {other}, an earlier check of the "
+                                f"same work, is {by_id[other].get('status')}")
+    return problems
 
 
 def check_state(state):
@@ -57,6 +90,8 @@ def check_state(state):
     tasks = state.get("tasks")
     if not isinstance(tasks, list) or not all(isinstance(t, dict) for t in tasks):
         return problems + ["state.json: tasks must be a list of objects"]
+    problems += check_order(tasks)
+    sent_back = {str(t.get("id")) for t in tasks if t.get("attempts") not in (0, None)}
     status_of = {str(t.get("id")): t.get("status") for t in tasks}
     if len(status_of) != len(tasks):
         problems.append("state.json: two tasks share an id")
@@ -86,6 +121,8 @@ def check_state(state):
         for dep in map(str, depends_on):
             if dep not in status_of:
                 problems.append(f"{where}: depends on {dep}, which does not exist")
+            elif task.get("status") == "done" and dep in sent_back and task.get("role") not in CHECKS:
+                continue  # Finished work stands when something it uses is repaired. A check does not.
             elif task.get("status") in ("doing", "done") and status_of[dep] != "done":
                 problems.append(f"{where}: is {task['status']} but {dep} is {status_of[dep]}")
     return problems

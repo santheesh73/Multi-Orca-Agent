@@ -39,7 +39,8 @@ of your plan or credits. Say 'solo' for the cheaper way."
    changed: those edits are the user's, not the team's, and the snapshot keeps them
    apart. Without git, write "no git".
 3. Add the tasks you know about to state.json. Checks are separate tasks: building,
-   testing, reviewing and the security check each get their own id. After the design
+   testing, reviewing and the security check each get their own id. QA depends on the
+   build tasks it covers, the reviewer on QA, security on the reviewer. After the design
    is approved, add the build and check tasks from its work split.
 
 For a Small job there is no PRD. Write the acceptance criteria in tasks.md yourself,
@@ -73,7 +74,7 @@ file is all the next one has.
 The Solo loop, except that every qa-engineer, code-reviewer and security-engineer task goes
 to a fresh agent. For those, follow steps 1 to 4 of the Subagent loop and use its brief. If a
 check fails, take the maker's role again and fix it yourself, then start a fresh agent for
-the repeated check.
+each check that has to run again.
 
 ## Subagent loop
 
@@ -158,8 +159,10 @@ the checker is the same agent that wrote the code, so memory is the main risk.
    again, because this tool may differ from the last one, and save it.
 2. Check the state against the files before trusting it:
    - `done` with no handoff, or a handoff without evidence: set it to `todo`.
-   - `doing`: the last session stopped midway. If its handoff says `done`, run the
-     evidence command again and accept it if it holds. If not, look at the files it
+   - `doing`, a check: start it again. Its handoff may be from before the last change.
+   - `doing`, any other task: the last session stopped midway. If its handoff says `done`
+     and lists every failed try, run the evidence command again and accept it if it holds.
+     If not, look at the files it
      `owns`, keep the work that is sound, and carry on from there. Keep its `before`; if
      it has none, use the starting point.
    - `failed`: ask the user before trying again. If they agree, set `attempts` to 0.

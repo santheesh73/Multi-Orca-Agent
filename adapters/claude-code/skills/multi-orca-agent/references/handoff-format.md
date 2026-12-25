@@ -35,7 +35,7 @@ Valid JSON, these fields only:
 
 Task status:
 
-- `todo`: not started, or sent back for another try.
+- `todo`: not started, sent back for another try, or a check whose code has changed since.
 - `doing`: in progress. At most one task at a time, except in Parallel mode.
 - `done`: its handoff says `done`, has evidence, and the supervisor checked it.
 - `blocked`: waiting for the user or for something outside the project.
@@ -111,7 +111,7 @@ next: T4
 | `files_changed` | Every file added, edited or deleted. `- none` if nothing changed |
 | `evidence` | See below. Never empty |
 | `open_issues` | Problems left, each with a severity (see gates.md). `- none` if clean |
-| `attempts` | Only after a retry. One line per failed try, in the maker's and the checker's file |
+| `attempts` | Only after a failed try, one line for each, in the maker's file and in the file of the check that failed. A check that passed and runs again gets no line |
 
 What `status` means depends on the role:
 

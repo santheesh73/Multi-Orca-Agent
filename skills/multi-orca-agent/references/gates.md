@@ -85,11 +85,17 @@ as a separate job. If a fix would make existing callers change how they call, sa
 ## When a check fails
 
 1. Set the task that made the problem back to `todo` and add 1 to its `attempts`.
-   Set the check task back to `todo` too; its own `attempts` stays the same.
+   Set the check that failed back to `todo`, and with it every finished check of the same
+   code: each check that depends on the task, directly or through another check. Their own
+   `attempts` stay the same.
 2. Give the maker the finding: the command, what was expected, what happened.
-3. The maker fixes it and updates its handoff. Then run the check again in full,
-   not only the part that failed.
+3. The maker fixes it and updates its handoff. Then run those checks again in full, not
+   only the part that failed: QA first, then the reviewer, then security.
 4. When `attempts` reaches 3, set the task to `failed` and stop. Tell the user what
    was tried each time, your best explanation, and two ways forward.
 
 The role that found the problem never fixes it.
+
+A pass counts only for the code it looked at. So the same checks go back to `todo` whenever
+code changes after they finished, also when it was for a major finding, for the user, or
+during a release. A version number, a changelog and other documents are not code.
