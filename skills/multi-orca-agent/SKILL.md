@@ -148,9 +148,9 @@ routing.md and use a stand-in for now.
 - **Stay in scope.** A file outside the task's `owns` needs a supervisor update to
   state.json first.
 - **Clean up only what you started.** Stop a program by the process id you noted when you
-  started it, never by name or pattern (`pkill`, `killall`). Delete only files you made, by
-  their exact path, never with a wildcard in a shared folder such as `/tmp`. The user may
-  be running the same program.
+  started it, never by name or pattern (`pkill`, `killall`): the user may be running the same program. Put
+  scratch files in one new folder (`mktemp -d`) and delete that folder at the end. Never
+  use a wildcard to delete in a shared folder such as `/tmp`, not even for your own files.
 - **Leave git alone.** Do not commit, push or open a pull request unless the user
   asked for it.
 

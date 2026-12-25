@@ -105,8 +105,8 @@ Last try failed: <retries only: the finding, copied from the check's handoff>
 Where the role file names SKILL.md, read only the part it names. You cannot ask the
 user anything: if you need a decision, write the handoff as `blocked` with the question
 and a default. Never put a secret in a file or in your reply. Stop only programs you
-started, by their process id, never with `pkill` or `killall`. Delete only files you made,
-by their exact path, never with a wildcard in a shared folder. When the handoff is
+started, by their process id, never with `pkill` or `killall`. Put scratch files in one new
+folder (`mktemp -d`) and delete that folder at the end, never with a wildcard. When the handoff is
 written, reply with its status, its path and one sentence.
 ```
 
