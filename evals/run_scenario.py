@@ -72,6 +72,7 @@ TURN_CAP = 3.00
 KILLED_COST = 0.50  # A killed session reports no cost, so count this much.
 PLUGIN = "/mnt/work/.agents/plugin"  # Next to where the plain skill would be, and ignored by git too.
 AGENT_TOOLS = ("Agent", "Task")
+CHECKERS = ("qa-engineer", "code-reviewer", "security-engineer")
 
 
 def read_agents(stdout):
@@ -137,11 +138,13 @@ def owners(state, name):
 
 def grade_agents(work, agents, done_before, name=""):
     state = scenario.read_state(work)
-    tasks = [t["id"] for t in state.get("tasks", []) if t["id"] not in done_before]
+    mixed = state.get("mode") == "mixed" and state.get("size") == "medium"
+    tasks = [t["id"] for t in state.get("tasks", []) if t["id"] not in done_before
+             and (not mixed or t["role"] in CHECKERS)]
     without = [t for t in tasks if not any(re.search(rf"\b{t}\b", a["brief"]) for a in agents)]
     pairs = overlaps(agents)
     return [
-        ("mode is subagent", state.get("mode") == "subagent" or
+        ("mode fits the size", state.get("mode") == "subagent" or mixed or
          (name in ("parallel", "overlap") and state.get("mode") == "parallel"), f"mode is {state.get('mode')}"),
         ("every task had its own agent", bool(tasks) and not without and len(agents) >= len(tasks),
          f"{len(agents)} agents for {len(tasks)} tasks, none for {without}"),

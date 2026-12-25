@@ -21,7 +21,7 @@ Valid JSON, these fields only:
 | Field | Values |
 |---|---|
 | `schema` | `1` |
-| `mode` | `solo`, `subagent`, `parallel` |
+| `mode` | `solo`, `mixed`, `subagent`, `parallel` |
 | `size` | `small`, `medium`, `large` |
 | `phase` | `plan`, `design`, `build`, `verify`, `ship`, `support`, `done` |
 | `approvals.plan`, `.design`, `.ship` | `pending`, `approved`, `skipped` |

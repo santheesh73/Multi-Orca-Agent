@@ -21,7 +21,7 @@ its empty, loading and error states. -->
 
 ## Triggers
 <!-- Which of these the work touches: login, payments, personal data, secrets,
-uploads, database structure, public API, new screen, AI output, deploy. Or "none". -->
+uploads, database structure, an API that outsiders use, new screen, AI output, deploy. Or "none". -->
 
 ## Assumptions and open questions
 - Assumed:

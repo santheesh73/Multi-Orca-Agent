@@ -332,3 +332,21 @@ all the phases and then we can test it finally"). So:
 3. Until then, the README and the changelog say that the new parts have not been tested with
    a model.
 4. Pull requests and merges still need the owner's yes.
+
+## 2026-12-25: approval of the v1.1 plan
+
+1. A clear small feature counts as Small: the request says what should happen, one engineer
+   can do it in existing code, and it needs no database change and no new screen. Team:
+   engineer, QA, Reviewer, plus triggers. There is no approval stop. This changes "Medium
+   (feature)" under ROUTING.
+2. The public API trigger means an API that people outside the project use.
+3. Protection nobody asked for is listed for the owner of the project, not built.
+4. Trial: Medium jobs use Mixed mode, where one agent plans and builds and separate agents do
+   the checks. It stays only if the scores hold. This changes the v0.2 approval, point 1.
+5. Expected test answers change only where these rules affect them. Each change is listed in
+   the pull request.
+6. Two larger, vaguer tasks are added to the comparison with using no skill.
+7. Usage cap for v1.1 test runs: $28. Checkpoint: after a trial on the four small comparison
+   tasks, stop and show the owner.
+8. Pushes: `feat/v1.1` may be pushed without asking. Ask before opening a pull request or
+   merging.

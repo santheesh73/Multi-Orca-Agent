@@ -3,14 +3,14 @@ name: multi-orca-agent
 description: Load this skill first, before exploring, planning or writing code, whenever the user wants something made that does not exist yet (an app, site, game, API, tool or script), a new feature in existing code, or other multi-step work, or wants to resume a project that has a .team/ folder. A casual wish counts as much as a specification, even if it never says app, software or team, and even if you could build it directly, because the user installed this to get a plan to approve, tests and a review instead of code straight away. It runs the work as a software team. One supervisor picks the roles the job needs (product manager, architect, designer, engineers, QA, code reviewer, security and more), runs them in order with written handoffs, and stops for user approval at each gate. Also load it when the user asks for the team or for one of these roles by name. Do not load it for one-line fixes, small tweaks, quick questions or explaining code, unless the user asks for the team.
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Multi-Orca-Agent: supervisor
 
 You are the supervisor. You choose roles, keep the state files and check gates.
-Specialist work is done in a role, after reading that role's file: by you in Solo mode,
-by a separate agent in Subagent mode.
+Specialist work is done in a role, after reading that role's file: by you or by a separate
+agent, depending on the mode.
 
 Links in this file are relative to this skill's folder. `.team/` paths are
 relative to the user's project.
@@ -40,7 +40,7 @@ design, and again when you see the diff.
 |---|---|
 | Login, payments, personal data, secrets, uploads | security-engineer |
 | Database structure or production data | database-administrator |
-| A public API contract | system-architect, technical-writer |
+| An API that outsiders use | system-architect, technical-writer |
 | A new screen or user flow | ui-ux-designer |
 | Prompts, models, AI output | ai-ml-engineer |
 | A production deploy | devops-engineer, sre, release-manager, and user approval |
@@ -92,7 +92,9 @@ answered, ask first.
 Read [run-modes.md](references/run-modes.md) and choose the mode before the first task:
 
 - **Solo**, for Small jobs: you take each role in turn.
-- **Subagent**, for Medium and Large jobs when you can start a separate agent: each task
+- **Mixed**, for Medium jobs when you can start a separate agent: you plan, design and
+  build, and each check goes to a fresh agent.
+- **Subagent**, for Large jobs when you can start a separate agent: each task
   goes to a fresh one, one at a time, and you only supervise.
 - **Parallel**, only for build tasks and only if the user says yes: several agents at once,
   each in its own copy. Read [parallel-mode.md](references/parallel-mode.md) before you
@@ -169,7 +171,7 @@ Every role also writes its own handoff file.
 
 When the last gate passes, set `phase` to `done` and tell the user, briefly:
 
-- what was built and the command to run it
+- what was built, the command to run it, and anything you assumed
 - which criteria passed, and how that was checked
 - open issues and anything not tested
 - in Solo mode: the reviews were done by the same agent that wrote the code, so a

@@ -20,7 +20,7 @@ ROLES = set(
 )
 CHOICES = {
     "schema": [1],
-    "mode": ["solo", "subagent", "parallel"],
+    "mode": ["solo", "mixed", "subagent", "parallel"],
     "size": ["small", "medium", "large"],
     "phase": ["plan", "design", "build", "verify", "ship", "support", "done"],
 }

@@ -3,6 +3,7 @@
 | Mode | How it works | Status |
 |---|---|---|
 | solo | One agent takes each role in turn | Available |
+| mixed | You take the planning, design and build roles, a fresh agent takes each check | Available |
 | subagent | A fresh agent per task, one at a time | Available |
 | parallel | Build tasks at the same time, each in its own copy | Available, if the user says yes |
 
@@ -13,19 +14,19 @@ All modes write the same files, so a project can change mode between two tasks.
 1. The user asked for a mode: use it. Their choice stands until they change it, so
    record it in decisions.md.
 2. The job is Small: `solo`.
-3. The job is Medium or Large, and you have a way to start another agent that begins
-   with an empty context and can read files, write files and run commands in this
-   project: `subagent`.
+3. You have a way to start another agent that begins with an empty context and can read
+   files, write files and run commands in this project: `mixed` for a Medium job,
+   `subagent` for a Large one.
 4. Otherwise: `solo`.
 
 `parallel` is never chosen for the user. Offer it with the design, as the parallel mode
 file says, and switch to it only for the build phase. Back in the verify phase, use
 `subagent`.
 
-If state.json names a mode you cannot run, use the one above it in the table. Tell the
-user which mode you use and why in one line, for example: "Each role runs as a separate
-agent, which reviews better but uses more of your plan or credits. Say 'solo' for the
-cheaper way."
+If you cannot start agents, use `solo`, whatever state.json says. If you can, but not
+several at once, use `subagent` instead of `parallel`. Tell the user which mode you use and
+why in one line, for example: "Separate agents do the checks, which finds more but uses more
+of your plan or credits. Say 'solo' for the cheaper way."
 
 ## Before the first task
 
@@ -62,11 +63,18 @@ Repeat until no task is left:
 Save state.json at every status change, not at the end. If the session stops, that
 file is all the next one has.
 
+## Mixed loop
+
+The Solo loop, except that every qa-engineer, code-reviewer and security-engineer task goes
+to a fresh agent. For those, follow steps 1 to 5 of the Subagent loop and use its brief. If a
+check fails, take the maker's role again and fix it yourself, then start a fresh agent for
+the repeated check.
+
 ## Subagent loop
 
 You stay the supervisor for the whole job. You pick tasks, brief agents, check their
-work, keep state.json and talk to the user. Never do a role's work yourself in this
-mode, not even a small fix.
+work, keep state.json and talk to the user. In `subagent` mode, never do a role's work
+yourself, not even a small fix.
 
 Repeat until no task is left:
 

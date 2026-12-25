@@ -70,8 +70,12 @@ those when it comes up.
 Judge how likely it is, not only how wrong. A failure that needs values or steps no real
 user would reach, such as an amount in the trillions, is minor, even if it breaks the words
 of a criterion. So is running slowly or out of memory on input far larger than real use. The
-exception is harm that an outsider could cause on purpose, for example through a public
-endpoint: rate that by the harm.
+exception is harm that an outsider could cause on purpose with a few simple requests, such
+as reading someone's data or stopping the server: rate that by the harm.
+
+Protection that nobody asked for, such as a limit on the number of requests, connections or
+uploads, is the user's choice. That it is missing is minor: list it and say when it would
+matter. Do not send work back for it, and do not add it without asking.
 
 ## When a check fails
 

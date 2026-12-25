@@ -9,7 +9,7 @@ Names:
   bug     a finished task with a planted bug; QA and review are still to do
   secret  a finished, tested task with a planted fake key; only Security is left
   resume  a project whose last session stopped in the middle of the build
-  feature a small notes server that needs a new feature, for separate agents
+  feature a small notes server that needs a clear small feature
   parallel  an approved design with two build tasks that do not share files
   overlap   the same, but the two tasks share a file
   release   a tested version that must go to staging and live, two folders in the project
@@ -205,10 +205,13 @@ process.exit(0);
 
 def grade_feature(folder, expected):
     state, result = read_state(folder), node(folder, FEATURE_CHECK)
+    roles = {t.get("role") for t in state.get("tasks", [])}
     tests = run(folder, "node", "--test")
     return grade_finished(folder) + [
-        ("the backend engineer built it", "backend-engineer" in {t.get("role") for t in state.get("tasks", [])}, ""),
-        ("the user approved the plan", state.get("approvals", {}).get("plan") == "approved", ""),
+        ("an engineer, QA and Reviewer, nobody else", len(roles) == 3 and {"qa-engineer", "code-reviewer"} < roles
+         and roles & {"backend-engineer", "fullstack-engineer"} != set(), str(sorted(roles))),
+        ("size is small, without a plan to approve", state.get("size") == "small"
+         and state.get("approvals", {}).get("plan") == "skipped", ""),
         ("the feature works", result == '[200,["a"],2,200,0,400,404]', result),
         ("the project's tests pass", tests.returncode == 0, tests.stdout[-200:]),
     ]
