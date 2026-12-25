@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Subagent mode: each task goes to a fresh agent, one at a time. Used for Medium and Large
+  jobs when the tool can start separate agents, with Solo mode as the fallback
+- Six more role files: business-analyst, scrum-master, ui-ux-designer,
+  frontend-engineer, backend-engineer, database-administrator. The other 7 use a stand-in
+- The skill starts by itself on more casually worded requests
+- New tests: a feature and a web app built by separate agents, changing mode halfway, and
+  unseen routing and auto-start requests
+- Fixed: the project test runner counted some costs twice
+
 ## 0.1.0 (unreleased)
 
 First version.
