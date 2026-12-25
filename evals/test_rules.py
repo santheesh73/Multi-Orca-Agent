@@ -40,6 +40,12 @@ class CheckingAgain(unittest.TestCase):
         self.assertIn("If it is lost, or that check never finished, check everything", read("run-modes"))
 
 
+class PaymentsTrigger(unittest.TestCase):
+    def test_a_price_alone_is_not_a_payment(self):
+        self.assertIn("Payments means that money moves", read("routing"))
+        self.assertIn("Working out or showing a price, a fee or a total does not count by itself", read("routing"))
+
+
 class ExistingFields(unittest.TestCase):
     def test_whoever_writes_the_plan_or_the_contract_keeps_their_meaning(self):
         for name in ("role-product-manager", "role-system-architect", "run-modes"):

@@ -1,6 +1,6 @@
 {
   "about": "Expected answers come from docs/SPEC.md (project type, task, size and trigger tables). 'lead' lists the accepted leads. In 'required', a|b means either one. 'allowed' lists roles that are fine but not needed; any other role is a failure. 'held_out' cases are never used to tune the skill.",
-  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles, and the five \"v4-\" cases and the v0.4 roles, and for the five \"v11-\" cases and the v1.1 sizes, and for the three \"v12-\" cases and the v1.2 rule on features that a document describes.",
+  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles, and the five \"v4-\" cases and the v0.4 roles, and for the five \"v11-\" cases and the v1.1 sizes, and for the three \"v12-\" cases and the v1.2 rule on features that a document describes. \"v12-parking-fees\" was opened after five runs, and the \"v12b-\" cases were written then, before any run of them.",
   "cases": [
     {
       "id": "bug-pagination",
@@ -788,7 +788,7 @@
     },
     {
       "id": "v12-parking-fees",
-      "held_out": true,
+      "held_out": false,
       "request": "The council has decided on the new parking fees, it's all in docs/fees-2027.md. Can you switch the calculation over?",
       "files": {
         "package.json": "{\"name\": \"parking\", \"type\": \"module\", \"scripts\": {\"start\": \"node src/server.js\", \"test\": \"node --test\"}}\n",
@@ -807,7 +807,7 @@
         "code-reviewer"
       ],
       "allowed": [],
-      "basis": "Clear small feature: a document in the project says every rule. It calculates an amount but takes no payment, so no trigger."
+      "basis": "Clear small feature: a document in the project says every rule. It calculates an amount but takes no payment, so no trigger. Held out until its first five runs were read. It is a tuned case since then."
     },
     {
       "id": "v12-choir-rota",
@@ -868,6 +868,73 @@
         "security-engineer"
       ],
       "basis": "Medium feature: there is a document, but it leaves the rules open. Fees may count as payments (Security)."
+    },
+    {
+      "id": "v12b-ferry-quotes",
+      "held_out": true,
+      "request": "From spring on the ferry has other prices for groups and bikes. What we agreed is in docs/prices.md, the quote on our website has to follow it.",
+      "files": {
+        "package.json": "{\"name\": \"ferry\", \"type\": \"module\", \"scripts\": {\"start\": \"node server.js\", \"test\": \"node --test\"}}\n",
+        "docs/prices.md": "# Prices from 1 April\n\n- Adults 9.40, children under 12 half of that, under 4 nothing.\n- Groups of 10 or more people get 15% off the tickets, not off the bikes.\n- A bike is 4.50, a trailer counts as a bike.\n- Trips before 1 April keep the old prices, whenever the quote is made.\n- Round the total up to the next 10 cents.\n",
+        "quote.js": "/** Total in cents. */\nexport const quote = ({ adults, children }) => adults * 880 + children * 440;\n",
+        "server.js": "import { createServer } from 'node:http';\nimport { quote } from './quote.js';\ncreateServer((req, res) => {\n  const q = new URL(req.url, 'http://x').searchParams;\n  res.end(JSON.stringify({ total: quote({ adults: Number(q.get('adults')), children: Number(q.get('children')) }) }));\n}).listen(3000);\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Clear small feature: a document says every rule. A quote is a price that is shown, no money moves, so no trigger."
+    },
+    {
+      "id": "v12b-driver-tips",
+      "held_out": true,
+      "request": "Tips should go out to our drivers together with their weekly money, please do it as described in docs/tips.md",
+      "files": {
+        "pyproject.toml": "[project]\nname = \"courier\"\nversion = \"2.2.0\"\n",
+        "docs/tips.md": "# Tips\n\n- All tips of a week (Monday to Sunday) are shared by the hours each driver worked that week.\n- Round down to the cent. What is left over goes to the driver with the most hours.\n- They are added to the driver's line in the bank file, not a line of their own.\n- Someone without hours gets nothing.\n",
+        "courier/payout.py": "import csv\n\n\ndef write_bank_file(week, drivers, out):\n    \"\"\"The file that we upload to the bank every Monday.\"\"\"\n    rows = csv.writer(out)\n    for driver in drivers:\n        rows.writerow([driver.iban, driver.name, f'{driver.hours(week) * driver.wage / 100:.2f}'])\n",
+        "courier/tips.py": "def tips_of(week):\n    \"\"\"All tips of a week, in cents.\"\"\"\n    ...\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "security-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Clear small feature: a document says every rule. Trigger: payments, because the bank file pays people (Security)."
+    },
+    {
+      "id": "v12b-seed-codes",
+      "held_out": true,
+      "request": "Our seed packets get new batch codes, see docs/batch-codes.md. Can the label tool print those from now on?",
+      "files": {
+        "package.json": "{\"name\": \"seed-labels\", \"type\": \"module\", \"scripts\": {\"start\": \"node src/labels.js\", \"test\": \"node --test\"}}\n",
+        "docs/batch-codes.md": "# Batch codes\n\n- Two letters for the plant (list in src/plants.js), the year in two digits, the week in two digits, then a check digit.\n- The check digit is the sum of all digits, modulo 7.\n- Example: tomato, week 9 of 2027 is TO27094: 2+7+0+9 = 18, and 18 modulo 7 is 4.\n- Weeks are ISO weeks. A plant that is not in the list is an error.\n",
+        "src/plants.js": "export const plants = { tomato: 'TO', bean: 'BE', kale: 'KA' };\n",
+        "src/labels.js": "export const label = ({ plant, packed, grams }) => `${plant.toUpperCase()} ${grams} g, packed ${packed}`;\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Clear small feature: a document says every rule, one engineer, no database or screen. No trigger."
     }
   ]
 }

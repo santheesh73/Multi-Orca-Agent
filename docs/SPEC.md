@@ -392,3 +392,5 @@ The v1.1 tests showed no better code for a much higher cost. The owner asked for
 4. After the first v1.2 test runs: extras that neither the request nor the project's documents ask
    for stay out of the job, also when the feature makes an old limit matter more. They are named
    at the end and offered as a separate job.
+5. The payments trigger means that money moves, or that the work handles what moves it. Working
+   out or showing a price does not count by itself.

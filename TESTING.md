@@ -6,7 +6,7 @@
 | Repo rules: size, links, role sections | `python3 tools/check_repo.py` | No |
 | The scripts and the hidden checks, needs Node 22 | `python3 -m unittest discover -s evals` | No |
 | The plugin matches the skill | `python3 tools/build_adapters.py --check` | No |
-| Routing: 38 requests | `python3 evals/run_routing.py --spend-log spend.jsonl --out <folder>` | Yes |
+| Routing: 41 requests | `python3 evals/run_routing.py --spend-log spend.jsonl --out <folder>` | Yes |
 | Auto-start: 22 requests | `python3 evals/run_autostart.py --spend-log spend.jsonl --out <folder>` | Yes |
 | Project tests | `python3 evals/run_scenario.py <name> --spend-log spend.jsonl --out <folder>` | Yes |
 | Comparison with using no skill | `python3 evals/run_benchmark.py --spend-log spend.jsonl --out <folder>` | Yes |

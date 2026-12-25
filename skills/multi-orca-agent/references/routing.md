@@ -120,6 +120,10 @@ Personal data means data about people that the product stores, sends, or shows t
 someone else. A tool that only handles its user's own files on their own machine does
 not count.
 
+Payments means that money moves, or that the work handles what moves it: charging, refunds,
+credit that can be spent, card or bank details, a file or call that pays someone. Working out
+or showing a price, a fee or a total does not count by itself, even if someone pays it later.
+
 An API that outsiders use means that people outside the project call it: partners,
 customers, a published library. If nothing says so, assume that only the project's own app
 uses it. Then an endpoint or function adds no role by itself.
