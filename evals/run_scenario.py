@@ -21,7 +21,7 @@ import uuid
 from pathlib import Path
 
 import scenario
-from run_routing import SKILL_IN_PROJECT, parse_team, read_stream
+from run_routing import SKILL_IN_PROJECT, hit_limit, parse_team, read_stream
 from spend import Spend
 
 EVALS = Path(__file__).resolve().parent
@@ -106,6 +106,8 @@ def ask(prompt, first, session, work, sessions, args, spend, label, before):
     spend.record(label, cost, args.turn_cap)
     (args.out / f"{label.replace(' ', '-')}.jsonl").write_text(run.stdout + run.stderr)
     print(f"--- {label}: ${cost:.2f}, {len(agents)} separate agents\n{text[-1500:]}\n", flush=True)
+    if hit_limit(run.stdout):
+        sys.exit(f"{args.name}: NOT VALID, the account's usage limit ended the session. Run it again later.")
     return text, agents, session_cost
 
 

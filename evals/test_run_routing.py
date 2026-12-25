@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_routing import grade, parse_team, read_stream  # noqa: E402
+from run_routing import grade, hit_limit, parse_team, read_stream  # noqa: E402
 from spend import Spend  # noqa: E402
 
 CASE = {"lead": ["mobile-engineer"], "allowed": ["system-architect"],
@@ -16,6 +16,10 @@ GOOD = ("Team: mobile-engineer (lead, via fullstack-engineer) â†’ qa-engineer â†
 
 
 class Grader(unittest.TestCase):
+    def test_usage_limit_is_not_a_result(self):
+        self.assertTrue(hit_limit('{"type":"result","is_error":true,"api_error_status":429}'))
+        self.assertFalse(hit_limit('{"type":"result","is_error":false,"api_error_status":null}'))
+
     def test_reads_team_line(self):
         self.assertEqual(parse_team("Hi\n" + GOOD), (
             {"mobile-engineer": "fullstack-engineer", "qa-engineer": None, "code-reviewer": None},

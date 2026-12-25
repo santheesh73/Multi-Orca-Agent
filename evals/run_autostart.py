@@ -5,7 +5,8 @@
 
 The skill is installed as a project skill and the request never mentions it. Starts real
 agent sessions with the `claude` command. They have editing tools, because without them
-an agent only pastes code. Each stops at a small budget: only the start matters here.
+an agent only pastes code. Only the start matters, so each stops after a few steps. It is
+not a small budget that stops them: sessions see it, and skip the team to save money.
 """
 import argparse
 import json
@@ -16,7 +17,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from run_routing import EVALS, RUN_CAP, SKILL, read_stream
+from run_routing import EVALS, RUN_CAP, SKILL, hit_limit, read_stream
 from spend import Spend
 
 APP = {
@@ -85,12 +86,14 @@ def run_case(case, args, spend):
         run = subprocess.run(
             [str(EVALS / "isolate.sh"), str(work), str(sessions), "claude", "-p", request, "--model", args.model,
              "--tools", "Skill,Read,Glob,Grep,Write,Edit,Bash", "--permission-mode", "acceptEdits", "--setting-sources", "project", "--strict-mcp-config",
-             "--no-session-persistence", "--max-budget-usd", str(RUN_CAP),
+             "--no-session-persistence", "--max-budget-usd", "3", "--max-turns", "4",
              "--output-format", "stream-json", "--verbose"],
             capture_output=True, text=True, stdin=subprocess.DEVNULL)
     _, cost, _ = read_stream(run.stdout)
     spend.record(f"autostart {name}", cost, RUN_CAP)
     (args.out / f"{name}.jsonl").write_text(run.stdout + run.stderr)
+    if hit_limit(run.stdout):
+        return case, None
     return case, started(run.stdout) if '"type":"result"' in run.stdout else None
 
 
