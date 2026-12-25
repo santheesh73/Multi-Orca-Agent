@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 (unreleased, tests not finished)
+
+- A clear small feature is now a small job: engineer, QA and reviewer in one session, without
+  stopping for a plan. A gap with a normal default is filled and named at the end
+- Medium jobs use the new Mixed mode: one agent plans and builds, separate agents check
+- Only an API that people outside the project use brings in the architect and the writer
+- Protection nobody asked for, and problems from before the job, are reported instead of
+  holding up the work. A secret in the code still does
+- A design keeps the meaning of existing fields
+- Two larger tasks in the comparison with using no skill
+
 ## 1.0.0 (unreleased)
 
 - A guide, three examples from our own tests, and issue and pull request templates

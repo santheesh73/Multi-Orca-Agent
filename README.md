@@ -64,7 +64,8 @@ large or vague work turns out better with it, we have not measured.
 | Mode | How it works | Used for |
 |---|---|---|
 | Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents |
-| Subagent | A fresh agent per task, one at a time | Medium and large jobs |
+| Mixed | One agent plans and builds, a fresh agent does each check | Medium jobs |
+| Subagent | A fresh agent per task, one at a time | Large jobs |
 | Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes |
 
 Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents

@@ -1,5 +1,52 @@
 # Results
 
+# v1.1 (testing not finished)
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+
+## Larger tasks: the first runs, before the last fixes
+
+Two tasks where the request is short and the details are in the project's own documents.
+One run each, on 6ef221b. Both sessions with the skill were ended by a usage limit, so their
+scores are for unfinished work.
+
+| Task | No skill | With skill, unfinished |
+|---|---|---|
+| Library reservations | 16/16, $0.13 | 0/16, $1.74 |
+| Foreign currencies | 14/14, $0.12 | 11/14, $2.19 |
+
+Finishing would not have fixed these:
+
+- **Reservations**: the feature was built and its own tests passed. Security then raised
+  weaknesses that were mostly there before, and asked to fix them. Our scripted "approved" let
+  it, and the fix made the server refuse any POST without a certain header. The agent did warn that the
+  desk app would have to change.
+- **Currencies**: the design gave the existing field `amount` a new meaning, so what people
+  entered did not come back.
+
+Two rules were added for this in 05bfcdd. They have not been tested with a model yet, and
+these two tasks are no longer unseen.
+
+## Small tasks: the trial
+
+One run each, on 82dd23c, with the rules for clear small features. The runs without the skill
+are those of v1.0.
+
+| Task | Hidden checks | Cost | Cost in v1.0 |
+|---|---|---|---|
+| Fix monthly reminders | 7/7 | $0.19 | $0.17 to $0.19 |
+| Share a note | 9/9 | $0.24 | $1.17 to $1.37 |
+| Attach files to a ticket | 10/10 | $0.29 | $0.40 to $2.95 |
+| Import contacts from CSV | 12/12 | $1.02 | $1.25 to $2.28 |
+
+`resume`, with only the checks done by separate agents: 15/15, $0.38.
+
+## Routing: 35 requests
+
+One pass on 6ef221b: tuned 10/10, held-out 25/25. Five requests are new. For one held-out
+case, `v2-due-reminder`, product-manager and system-architect became optional before the
+run, because the new sizes allow it to be a small job.
+
 # v1.0
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
