@@ -102,7 +102,7 @@ Read [run-modes.md](references/run-modes.md) and choose the mode before the firs
 
 The user can choose the mode. In every mode, for each task:
 
-1. Set the task to `doing` in state.json.
+1. Record the state before it (`before`) and set the task to `doing` in state.json.
 2. The role reads its file and works inside its edit rights.
 3. The role writes the handoff with evidence.
 4. You check the handoff against the work, then update state.json.

@@ -43,7 +43,7 @@ the responses they returned.
 - The build exits 0, and every test that passed before still passes.
 - Every endpoint or command of the task was called for real, with the status and body in
   the evidence, and they match the contract.
-- `git status --short` shows no changed file outside `owns` and `.team/`.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Change the contract, the schema or the interface to make your part easier. Hand off

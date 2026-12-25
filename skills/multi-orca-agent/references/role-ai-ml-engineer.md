@@ -51,6 +51,7 @@ the model and the settings used.
   each tried, with output.
 - If no real model could be called, `open_issues` says that the quality of the answers is
   not known. A fake model proves only the code around it.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Report quality from a few answers that looked good.

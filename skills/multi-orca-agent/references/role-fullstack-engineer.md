@@ -44,7 +44,7 @@ Working code in the files the task owns, and the handoff.
 ## Done when
 - The build exits 0, and every test that passed before still passes.
 - Every criterion of the task was exercised once, with its output in the evidence.
-- `git status --short` shows no changed file outside `owns` and `.team/`.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Edit, skip or delete tests. If a test is wrong, say so in `open_issues`.

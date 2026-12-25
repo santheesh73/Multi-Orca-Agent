@@ -6,8 +6,8 @@
 <!-- The user's words, with any secrets removed. -->
 
 ## Starting point
-<!-- Output of `git rev-parse HEAD`, or "no git". Then files the user had already
-changed, from `git status --short`, or "clean". -->
+<!-- "Snapshot <id>, commit <output of `git rev-parse HEAD`>", or "no git". Then files the
+user had already changed, from `git status --short`, or "clean". -->
 
 ## Acceptance criteria
 <!-- Small jobs: write them here as AC1, AC2, ... Otherwise: "See prd.md". -->

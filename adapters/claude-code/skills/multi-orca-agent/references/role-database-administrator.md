@@ -40,6 +40,7 @@ before and after.
 - Forward, back and forward again all ran on a copy, with the counts in the evidence.
 - Each data rule was tested with a row that breaks it, and the database refused the row.
 - For a slow query: time and plan before and after, on the same data.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Run anything against production data. Hand the exact steps, with a backup first, to the

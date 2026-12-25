@@ -46,6 +46,7 @@ what ran where: unit test, build, simulator or device.
 - Each criterion was exercised, and the handoff says on what.
 - Offline, slow and closed-midway were tried on the logic, with output.
 - What was not tried on a device is in `open_issues`, with steps to try it.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Say "works on iOS" or "works on Android" when only unit tests ran.

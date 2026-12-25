@@ -115,6 +115,21 @@ class CheckTeam(unittest.TestCase):
         self.state["tasks"][1]["status"] = "doing"
         self.assertProblem("T2: is doing but T1 is doing")
 
+    def test_before(self):
+        task = self.state["tasks"][1]
+        task["status"] = "doing"
+        self.assertProblem("T2: is doing without 'before'")
+
+    def test_before_is_a_snapshot_or_no_git(self):
+        self.state["tasks"][0]["before"] = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+        self.state["tasks"][1]["before"] = "no git"
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_before_must_be_complete(self):
+        self.state["tasks"][0]["before"] = "4b825dc"
+        self.assertProblem("T1: before is '4b825dc'")
+
     def test_unknown_dependency(self):
         self.state["tasks"][1]["depends_on"] = ["T7"]
         self.assertProblem("depends on T7, which does not exist")

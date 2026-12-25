@@ -32,10 +32,11 @@ of your plan or credits. Say 'solo' for the cheaper way."
 
 1. Record in `.team/docs/tasks.md`: the request in the user's words with any secrets
    removed, the acceptance criteria, and the starting point.
-2. The starting point is what reviewers compare against. In a git repo, write the
-   output of `git rev-parse HEAD`, and list any files that `git status --short`
-   already shows as changed: those edits are the user's, not the team's. Without git,
-   write "no git".
+2. The starting point is what reviewers compare against. In a git repo, take a snapshot
+   (see "Snapshots" in the handoff format file) and write down its id and the output of
+   `git rev-parse HEAD`. List any files that `git status --short` already shows as
+   changed: those edits are the user's, not the team's, and the snapshot keeps them
+   apart. Without git, write "no git".
 3. Add the tasks you know about to state.json. Checks are separate tasks: building,
    testing, reviewing and the security check each get their own id. After the design
    is approved, add the build and check tasks from its work split.
@@ -47,15 +48,18 @@ from the request.
 
 Repeat until no task is left:
 
-1. **Pick.** Take the first `todo` task whose `depends_on` are all `done`. Set it to
-   `doing`. Set `phase` to that task's phase.
+1. **Pick.** Take the first `todo` task whose `depends_on` are all `done`. Take a snapshot
+   and write it in the task's `before`. Do that on a retry too, unless the last try failed
+   its scope check: then keep the old one. Set the task to `doing`, and `phase` to that
+   task's phase.
 2. **Switch role.** Say which role you are now taking. Read its file again, even if
    you read it earlier, then the files under its "Read first".
 3. **Work** through the role's steps, inside its edit rights and the task's `owns`.
 4. **Hand off.** Write `.team/handoffs/<id>-<role>.md`.
 5. **Switch back to supervisor and check.**
    - The handoff has evidence for every "Done when" line.
-   - The files that changed match `owns`: compare with `git status --short`.
+   - Do the scope check from the handoff format file. A file outside `owns` is a failed
+     check. Undo nothing yourself.
    - Set the task to `done` or `blocked`, or follow "When a check fails" in the gates
      file.
 6. **Gate.** If that was the last task of the phase, check the gate before going on.
@@ -66,7 +70,7 @@ file is all the next one has.
 ## Mixed loop
 
 The Solo loop, except that every qa-engineer, code-reviewer and security-engineer task goes
-to a fresh agent. For those, follow steps 1 to 5 of the Subagent loop and use its brief. If a
+to a fresh agent. For those, follow steps 1 to 4 of the Subagent loop and use its brief. If a
 check fails, take the maker's role again and fix it yourself, then start a fresh agent for
 the repeated check.
 
@@ -78,20 +82,17 @@ yourself, not even a small fix.
 
 Repeat until no task is left:
 
-1. **Pick** a task as in the Solo loop, and set it to `doing`.
-2. **Note what is there**: the output of `git status --short` and
-   `git diff --stat <starting point>`.
-3. **Start one fresh agent** with the brief below. Do not pass on this conversation, and
+1. **Pick** a task as in the Solo loop.
+2. **Start one fresh agent** with the brief below. Do not pass on this conversation, and
    do not reuse an agent from another task, not even for a retry. If you can choose
    between types of agent, and one is described as this role of this skill, start that type
    with the same brief.
    Wait until it has finished before you do anything else. Only one agent runs at a time,
    except for build tasks in `parallel`. That goes for repeated checks too: the reviewer
    starts after QA has finished, because it reads QA's tests and handoff.
-4. **Check** its handoff as in step 5 of the Solo loop. Compare the files with what you
-   noted in step 2: a task whose `owns` is `[]` must have changed only its handoff.
-   Undo nothing yourself. If a file outside `owns` changed, treat it as a failed check.
-5. **Gate**, as in the Solo loop.
+3. **Check** its handoff as in step 5 of the Solo loop. A task whose `owns` is `[]` must
+   have changed only its handoff.
+4. **Gate**, as in the Solo loop.
 
 The brief. Fill in every line and leave out the ones that do not apply:
 
@@ -104,10 +105,11 @@ Project: <absolute path>
 Task: <id>. <goal from tasks.md>
 Criteria: <AC ids and the file they are in>
 Role file: <absolute path>. Read it first and follow it.
-Handoff format and evidence rules: <absolute path of handoff-format.md>
+Handoff format, evidence, snapshots: <absolute path of handoff-format.md>
 Severity levels: <absolute path of gates.md>, section "Severity"
 Checking rules: <check tasks only: absolute path of run-modes.md>, section "Checking work"
-Starting point: <commit and the user's own changed files, from tasks.md>
+Starting point: <from tasks.md>
+Before this task: <the snapshot in `before`>
 You may change: <owns>, and .team/handoffs/<id>-<role>.md. Nothing else.
 Last try failed: <retries only: the finding, copied from the check's handoff>
 
@@ -136,9 +138,11 @@ For qa-engineer, code-reviewer and security-engineer tasks, in every mode. In So
 the checker is the same agent that wrote the code, so memory is the main risk.
 
 - Start from the acceptance criteria and the diff. Read the maker's handoff last.
-- Get the diff with `git diff <starting point>`. It leaves out untracked files: list
-  those with `git status --short` and read each one in full. Without git, read every
-  file listed in `files_changed`.
+- Get the diff from the starting point to a snapshot of now, with the commands in the
+  handoff format file. It includes new files and leaves out what the user had already
+  changed. If git no longer knows the starting snapshot, use the commit next to it, and
+  leave out the files listed there as the user's. Without git, read every file listed in
+  `files_changed`.
 - Run the commands again yourself. Output copied from the maker's handoff is not
   evidence for a check.
 - For each criterion, look for an input that breaks it before you accept it.
@@ -154,7 +158,8 @@ the checker is the same agent that wrote the code, so memory is the main risk.
    - `done` with no handoff, or a handoff without evidence: set it to `todo`.
    - `doing`: the last session stopped midway. If its handoff says `done`, run the
      evidence command again and accept it if it holds. If not, look at the files it
-     `owns`, keep the work that is sound, and carry on from there.
+     `owns`, keep the work that is sound, and carry on from there. Keep its `before`; if
+     it has none, use the starting point.
    - `failed`: ask the user before trying again. If they agree, set `attempts` to 0.
 3. An approval that is `pending` is still pending. Show the result and ask again,
    whatever the documents say.

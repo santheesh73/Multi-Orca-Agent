@@ -31,6 +31,7 @@ Valid JSON, these fields only:
 | `tasks[].depends_on` | Task ids that must be `done` first |
 | `tasks[].owns` | Files or globs this task may change. `[]` for tasks that only report |
 | `tasks[].attempts` | How many times the work was tried and not accepted. Starts at 0 |
+| `tasks[].before` | The snapshot from just before the task was last started, or `no git`. Left out until then |
 
 Task status:
 
@@ -39,6 +40,37 @@ Task status:
 - `done`: its handoff says `done`, has evidence, and the supervisor checked it.
 - `blocked`: waiting for the user or for something outside the project.
 - `failed`: tried 3 times and not accepted. Only the user can restart it.
+
+## Snapshots and the scope check
+
+A snapshot records every file as it is now, committed or not. So what one task changed can
+be told apart from what was there before, even inside the same file. It adds no commit and
+leaves the branch, the staged files and the files themselves alone. In the project folder:
+
+```bash
+d=$(mktemp -d); cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
+GIT_INDEX_FILE="$d/index" git add -A .
+GIT_INDEX_FILE="$d/index" git rm -rqf --cached --ignore-unmatch .team
+GIT_INDEX_FILE="$d/index" git write-tree; rm -r "$d"
+```
+
+It prints an id. Files that git ignores are not in it. To see what changed since an
+earlier snapshot or commit, new files included, take a new one and compare:
+
+```bash
+git diff --no-renames <earlier id> <new id> -- . ':(exclude).team'
+```
+
+**The scope check**, the same in every mode: add `--name-only` and compare the task's
+`before` with a snapshot taken after its work. Every file listed must be in `owns`. What
+was already changed before the task is not the task's.
+
+To put a file back, use `git show <before>:<path> > <path>`. `git checkout` and
+`git restore` would also throw away what the user had changed in it.
+
+Without git, list the files with
+`find . -type f -newer .team/state.json -not -path './.team/*'` before you save state.json
+again. That does not show deleted files, so say so in the handoff.
 
 ## Handoff file
 
@@ -98,9 +130,8 @@ task is not done, whatever `status` says.
 - Code and tests: the exact command, its exit code, and the few output lines that
   prove the point. Name the acceptance criterion it proves.
 - Documents: the file path, and each "Done when" line with how it was met.
-- Reviews: what was compared (for example "git diff 4f2c1e0, 6 files, plus 2
-  untracked files") and each finding as `file:line`, or "no findings" plus what was
-  checked.
+- Reviews: what was compared (for example "git diff 4f2c1e0 9b03d7a, 8 files") and each
+  finding as `file:line`, or "no findings" plus what was checked.
 
 If a command could not be run, write "not run" and why. Never describe output you
 did not see.

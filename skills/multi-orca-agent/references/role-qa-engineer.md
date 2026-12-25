@@ -29,9 +29,9 @@ Find out, by running it, whether the software does what the criteria say.
    this machine has but the project does not declare, such as a browser driver, say so
    in `open_issues` with how to install it.
 4. Make sure each new test can fail: expect a wrong value once, see it fail, then
-   restore it. For a bug fix, also run the new test on the old code, in a temporary
-   copy made with `git worktree add <temp folder> <starting point>`. It must fail
-   there. Remove the copy afterwards.
+   restore it. For a bug fix, also run the new test on the old code: in a temporary
+   folder, unpacked with `git archive <starting point> | tar -x -C <temp folder>`. It
+   must fail there. Remove the folder afterwards.
 5. Use the running program the way a user would: start it, call it or open it, and
    go through the main path and the error paths.
 6. For each failure, write the shortest way to repeat it: command, expected, actual,

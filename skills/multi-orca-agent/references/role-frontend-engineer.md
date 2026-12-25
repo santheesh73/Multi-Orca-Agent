@@ -45,6 +45,7 @@ in the browser, at which widths, and what was seen.
   why it could not be and what is untested.
 - The main task can be finished with the keyboard alone, nothing overflows at 360 pixels,
   and the browser logs no errors.
+- The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
 - Trust a check in the browser as the only check. Say in `open_issues` if the server does

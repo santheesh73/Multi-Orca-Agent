@@ -13,7 +13,7 @@ Look at the change as an attacker would, and report what they could do.
 - The system belongs to someone else and the user has no permission to test it.
 
 ## Read first
-- The full diff and untracked files, as for a code review
+- The full diff, new files included, as for a code review
 - `.team/docs/api-contract.md`, for who may call what
 - The code behind every entry point the change adds or alters
 

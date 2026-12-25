@@ -27,6 +27,7 @@ CHOICES = {
 APPROVALS = {"plan", "design", "ship"}
 APPROVAL_VALUES = ["pending", "approved", "skipped"]
 TASK_FIELDS = {"id", "role", "status", "depends_on", "owns", "attempts"}
+OPTIONAL_TASK_FIELDS = {"before"}
 TASK_STATUS = ["todo", "doing", "done", "blocked", "failed"]
 HANDOFF_STATUS = ["done", "blocked", "failed"]
 HANDOFF_SECTIONS = ["files_changed", "evidence", "open_issues"]
@@ -61,7 +62,12 @@ def check_state(state):
         problems.append("state.json: two tasks share an id")
     for task in tasks:
         where = f"task {task.get('id')}"
-        problems += check_fields(set(task), TASK_FIELDS, where)
+        problems += check_fields(set(task) - OPTIONAL_TASK_FIELDS, TASK_FIELDS, where)
+        before = task.get("before")
+        if "before" in task and not (before == "no git" or re.fullmatch(r"[0-9a-f]{40,64}", str(before))):
+            problems.append(f"{where}: before is {before!r}, expected a full snapshot id or 'no git'")
+        elif before is None and task.get("status") == "doing":
+            problems.append(f"{where}: is doing without 'before', so its changes cannot be told apart")
         if task.get("role") not in ROLES:
             problems.append(f"{where}: unknown role {task.get('role')!r}")
         if task.get("status") not in TASK_STATUS:

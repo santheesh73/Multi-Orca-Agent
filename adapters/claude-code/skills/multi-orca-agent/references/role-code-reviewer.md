@@ -14,8 +14,8 @@ Read the change and find what will go wrong before users do.
 
 ## Read first
 - The acceptance criteria
-- The full diff: `git diff <starting point>`, plus each untracked file from
-  `git status --short`
+- The full diff from the starting point to now, new files included, as "Checking work" in
+  the run modes file says
 - The test output from the QA handoff
 - Read the maker's handoff last, to compare what it claims with what you saw
 
