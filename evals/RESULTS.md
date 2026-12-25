@@ -1,5 +1,39 @@
 # Results
 
+# v1.2 (testing not finished)
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one. One run
+each, on 436eb13, so a difference in cost or score can be chance.
+
+## The three known tasks, with the skill
+
+None of them is unseen any more. The runs without the skill were not repeated.
+
+| Task | v1.2 | v1.1 | No skill, v1.1 |
+|---|---|---|---|
+| Library reservations | 16/16, $0.46, 2.0 min | 16/16, $1.17 | 16/16, $0.16 |
+| Foreign currencies | **10/14**, $1.17, 7.4 min | 13/14, $1.15 and 14/14, $0.99 | 14/14, $0.11 |
+| Gift vouchers | 18/18, $1.78, 8.9 min | 18/18, $2.26 | 18/18, $0.16 |
+
+- **Smaller teams** worked once: reservations was a small job. The other two were still medium,
+  because the supervisor saw new stored data in them.
+- **Fewer repeated checks** worked: in reservations and vouchers the later checks covered only the
+  change.
+- **One approval** worked: both medium jobs stopped once before building.
+- **Currencies failed on a fault we had tried to fix twice.** `amount` came back in euros instead of
+  what was entered, and a currency could not be changed by itself. The team read our rule "an
+  existing field keeps its meaning" as "amount stays euros". The plan asked the user about it, and
+  our scripted "approved" said yes. The rule now has clearer words, not tested with a model.
+- **Vouchers grew again.** The document does not ask for saving to a file, but the plan added it, and
+  after the checks the team offered two more changes. Our scripted "approved" accepted all.
+
+## Project tests
+
+`bug` 8/8, $0.21. `again` 15/15, $0.22.
+
+The runs so far cost $3.84. Not run yet: `payroll`, a new and harder task with and without the skill,
+`secret`, `resume`, `feature`, `todo`, and routing.
+
 # v1.1
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
