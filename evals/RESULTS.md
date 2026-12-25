@@ -51,8 +51,17 @@ built) and clearer words for one rule.
 
 One pass on 66436b6: tuned 10/10, held-out 26/28, $2.84. The misses are `v12-parking-fees` and
 `v12-choir-rota`, two of the three new requests about features that a document describes. All 35 older
-requests passed. So **the rule for smaller teams is not shown to work on unseen requests**. We did not
-look into the misses, because they are held out.
+requests passed. The three new requests then ran four more times each, for $0.95, with the same skill:
+
+| Request | Passed, all five runs |
+|---|---|
+| `v12-parking-fees`: a document says every rule | 2 of 5 |
+| `v12-choir-rota`: a clear document, but it needs a new table | 4 of 5 |
+| `v12-late-fees`: a document that leaves the rules open | 5 of 5 |
+
+`v12-parking-fees` is the only one of the three that should get the small team, so **the rule for
+smaller teams is not reliable on unseen requests**. We did not look into the misses, because they are
+held out. The expected answer could also be too strict.
 
 ## Not tested
 
@@ -62,7 +71,7 @@ look into the misses, because they are held out.
   and `studio` with the v1.2 rules
 - Codex, Cursor and other models
 
-These runs cost $10.64.
+These runs cost $11.59.
 
 # v1.1
 
