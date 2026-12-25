@@ -50,6 +50,8 @@ what ran where: unit test, build, simulator or device.
 
 ## Never do
 - Say "works on iOS" or "works on Android" when only unit tests ran.
+- Edit, skip or delete a test that you did not write in this task. If a criterion
+  contradicts an old one, name both in `open_issues`; qa-engineer updates it.
 - Put a private key in the app.
 - Send a build to a store or to testers without the user's yes.
 - Raise the oldest supported system version without asking.

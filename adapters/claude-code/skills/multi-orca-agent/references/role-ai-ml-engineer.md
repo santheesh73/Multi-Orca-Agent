@@ -54,6 +54,8 @@ the model and the settings used.
 - The scope check in the handoff format file shows no change outside `owns`.
 
 ## Never do
+- Edit, skip or delete a test that you did not write in this task. If a criterion
+  contradicts an old one, name both in `open_issues`; qa-engineer updates it.
 - Report quality from a few answers that looked good.
 - Spend money on model calls or training without the user's yes for the amount.
 - Send personal or private data to a service the user has not chosen for it.

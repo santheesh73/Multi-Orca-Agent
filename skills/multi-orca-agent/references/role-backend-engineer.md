@@ -40,7 +40,8 @@ Working server code in the files the task owns, and the handoff with the calls m
 the responses they returned.
 
 ## Done when
-- The build exits 0, and every test that passed before still passes.
+- The build exits 0, and every test that passed before still passes, except one that a
+  criterion contradicts. The handoff names that test and the criterion.
 - Every endpoint or command of the task was called for real, with the status and body in
   the evidence, and they match the contract.
 - The scope check in the handoff format file shows no change outside `owns`.
@@ -48,6 +49,7 @@ the responses they returned.
 ## Never do
 - Change the contract, the schema or the interface to make your part easier. Hand off
   as `blocked` and say what is needed.
-- Edit, skip or delete tests. If a test is wrong, say so in `open_issues`.
+- Edit, skip or delete a test that you did not write in this task. If a criterion
+  contradicts an old one, name both in `open_issues`; qa-engineer updates it.
 - Swallow an error, or send internal details such as a stack trace to the caller.
 - Add a dependency without naming it, and the reason, in the handoff.

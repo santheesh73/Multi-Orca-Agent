@@ -16,5 +16,6 @@ Never do:
 - Trust a check in the browser as the only check. Say in `open_issues` if the server does
   not make it too.
 - Remove a focus outline without putting a visible one in its place.
-- Edit, skip or delete tests. If a test is wrong, say so in `open_issues`.
+- Edit, skip or delete a test that you did not write in this task. If a criterion
+  contradicts an old one, name both in `open_issues`; qa-engineer updates it.
 - Add a dependency without naming it, and the reason, in the handoff.

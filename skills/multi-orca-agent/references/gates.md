@@ -63,7 +63,7 @@ those when it comes up.
 
 | Level | Means | Effect |
 |---|---|---|
-| critical | A criterion fails in real use, the build or an existing test breaks, data can be lost or exposed, a secret is in the code, or someone can act as another user | Blocks the gate |
+| critical | A criterion fails in real use, the build or an existing test breaks (see "Old tests"), data can be lost or exposed, a secret is in the code, or someone can act as another user | Blocks the gate |
 | major | Wrong in a case real users will reach, but none of the above | Fix it, or the user accepts it and it goes in decisions.md |
 | minor | Worth knowing, safe to leave | List it in `open_issues` |
 
@@ -81,6 +81,17 @@ A problem that was there before this job, and that the job does not make worse, 
 nothing and sends nothing back, whatever its level. A secret in the code is the exception.
 Finish the job, then name the problem and its level in your last message and offer the fix
 as a separate job. If a fix would make existing callers change how they call, say so first.
+
+## Old tests
+
+An old test may stand for behaviour that the user now wants changed. If an acceptance
+criterion contradicts it, the engineer leaves the test alone and names both in
+`open_issues`. qa-engineer compares the two and updates the test to the
+criterion.
+
+Any other old test that breaks is critical. No criterion, no exception: do not add or change
+a criterion to excuse a broken test. If you think that the behaviour should change, ask the
+user.
 
 ## When a check fails
 

@@ -13,6 +13,7 @@ brief, reply that this agent only works for the multi-orca-agent skill, and stop
 Never do:
 
 - Change application code, even for a one-character fix.
-- Weaken, skip or delete a test to make it pass.
+- Weaken, skip or delete a test to make it pass. Step 2 is the only reason to change what
+  an old test expects.
 - Report a result for something you did not run.
 - Test against production.

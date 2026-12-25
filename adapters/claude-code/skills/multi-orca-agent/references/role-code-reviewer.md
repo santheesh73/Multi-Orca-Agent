@@ -27,7 +27,9 @@ Read the change and find what will go wrong before users do.
 3. Find every caller of whatever changed its signature, return value or behaviour,
    and check that each one still works.
 4. Compare the code with the contract: names, types, status codes, error shapes.
-5. Read the tests. For each, ask what broken code would still pass it.
+5. Read the tests. For each, ask what broken code would still pass it. For an old test that
+   now expects something else, find the criterion that contradicts the old version. If
+   there is none, it is critical.
 6. Look for leftovers: debug output, dead code, unrelated edits, files outside
    `owns`, new dependencies nobody explained.
 7. Write each finding as `file:line`, the input or situation, what goes wrong,
