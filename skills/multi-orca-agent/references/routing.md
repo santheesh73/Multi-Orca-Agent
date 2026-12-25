@@ -94,7 +94,8 @@ Medium.
   runs: application code, tests, migrations, pipelines, infrastructure. Plans and
   documents are not code; for those, the user is the reviewer.
 - Add scrum-master to a Large job when three or more build tasks need splitting, or when
-  the user asks for a breakdown. Otherwise system-architect splits the work.
+  the user asks for a breakdown. Otherwise system-architect splits the work, or the
+  supervisor if there is no system-architect.
 - A job that only reads or reports (a review, an audit, an analysis) needs its lead
   alone, plus triggers.
 - A role that a trigger adds works in its own phase, on a Small job too. The gates file says

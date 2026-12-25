@@ -7,7 +7,7 @@ evidence in the handoffs, not on a role saying it is finished.
 |---|---|---|---|
 | plan | product-manager, business-analyst | Every acceptance criterion can be checked by running or opening something | Medium and Large |
 | design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Medium and Large |
-| build | database-administrator, engineers; devops-engineer and sre when it is not a release | The build command exits 0 and every criterion was exercised once | No |
+| build | database-administrator, engineers; devops-engineer and sre when it is not a release | Before it starts: every task has a role and files, and no file has two owners, whoever split the work. After it: the build command exits 0 and every criterion was exercised once | No |
 | verify | qa-engineer, code-reviewer, security-engineer | Tests pass, every criterion has a result, no open critical issue | No |
 | ship | devops-engineer, sre, release-manager | Staging works, going back was tried there, and the way back for live is written | Yes, before live changes |
 | support | technical-writer, data-analyst | Every command in the docs was run as written | No |

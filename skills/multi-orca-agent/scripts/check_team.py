@@ -27,6 +27,7 @@ CHOICES = {
 APPROVALS = {"plan", "design", "ship"}
 APPROVAL_VALUES = ["pending", "approved", "skipped"]
 CHECKS = ["qa-engineer", "code-reviewer", "security-engineer"]  # In the order they run.
+BUILDERS = ["frontend-engineer", "backend-engineer", "fullstack-engineer", "mobile-engineer", "ai-ml-engineer"]
 TASK_FIELDS = {"id", "role", "status", "depends_on", "owns", "attempts"}
 OPTIONAL_TASK_FIELDS = {"before"}
 TASK_STATUS = ["todo", "doing", "done", "blocked", "failed"]
@@ -119,6 +120,8 @@ def check_state(state):
             problems.append(f"{where}: status is {task.get('status')!r}, expected one of {TASK_STATUS}")
         if not isinstance(task.get("owns"), list):
             problems.append(f"{where}: owns must be a list")
+        elif not task["owns"] and task.get("role") in BUILDERS and task.get("status") in ("doing", "done"):
+            problems.append(f"{where}: builds something, but owns no files")
         attempts = task.get("attempts")
         if type(attempts) is not int or attempts < 0:
             problems.append(f"{where}: attempts must be a whole number, 0 or more")

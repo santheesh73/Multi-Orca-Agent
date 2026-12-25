@@ -168,6 +168,10 @@ class CheckTeam(unittest.TestCase):
         self.state["approvals"]["plan"] = "pending"
         self.assertProblem("a small job does not stop for it")
 
+    def test_a_build_task_owns_files(self):
+        self.state["tasks"][0]["owns"] = []
+        self.assertProblem("T1: builds something, but owns no files")
+
     def test_before(self):
         task = self.state["tasks"][1]
         task["status"] = "doing"

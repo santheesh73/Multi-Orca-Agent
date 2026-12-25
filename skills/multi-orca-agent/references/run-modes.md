@@ -40,8 +40,11 @@ of your plan or credits. Say 'solo' for the cheaper way."
    apart. Without git, write "no git".
 3. Add the tasks you know about to state.json. Checks are separate tasks: building,
    testing, reviewing and the security check each get their own id. QA depends on the
-   build tasks it covers, the reviewer on QA, security on the reviewer. After the design
-   is approved, add the build and check tasks from its work split.
+   build tasks it covers, the reviewer on QA, security on the reviewer. After the
+   design gate, add the build and check tasks from its work split.
+4. With no system-architect or scrum-master on the team, split the work yourself before the
+   build: the goals and criteria in tasks.md, `owns` and `depends_on` in state.json. Give
+   every task one role, let every criterion belong to a task, and give no file two owners.
 
 For a Small job there is no PRD. Write the acceptance criteria in tasks.md yourself,
 from the request.

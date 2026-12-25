@@ -14,6 +14,8 @@ user had already changed, from `git status --short`, or "clean". -->
 <!-- Small jobs: write them here as AC1, AC2, ... Otherwise: "See prd.md". -->
 
 ## Task list
+<!-- The build tasks come from the work split of the architect or scrum master. Without
+either, the supervisor writes them here before the build. -->
 
 | Id | Role | Goal | Criteria |
 |---|---|---|---|
