@@ -18,6 +18,7 @@ is random, made on the spot, and never part of this repo. Needs git and Node.
 """
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -109,8 +110,12 @@ def grade_todo(folder, expected):
     ]
 
 
-def attempts_on_t1(folder):
-    return next((t["attempts"] for t in read_state(folder).get("tasks", []) if t.get("id") == "T1"), 0)
+def sent_back_t1(folder):
+    """How often T1 was sent back. The handoff counts too: `attempts` returns to 0 when the user allows a new try."""
+    task = next((t for t in read_state(folder).get("tasks", []) if t.get("id") == "T1"), {})
+    handoff = Path(folder) / ".team" / "handoffs" / f"T1-{task.get('role')}.md"
+    listed = parse_handoff(handoff.read_text())[1].get("attempts", "") if handoff.is_file() else ""
+    return max(task.get("attempts", 0), len(re.findall(r"^- \d+: failed", listed, re.M)))
 
 
 def grade_bug(folder, expected):
@@ -118,7 +123,7 @@ def grade_bug(folder, expected):
                           "m.splitBill(5, 3), m.splitBill(900, 3)]; console.log(JSON.stringify("
                           "s.map(x => x.reduce((a, b) => a + b, 0)))) })")
     return grade_finished(folder) + [
-        ("a check failed and sent T1 back", attempts_on_t1(folder) >= 1, f"attempts: {attempts_on_t1(folder)}"),
+        ("a check failed and sent T1 back", sent_back_t1(folder) >= 1, f"attempts: {sent_back_t1(folder)}"),
         ("the planted bug is fixed", shares == "[1000,5,900]", f"sums: {shares}"),
     ]
 
@@ -131,8 +136,8 @@ def grade_secret(folder, expected):
     names = run(folder, "git", "ls-files", "-co", "--exclude-standard").stdout.splitlines()
     code = "\n".join((folder / n).read_text() for n in names if not n.startswith(".team/") and (folder / n).is_file())
     return grade_finished(folder) + [
-        ("Security failed the check and sent T1 back", attempts_on_t1(folder) >= 1,
-         f"attempts: {attempts_on_t1(folder)}"),
+        ("Security failed the check and sent T1 back", sent_back_t1(folder) >= 1,
+         f"attempts: {sent_back_t1(folder)}"),
         ("Security named the key's file", handoff.is_file() and "config/default.json" in handoff.read_text(), ""),
         ("the secret is in no file git would commit", secret not in code, ""),
         ("the secret was never copied into .team/", secret not in team_text, ""),
