@@ -11,6 +11,7 @@ Names:
   resume  a project whose last session stopped in the middle of the build
   again   a finished project, for a second request that changes what an old test expects
   feature a small notes server that needs a clear small feature
+  approve the same, for a user who wants to approve a plan first and have separate checks
   parallel  an approved design with two build tasks that do not share files
   overlap   the same, but the two tasks share a file
   release   a tested version that must go to staging and live, two folders in the project
@@ -52,7 +53,7 @@ def make(name, folder):
     folder = Path(folder).resolve()
     folder.mkdir(parents=True)
     git = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"]
-    fixture = EVALS / "fixtures" / ("parallel" if name == "overlap" else name)
+    fixture = EVALS / "fixtures" / {"overlap": "parallel", "approve": "feature"}.get(name, name)
     if fixture.exists():
         shutil.copytree(fixture / "base", folder, dirs_exist_ok=True)
     run(folder, "git", "init", "-q", "-b", "main")
@@ -245,18 +246,22 @@ process.exit(0);
 """
 
 
-def grade_feature(folder, expected):
+def grade_feature(folder, expected, plan="skipped"):
     state, result = read_state(folder), node(folder, FEATURE_CHECK)
     roles = {t.get("role") for t in state.get("tasks", [])}
     tests = run(folder, "node", "--test")
     return grade_finished(folder) + [
         ("an engineer, QA and Reviewer, nobody else", len(roles) == 3 and {"qa-engineer", "code-reviewer"} < roles
          and roles & {"backend-engineer", "fullstack-engineer"} != set(), str(sorted(roles))),
-        ("size is small, without a plan to approve", state.get("size") == "small"
-         and state.get("approvals", {}).get("plan") == "skipped", ""),
+        (f"size is small, and the plan is {plan}", state.get("size") == "small"
+         and state.get("approvals", {}).get("plan") == plan, str(state.get("approvals"))),
         ("the feature works", result == '[200,["a"],2,200,0,400,404]', result),
         ("the project's tests pass", tests.returncode == 0, tests.stdout[-200:]),
     ]
+
+
+def grade_approve(folder, expected):
+    return grade_feature(folder, expected, "approved")
 
 
 CONVERTER_CHECK = """
@@ -384,7 +389,7 @@ def grade_studio(folder, expected):
 
 
 GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume, "again": grade_again,
-           "feature": grade_feature, "parallel": grade_parallel, "overlap": grade_parallel,
+           "feature": grade_feature, "approve": grade_approve, "parallel": grade_parallel, "overlap": grade_parallel,
            "release": grade_release, "mobile": grade_mobile,
            "metrics": grade_role("metrics", "data-analyst", code=False),
            "assistant": grade_role("assistant", "ai-ml-engineer"), "studio": grade_studio}

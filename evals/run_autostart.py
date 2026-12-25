@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the skill starts when the user asks for a team or what it gives, and stays out otherwise.
 
-  python3 evals/run_autostart.py --spend-log FILE --out FOLDER [--cap 10]
+  python3 evals/run_autostart.py --spend-log FILE --out FOLDER [--cap 10] [--jobs 5]
 
 The skill is installed as a project skill and the request never mentions it. Starts real
 agent sessions with the `claude` command. They have editing tools, because without them
@@ -115,11 +115,12 @@ def main():
     parser.add_argument("--cap", type=float, default=10.0)
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--only", nargs="*")
+    parser.add_argument("--jobs", type=int, default=5)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     spend = Spend(args.spend_log, args.cap)
     cases = [case for case in CASES if not args.only or case[0] in args.only]
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda case: run_case(case, args, spend), cases))
     passed = 0
     for (name, should, _, _), did in results:

@@ -15,9 +15,9 @@ CI runs the first four, a web link check and a secret scan. It does not run the 
 tests, because they need a paid account. The latest results are in
 [evals/RESULTS.md](evals/RESULTS.md).
 
-Project test names are `todo`, `bug`, `secret`, `resume`, `again`, `feature`, `parallel`, `overlap`,
+Project test names are `todo`, `bug`, `secret`, `resume`, `again`, `feature`, `approve`, `parallel`, `overlap`,
 `release`, `metrics`, `assistant`, `mobile` and `studio`. Add `--agents` to let the session start separate agents;
-`parallel`, `overlap` and `studio` need it, and `resume` then has only its checks done by them. `parallel --stop-after 25` kills the session
+`approve`, `parallel`, `overlap` and `studio` need it, and `resume` then has only its checks done by them. `parallel --stop-after 25` kills the session
 while two engineers are building, and carries on in a new one. `release` only copies files
 between folders in the test project. `--plugin` uses the generated plugin instead of the
 plain skill. `studio` uses the most: check your plan's limit first. A session that hits the limit is
