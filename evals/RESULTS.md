@@ -6,8 +6,9 @@ Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-si
 Codex and Cursor are still untested. One run each is weak evidence: a difference in cost or score
 can be chance.
 
-**The skill still does not beat using no skill, but it costs less than v1.1.** With the final rules it
-scored the same on four larger tasks, for 2.5 to 10 times the cost. In v1.1 that was 7 to 14 times.
+**The skill still does not beat using no skill, but it costs less than v1.1.** In the latest run of
+each of four larger tasks it scored the same, for 2.5 to 10 times the cost. Those runs came before the
+last rule change, and reservations also before the fourth cut. In v1.1 that was 7 to 14 times.
 
 ## Larger tasks
 

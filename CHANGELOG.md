@@ -12,7 +12,7 @@
 - Clearer: what a caller sends comes back unchanged, and a converted value gets a new name. The
   old wording could be read both ways
 - A new task in the comparison with using no skill, `payroll`. On four larger tasks the skill scored
-  the same with the final rules, for 2.5 to 10 times the cost
+  the same in the latest run of each, for 2.5 to 10 times the cost
 - Payments, which bring in the security engineer, now means that money moves. Working out a price
   does not count by itself
 - Six new routing requests for features that a document describes
