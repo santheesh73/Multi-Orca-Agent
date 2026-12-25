@@ -10,6 +10,7 @@ pick the project up. All paths are relative to the project root.
 | `.team/decisions.md` | Choices and reasons | Supervisor only |
 | `.team/docs/*.md` (others) | `prd.md`, `rules.md`, `architecture.md`, `api-contract.md`, `ux.md`, `work-split.md`, `release.md`, `runbook.md`, `metrics.md` | The role that owns the document |
 | `.team/handoffs/<id>-<role>.md` | The result of one task | The role that did the task |
+| `.team/archive/<n>/` | `state.json` and `docs/` of an earlier round. Read only | Supervisor only |
 
 Never put a secret in any of them. Write where it is and what kind it is, for
 example "live API key at config/dev.env:4", and leave the value out.
@@ -25,7 +26,7 @@ Valid JSON, these fields only:
 | `size` | `small`, `medium`, `large` |
 | `phase` | `plan`, `design`, `build`, `verify`, `ship`, `support`, `done` |
 | `approvals.plan`, `.design`, `.ship` | `pending`, `approved`, `skipped` |
-| `tasks[].id` | `T1`, `T2`, ... never reused |
+| `tasks[].id` | `T1`, `T2`, ... never reused, also not in a later round |
 | `tasks[].role` | The role file that does the work |
 | `tasks[].status` | `todo`, `doing`, `done`, `blocked`, `failed` |
 | `tasks[].depends_on` | Task ids that must be `done` first |

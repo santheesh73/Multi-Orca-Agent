@@ -10,6 +10,17 @@
   holding up the work. A secret in the code still does
 - A design keeps the meaning of existing fields
 - Two larger tasks in the comparison with using no skill
+- A new request after a finished job starts a new round: the old plan is archived, decisions
+  and handoffs stay, and task ids go on. With unfinished work you are asked what to do with it
+- Fixed: a check that had passed was not repeated after the code changed again
+- Fixed: changes you had not committed could be blamed on a task, or hide what it did. Each
+  task is now compared with a snapshot from just before it. `state.json` has a new optional
+  field for it, `before`
+- Fixed: a wanted change got stuck when an old test expected the old behaviour
+- Fixed: a role added to a small job, or a release manager on a tool, could land in a phase
+  that was skipped
+- Fixed: a repo without commits had no starting point for the reviewers
+- Fixed: nobody split the work when there was no architect or scrum master
 
 ## 1.0.0 (unreleased)
 

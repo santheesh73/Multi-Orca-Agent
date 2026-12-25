@@ -48,7 +48,7 @@ class CheckTeam(unittest.TestCase):
 
     def run_check(self, raw_state=None):
         team = Path(self.tmp.name) / ".team"
-        (team / "handoffs").mkdir(parents=True)
+        (team / "handoffs").mkdir(parents=True, exist_ok=True)
         (team / "state.json").write_text(raw_state or json.dumps(self.state))
         for name, text in self.handoffs.items():
             (team / "handoffs" / name).write_text(text)
@@ -171,6 +171,25 @@ class CheckTeam(unittest.TestCase):
     def test_a_build_task_owns_files(self):
         self.state["tasks"][0]["owns"] = []
         self.assertProblem("T1: builds something, but owns no files")
+
+    def archive(self, text):
+        folder = Path(self.tmp.name) / ".team" / "archive" / "1"
+        folder.mkdir(parents=True)
+        (folder / "state.json").write_text(text)
+
+    def test_new_round_continues_the_ids(self):
+        self.archive(json.dumps(STATE))
+        self.state["tasks"] = [{**self.state["tasks"][1], "id": "T3", "depends_on": []}]
+        code, out = self.run_check()  # The handoff of T1 is still there.
+        self.assertEqual(code, 0, out)
+
+    def test_new_round_must_not_reuse_an_id(self):
+        self.archive(json.dumps(STATE))
+        self.assertProblem("task T1: the id was already used in archive/1")
+
+    def test_broken_archive_is_reported_not_crashed(self):
+        self.archive("[]")
+        self.assertProblem("archive/1/state.json: cannot be read")
 
     def test_before(self):
         task = self.state["tasks"][1]

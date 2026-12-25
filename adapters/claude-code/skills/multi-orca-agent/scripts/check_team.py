@@ -169,6 +169,20 @@ def check_handoff(path):
     return problems
 
 
+def check_archive(team, state):
+    """A task id from an earlier round must not come back: its handoff would be overwritten."""
+    problems, used = [], {}
+    for path in sorted((team / "archive").glob("*/state.json")):
+        try:
+            for task in json.loads(path.read_text(encoding="utf-8"))["tasks"]:
+                used.setdefault(str(task["id"]), path.parent.name)
+        except (ValueError, KeyError, TypeError):
+            problems.append(f"archive/{path.parent.name}/state.json: cannot be read")
+    tasks = state.get("tasks") if isinstance(state, dict) else None
+    ids = [str(t.get("id")) for t in tasks if isinstance(t, dict)] if isinstance(tasks, list) else []
+    return problems + [f"task {i}: the id was already used in archive/{used[i]}" for i in ids if i in used]
+
+
 def check_team(project):
     team = Path(project) / ".team"
     try:
@@ -177,7 +191,7 @@ def check_team(project):
         return ["state.json: file is missing"]
     except ValueError as error:
         return [f"state.json: not valid JSON ({error})"]
-    problems = check_state(state)
+    problems = check_state(state) + check_archive(team, state)
     for path in sorted((team / "handoffs").glob("*.md")):
         problems += check_handoff(path)
     tasks = state.get("tasks") if isinstance(state, dict) else None

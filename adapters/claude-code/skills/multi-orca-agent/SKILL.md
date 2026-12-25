@@ -17,8 +17,9 @@ relative to the user's project.
 
 ## 1. Start or resume
 
-- `.team/state.json` exists: read it, then follow "Resume" in
-  [run-modes.md](references/run-modes.md). Do not start over.
+- `.team/state.json` exists and the user wants to carry on: read it, then follow "Resume"
+  in [run-modes.md](references/run-modes.md). Do not start over.
+- It exists and the user asks for something else: follow "A new request" in the same file.
 - It does not exist: continue with step 2.
 
 ## 2. Route the request
@@ -65,16 +66,16 @@ if you could not do the work.
 The user can change any choice. If they drop QA or Security, say in one sentence
 what could go unnoticed, then do as they ask and record it in `.team/decisions.md`.
 
-## 3. Set up `.team/` (first run only)
+## 3. Set up `.team/`
 
-Create `.team/state.json` from [the template](assets/state.json),
+For a new round, "A new request" says what stays. Otherwise create `.team/state.json` from [the template](assets/state.json),
 `.team/docs/tasks.md` from [the template](assets/tasks.md), `.team/handoffs/` and
 `.team/decisions.md`. The formats are in
 [handoff-format.md](references/handoff-format.md). Roles that write a document start
 from its template: [PRD](assets/prd.md), [architecture](assets/architecture.md) or
 [API contract](assets/api-contract.md).
 
-Tell the user once, right after the team line (leave out the git part if the project
+Tell the user once per project, right after the team line (leave out the git part if the project
 is not in git):
 
 > I keep plans, handoffs and decisions in `.team/` so any session or tool can
@@ -112,7 +113,7 @@ At a gate the user approves, **show the result, ask, and end your turn.**
 
 | Role | File | May edit |
 |---|---|---|
-| supervisor | this file | state.json, tasks.md, decisions.md in `.team/` |
+| supervisor | this file | state.json, tasks.md, decisions.md and archive/ in `.team/` |
 | product-manager | [role](references/role-product-manager.md) | its own documents in `.team/docs/` |
 | business-analyst | [role](references/role-business-analyst.md) | its own documents in `.team/docs/` |
 | scrum-master | [role](references/role-scrum-master.md) | its own documents in `.team/docs/` |

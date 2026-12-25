@@ -352,3 +352,20 @@ all the phases and then we can test it finally"). So:
    tasks, stop and show the owner.
 8. Pushes: `feat/v1.1` may be pushed without asking. Ask before opening a pull request or
    merging.
+
+## 2026-12-25: seven rule gaps closed in v1.1
+
+The owner listed the gaps. Where these differ from the text above, they win:
+
+1. One job is one round. After `done`, a new request archives `state.json` and `docs/` in
+   `.team/archive/<n>/`. Decisions and handoffs stay, task ids go on, approvals start again.
+2. When code changes, every finished check of it runs again: QA, Reviewer, Security.
+3. `state.json` tasks have an optional field `before`: a git snapshot from just before the
+   task. Scope is judged against it, in every mode. The starting point is a snapshot too, with
+   the commit or "no commits" next to it.
+4. QA updates an old test that an acceptance criterion contradicts. Any other old test that
+   breaks is critical.
+5. A phase runs if any role on the team belongs to it, whatever the size. This replaces
+   "Small and medium jobs skip phases they don't need". Small jobs still have no approval of
+   a plan or design.
+6. The supervisor splits the work when there is no Architect or Scrum Master.

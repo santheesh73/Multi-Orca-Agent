@@ -10,6 +10,9 @@
 "no commits">", or "no git". Then files the
 user had already changed, from `git status --short`, or "clean". -->
 
+## Earlier rounds
+<!-- Documents in .team/archive/ that still describe the project, or "none". -->
+
 ## Acceptance criteria
 <!-- Small jobs: write them here as AC1, AC2, ... Otherwise: "See prd.md". -->
 

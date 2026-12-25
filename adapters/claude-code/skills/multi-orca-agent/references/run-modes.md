@@ -155,7 +155,41 @@ the checker is the same agent that wrote the code, so memory is the main risk.
 - Do not explain a problem away because you know why the code is like that. If a
   reader would trip over it, report it.
 
+## A new request
+
+One job is one round. What the user asks now decides:
+
+- **It changes the work in progress:** no new round. Update the criteria, ask for approval
+  again if they had been approved, and set the tasks it affects back to `todo`.
+- **`phase` is `done`:** start a new round.
+- **Work is unfinished and the request is a different one:** say in one line what is
+  unfinished, and ask whether to finish it first, pause it or replace it. End your turn.
+  Finish first: note the new request in decisions.md and resume. Pause or replace: start a
+  new round. The code stays as it is; undo half-finished work only if the user asks.
+
+To start a round:
+
+1. Move `state.json` and everything in `docs/` to `.team/archive/<n>/`, where `<n>` is the
+   next free number. `handoffs/` and `decisions.md` stay where they are.
+2. Add a line to decisions.md: the round, the request, and whether the last one was
+   finished, paused or replaced.
+3. Route the request and set up new files from the templates, with a new size, phase,
+   approvals and starting point. Go on counting task ids from the highest one in
+   `handoffs/` and `archive/`, and never use one again.
+4. Under "Earlier rounds" in tasks.md, name the archived documents that still describe the
+   project, such as the architecture, so that the roles read them.
+
+Approvals, and choices such as leaving QA out, were for the earlier round and do not count
+now. The mode the user chose and the answer about `.gitignore` still do.
+
+To go back to a paused round, archive the current one in the same way and move the paused
+files back. Set its `doing` tasks to `todo`, and its finished checks too if the code they
+covered has changed since. Note in tasks.md what the other round changed in between.
+
 ## Resume
+
+If `phase` is `done` and the user asks for nothing new, say so, list the open issues, and
+ask what is next.
 
 1. Read `.team/state.json`, `.team/docs/tasks.md` and `.team/decisions.md`. Then read
    the handoffs of unfinished tasks and of the tasks they depend on. Choose the mode
