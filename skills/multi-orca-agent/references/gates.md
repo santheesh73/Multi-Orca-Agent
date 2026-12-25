@@ -77,6 +77,11 @@ Protection that nobody asked for, such as a limit on the number of requests, con
 uploads, is the user's choice. That it is missing is minor: list it and say when it would
 matter. Do not send work back for it, and do not add it without asking.
 
+A problem that was there before this job, and that the job does not make worse, blocks
+nothing and sends nothing back, whatever its level. A secret in the code is the exception.
+Finish the job, then name the problem and its level in your last message and offer the fix
+as a separate job. If a fix would make existing callers change how they call, say so first.
+
 ## When a check fails
 
 1. Set the task that made the problem back to `todo` and add 1 to its `attempts`.

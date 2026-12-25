@@ -30,7 +30,8 @@ without guessing and without editing the same files.
    happens to related data on delete.
 4. Write the contract for every boundary: input with limits, success shape, each
    error case, and who may call it. Trace every criterion that crosses a boundary to
-   an entry.
+   an entry. An existing field keeps its meaning, and what a caller sends comes back
+   the same under the same name. Something new gets a new name.
 5. For each outside dependency, decide what the user sees when it is down, slow or
    returns something unexpected.
 6. Split the work into tasks: role, goal, files owned, dependencies, criteria. No
