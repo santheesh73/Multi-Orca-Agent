@@ -1,5 +1,27 @@
 # Results
 
+# v1.3: looking for work that the model fails alone
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one, without the
+skill. The tasks, their checks and the rules for choosing were committed before the first run
+(43266f9).
+
+**We did not find any.** Both tasks were meant to be hard, and the model passed every check in every run.
+
+| Task | Checks | Runs | Passed | Cost per run | Minutes per run |
+|---|---|---|---|---|---|
+| `rooms`: bookings that repeat, some for ever | 28 | 3 | 28/28 each time | $0.37 | 6.6 |
+| `stock`: phones that change a list offline | 26 | 3 | 26/26 each time | $0.19 | 1.3 |
+
+- A task counted as hard if two of three runs missed a check. None did, so **the comparison with the
+  skill was not run**: it could not have shown better code, only the extra cost.
+- The model also did checks of its own. Each `rooms` session compared its collision check with a
+  simpler one on hundreds of random cases, and two of them found and fixed a bug that way.
+- Every rule of both tasks is in a document. This says nothing about work with unclear rules, very
+  large projects, or work over many sessions. Weaker models were not tried.
+
+These runs cost $1.67.
+
 # v1.2
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.

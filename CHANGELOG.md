@@ -2,7 +2,8 @@
 
 ## 1.3.0 (unreleased)
 
-- Two harder tasks in the comparison with using no skill, `rooms` and `stock`. No model has run them yet
+- Two harder tasks in the comparison with using no skill, `rooms` and `stock`. The model
+  passed every check of both without the skill, in three runs each
 
 ## 1.2.0 (unreleased)
 
