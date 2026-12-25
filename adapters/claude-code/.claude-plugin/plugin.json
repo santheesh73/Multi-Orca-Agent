@@ -1,6 +1,6 @@
 {
   "name": "multi-orca-agent",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "description": "Runs your coding agent as a software team: a supervisor picks from 19 roles, each hands over with evidence, and you approve the plan, the design and any release.",
   "author": {
     "name": "Sri Nikesh"

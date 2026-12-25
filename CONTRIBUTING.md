@@ -19,6 +19,11 @@ Read [docs/SPEC.md](docs/SPEC.md) first. It holds the design rules and the miles
 6. If you changed routing, a gate or a role, run the matching test in
    [TESTING.md](TESTING.md) and put the output in your pull request, failures included.
 
+## Change the examples
+
+They are real results. Do not improve them by hand. Replace one with a newer run, and check it
+for names, keys and paths first.
+
 ## Change the tests
 
 - If a test fails, fix the skill, not the test. Change an expected answer only when it

@@ -1,0 +1,2 @@
+- 2026-01-12 | Security left out by the user | "it is an internal tool, skip it" | supervisor
+- 2026-12-25 | Subagent mode | user: "Use a separate agent for each role." | supervisor

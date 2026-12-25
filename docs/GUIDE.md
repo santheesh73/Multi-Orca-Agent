@@ -1,0 +1,100 @@
+# Guide
+
+How to work with the team. To install it, see the [README](../README.md).
+
+## A job from start to finish
+
+1. **You ask.** The supervisor looks at the project and announces the team in one line, with
+   the size and the reason.
+2. **Plan.** For a feature or a new product, the product manager writes what will be built, as
+   criteria that can be checked. You see a summary and say yes, or what to change.
+3. **Design.** The architect decides how, and splits the work so that no file has two owners.
+   You approve this too.
+4. **Build.** Engineers write the code. Nothing is committed unless you ask.
+5. **Verify.** QA tests every criterion and the reviewer reads the changes. Problems go back to
+   the engineer. After three failed attempts the team stops and asks you.
+6. **Ship**, only if you ask for it. The new version and the way back are tried on staging, or
+   on a test copy. Then you are asked about that one version in that one place.
+7. **Support**, when it is needed: documentation or an analysis.
+
+A bug fix skips the plan and the design. You then get the engineer, QA and the reviewer
+without any questions in between.
+
+## The roles
+
+| Group | Roles |
+|---|---|
+| Planning | product-manager: what and why. business-analyst: exact rules and edge cases. scrum-master: splits a large job |
+| Design | system-architect: how it is built. ui-ux-designer: screens and flows |
+| Engineering | frontend-, backend-, fullstack- and mobile-engineer. database-administrator: schemas, migrations, slow queries. ai-ml-engineer: prompts, models, and how good the answers are |
+| Quality | qa-engineer runs it. code-reviewer reads it. security-engineer looks for abuse |
+| Operations | devops-engineer gets it live. sre keeps it running. release-manager: version, changelog, release plan |
+| Support | technical-writer: documentation. data-analyst: questions about your numbers |
+
+QA and review join whenever code changes. Some work always adds a role: login, payments,
+personal data, secrets and uploads bring in security, and a database change brings in the
+database-administrator. The full rules are in
+[routing.md](../skills/multi-orca-agent/references/routing.md).
+
+## Things you can say
+
+| You want | Say |
+|---|---|
+| Another team | "Add the security engineer." "Skip the designer." |
+| No QA or security | "No QA this time." It tells you what could be missed, then does as you say |
+| The cheaper way | "Solo" |
+| A fresh agent per role | "Use separate agents" |
+| Engineers at the same time | "Yes, build the parts at the same time", when it is offered with the design |
+| No questions about plan and design | "Go ahead without asking me." It still asks before it deploys, deletes data, changes production data or spends money |
+| One role only | "Have the security engineer look at this." |
+| To stop | Stop your agent at any moment. The state is saved after every step |
+
+## The `.team/` folder
+
+| File | What is in it |
+|---|---|
+| `state.json` | The phase, the tasks and what you approved |
+| `docs/` | The plan, the design, the task list and other documents |
+| `handoffs/` | One file per task: what changed, the commands that were run and their output, open problems |
+| `decisions.md` | Choices, and your words when you approved something |
+
+Read `open_issues` in the last handoffs before you use the result. Real examples are in
+[examples/](../examples).
+
+**To continue later**, open the project in a new session and say "Carry on with this project."
+Another tool that reads Agent Skills should be able to pick it up as well, but we have only
+tested Claude Code.
+
+**To start over**, move or delete `.team/` yourself.
+
+**In git or not?** If it is committed, your team can follow along and carry on. In a public
+repo everyone can read it. The skill asks you once.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| It does not start by itself | Name it: "Use the multi-orca-agent skill to ..." |
+| The team is too big or too small | Say which roles to add or drop, or "this is a small job" |
+| It stops after three attempts | Read the two ways forward it gives. Often the criterion needs to change |
+| It says done, but something is missing | Ask which criterion covers it. If none does, it was never planned: ask for it as a new feature |
+| `state.json` is broken | Say "carry on". It rebuilds the file from the handoffs and shows you before it goes on |
+| It uses too much of your plan | Say "solo", or use it only for work worth a plan and a review |
+
+If you have Python 3, this checks a project's `.team/` folder and changes nothing:
+
+```bash
+python3 <skill folder>/scripts/check_team.py <project folder>
+```
+
+## When not to use it
+
+For a small fix, a question or an experiment you will throw away, ask your agent directly. A
+team reads and writes many files, so it takes longer and costs more.
+
+## Good to know
+
+- These are instructions, not enforcement. Protect your main branch and keep your own checks.
+- In Solo mode the same agent writes and reviews. Read the changes yourself.
+- Mobile code can only be tested as far as your machine allows. The mobile-engineer lists
+  what was not tried on a real device.

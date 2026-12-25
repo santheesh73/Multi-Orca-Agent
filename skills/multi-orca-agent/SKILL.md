@@ -3,7 +3,7 @@ name: multi-orca-agent
 description: Load this skill first, before exploring, planning or writing code, whenever the user wants something made that does not exist yet (an app, site, game, API, tool or script), a new feature in existing code, or other multi-step work, or wants to resume a project that has a .team/ folder. A casual wish counts as much as a specification, even if it never says app, software or team, and even if you could build it directly, because the user installed this to get a plan to approve, tests and a review instead of code straight away. It runs the work as a software team. One supervisor picks the roles the job needs (product manager, architect, designer, engineers, QA, code reviewer, security and more), runs them in order with written handoffs, and stops for user approval at each gate. Also load it when the user asks for the team or for one of these roles by name. Do not load it for one-line fixes, small tweaks, quick questions or explaining code, unless the user asks for the team.
 license: Apache-2.0
 metadata:
-  version: "0.4.0"
+  version: "1.0.0"
 ---
 
 # Multi-Orca-Agent: supervisor

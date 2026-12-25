@@ -1,0 +1,20 @@
+name: I tried it in another tool
+description: Tell us whether the skill works in Codex, Cursor or another tool, also when it does
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool, version and model
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results of the tests by hand in TESTING.md
+      description: Pass or fail for each. Paste the "Team:" lines. Remove anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: problems
+    attributes:
+      label: What did not work?

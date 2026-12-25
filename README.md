@@ -49,10 +49,14 @@ out of one-line fixes and questions. It can miss a casually worded request, so n
 does not start. You can change the team at any time. If you drop QA
 or Security, it tells you what could be missed, then does as you say.
 
+The [guide](docs/GUIDE.md) shows a job from start to finish, and [examples](examples) has
+real results with their plans and handoffs.
+
 ## Status
 
-This is v0.4, with all 19 roles. **New in v0.4 and not yet tested with a model:** the
-mobile-engineer, ai-ml-engineer and data-analyst roles, and the plugin.
+This is v1.0, with all 19 roles. **Not yet tested with a model:** the mobile-engineer,
+ai-ml-engineer and data-analyst roles, and the plugin. We have also not yet measured whether
+the skill gives better results than asking directly.
 
 | Mode | How it works | Used for |
 |---|---|---|
@@ -95,10 +99,10 @@ To test another tool, follow [TESTING.md](TESTING.md).
 | [assets/](skills/multi-orca-agent/assets) | Templates for the documents and the state file |
 | [scripts/check_team.py](skills/multi-orca-agent/scripts/check_team.py) | Optional check for `.team/`. Needs Python 3 |
 | [adapters/claude-code/](adapters/claude-code) | The plugin, generated from the skill |
+| [docs/GUIDE.md](docs/GUIDE.md) | How to work with the team, step by step |
+| [examples/](examples) | Three projects the team made in our tests |
 | [evals/](evals) | The tests and their results |
 | [docs/SPEC.md](docs/SPEC.md) | The design and the milestones |
-
-Next: v1.0 brings full documentation, examples and a comparison with using no skill.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) ·
 Licensed under [Apache-2.0](LICENSE)

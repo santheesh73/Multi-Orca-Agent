@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 (unreleased)
+
+The new parts of 0.4.0 and the comparison have not been run with a model yet.
+
+- A guide, three examples from our own tests, and issue and pull request templates
+- A comparison with using no skill: four tasks with hidden checks, the same model and the
+  same approvals for both sides
+
 ## 0.4.0 (unreleased)
 
 Not yet tested with a model.

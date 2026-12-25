@@ -1,0 +1,1 @@
+People want to show a note to a colleague. Add sharing: POST /notes/<id>/share with {"user": "bob"} lets Bob read the note, and DELETE /notes/<id>/share/bob takes that back. Both answer 204. Bob then sees the note in his list and can open it, but he can only read it. Sharing with someone who does not exist is a 404.

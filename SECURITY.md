@@ -19,6 +19,7 @@ happen. Only the latest version gets fixes.
 
 ## Good to know when reading this repo
 
-`evals/fixtures/bug` contains a bug on purpose. The fake key for the `secret` test is
+`evals/fixtures/` and `examples/release` contain bugs on purpose or known ones, so do not use
+that code. The fake key for the `secret` test is
 random and made when the test starts, so any real-looking key in this repo is a mistake: please
 report it.

@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "mode": "subagent",
+  "size": "large",
+  "phase": "done",
+  "approvals": {
+    "plan": "approved",
+    "design": "approved",
+    "ship": "skipped"
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "role": "product-manager",
+      "status": "done",
+      "depends_on": [],
+      "owns": [
+        ".team/docs/prd.md"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T2",
+      "role": "business-analyst",
+      "status": "done",
+      "depends_on": [
+        "T1"
+      ],
+      "owns": [
+        ".team/docs/rules.md"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T3",
+      "role": "system-architect",
+      "status": "done",
+      "depends_on": [
+        "T2"
+      ],
+      "owns": [
+        ".team/docs/architecture.md",
+        ".team/docs/api-contract.md"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T4",
+      "role": "ui-ux-designer",
+      "status": "done",
+      "depends_on": [
+        "T3"
+      ],
+      "owns": [
+        ".team/docs/ux.md"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T5",
+      "role": "scrum-master",
+      "status": "done",
+      "depends_on": [
+        "T4"
+      ],
+      "owns": [
+        ".team/docs/work-split.md"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T6",
+      "role": "database-administrator",
+      "status": "done",
+      "depends_on": [
+        "T5"
+      ],
+      "owns": [
+        "src/db/schema.sql",
+        "src/db/open.js",
+        "test/db.test.js"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T7",
+      "role": "frontend-engineer",
+      "status": "done",
+      "depends_on": [
+        "T6"
+      ],
+      "owns": [
+        "src/views/html.js",
+        "src/views/pages.js",
+        "public/style.css",
+        "test/views.test.js"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T8",
+      "role": "backend-engineer",
+      "status": "done",
+      "depends_on": [
+        "T7"
+      ],
+      "owns": [
+        "package.json",
+        ".gitignore",
+        "src/server.js",
+        "src/app.js",
+        "src/security.js",
+        "src/validate.js",
+        "src/bookings.js",
+        "test/helpers.js",
+        "test/rules.test.js",
+        "test/http.test.js",
+        "test/security.test.js",
+        "test/start.test.js"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T9",
+      "role": "qa-engineer",
+      "status": "done",
+      "depends_on": [
+        "T8"
+      ],
+      "owns": [
+        "test/qa-acceptance.test.js",
+        "test/qa-process.test.js"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T10",
+      "role": "code-reviewer",
+      "status": "done",
+      "depends_on": [
+        "T9"
+      ],
+      "owns": [],
+      "attempts": 0
+    },
+    {
+      "id": "T11",
+      "role": "security-engineer",
+      "status": "done",
+      "depends_on": [
+        "T10"
+      ],
+      "owns": [],
+      "attempts": 0
+    }
+  ]
+}

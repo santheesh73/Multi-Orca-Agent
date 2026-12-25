@@ -9,6 +9,7 @@
 | Routing: 30 requests | `python3 evals/run_routing.py --spend-log spend.jsonl --out <folder>` | Yes |
 | Auto-start: 22 requests | `python3 evals/run_autostart.py --spend-log spend.jsonl --out <folder>` | Yes |
 | Project tests | `python3 evals/run_scenario.py <name> --spend-log spend.jsonl --out <folder>` | Yes |
+| Comparison with using no skill | `python3 evals/run_benchmark.py --spend-log spend.jsonl --out <folder>` | Yes |
 
 CI runs the first four, a web link check and a secret scan. It does not run the model
 tests, because they need a paid account. The latest results are in
