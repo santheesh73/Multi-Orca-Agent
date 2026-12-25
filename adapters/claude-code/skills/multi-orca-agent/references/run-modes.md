@@ -34,7 +34,8 @@ of your plan or credits. Say 'solo' for the cheaper way."
    removed, the acceptance criteria, and the starting point.
 2. The starting point is what reviewers compare against. In a git repo, take a snapshot
    (see "Snapshots" in the handoff format file) and write down its id and the output of
-   `git rev-parse HEAD`. List any files that `git status --short` already shows as
+   `git rev-parse HEAD`, or "no commits" if that fails because there are none yet. The
+   snapshot works either way. List any files that `git status --short` already shows as
    changed: those edits are the user's, not the team's, and the snapshot keeps them
    apart. Without git, write "no git".
 3. Add the tasks you know about to state.json. Checks are separate tasks: building,
@@ -141,7 +142,8 @@ the checker is the same agent that wrote the code, so memory is the main risk.
 - Get the diff from the starting point to a snapshot of now, with the commands in the
   handoff format file. It includes new files and leaves out what the user had already
   changed. If git no longer knows the starting snapshot, use the commit next to it, and
-  leave out the files listed there as the user's. Without git, read every file listed in
+  leave out the files listed there as the user's. If that says "no commits", read every
+  file of the project that git does not ignore. Without git, read every file listed in
   `files_changed`.
 - Run the commands again yourself. Output copied from the maker's handoff is not
   evidence for a check.

@@ -83,6 +83,33 @@ class Snapshots(unittest.TestCase):
         self.assertEqual(self.sh(look), before)
 
 
+class NoCommits(Snapshots):
+    """The same commands in a repo where `git rev-parse HEAD` fails."""
+
+    def commit(self):
+        pass
+
+    def test_team_folder_is_left_out_tracked_or_ignored(self):
+        self.write(".team/state.json", "{}")
+        self.assertEqual(self.changed(self.sh("git hash-object -t tree /dev/null"), self.sh(TAKE)),
+                         ["src/a.js", "src/b.js"])
+
+    def test_git_looks_untouched(self):
+        self.sh("git add src/a.js")
+        before = self.sh("git status --porcelain")
+        self.sh(TAKE)
+        self.assertEqual(self.sh("git status --porcelain"), before)
+
+    def test_qa_can_unpack_the_old_code(self):
+        before = self.sh(TAKE)
+        self.write("src/a.js", "fixed\n")
+        qa = (SKILL / "references" / "role-qa-engineer.md").read_text(encoding="utf-8")
+        command = re.search(r"`(git archive [^`]*)`", qa).group(1)
+        with tempfile.TemporaryDirectory() as old:
+            self.sh(command.replace("<starting point>", before).replace("<temp folder>", old))
+            self.assertEqual((Path(old) / "src/a.js").read_text(), "one\n")
+
+
 class OneRule(unittest.TestCase):
     def test_no_role_judges_scope_by_file_names_alone(self):
         for path in (SKILL / "references").glob("role-*.md"):

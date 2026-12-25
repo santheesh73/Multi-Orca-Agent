@@ -31,7 +31,8 @@ Find out, by running it, whether the software does what the criteria say.
 4. Make sure each new test can fail: expect a wrong value once, see it fail, then
    restore it. For a bug fix, also run the new test on the old code: in a temporary
    folder, unpacked with `git archive <starting point> | tar -x -C <temp folder>`. It
-   must fail there. Remove the folder afterwards.
+   must fail there. If there is no old version to unpack, copy the project there and take
+   the fix out of the copy. Remove the folder afterwards.
 5. Use the running program the way a user would: start it, call it or open it, and
    go through the main path and the error paths.
 6. For each failure, write the shortest way to repeat it: command, expected, actual,

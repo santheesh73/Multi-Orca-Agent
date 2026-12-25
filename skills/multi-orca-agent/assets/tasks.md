@@ -6,7 +6,8 @@
 <!-- The user's words, with any secrets removed. -->
 
 ## Starting point
-<!-- "Snapshot <id>, commit <output of `git rev-parse HEAD`>", or "no git". Then files the
+<!-- "Snapshot <id>, commit <output of `git rev-parse HEAD`, or
+"no commits">", or "no git". Then files the
 user had already changed, from `git status --short`, or "clean". -->
 
 ## Acceptance criteria
