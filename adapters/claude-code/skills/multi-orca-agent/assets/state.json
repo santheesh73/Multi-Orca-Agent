@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "mode": "solo",
+  "size": "large",
+  "phase": "plan",
+  "approvals": {
+    "plan": "pending",
+    "design": "pending",
+    "ship": "pending"
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "role": "product-manager",
+      "status": "todo",
+      "depends_on": [],
+      "owns": [".team/docs/prd.md"],
+      "attempts": 0
+    }
+  ]
+}

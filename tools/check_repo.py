@@ -18,6 +18,7 @@ COPIED_WORDS = 6  # This many words in a row from an eval request counts as copi
 SECTIONS = ["Mission", "Use when", "Don't use when", "Read first", "Steps",
             "Output", "Done when", "Never do"]
 PRODUCT_NAMES = re.compile(r"\b(Claude|Codex|Cursor|Copilot|Gemini|Windsurf)\b", re.I)
+ROLES = 19
 SKIP_DIRS = {".git", ".venv", "node_modules"}
 
 
@@ -70,16 +71,8 @@ def check_roles(skill):
         if not 5 <= count <= 8:
             problems.append(f"{path.name}: has {count} steps, must have 5 to 8")
 
-    routing = (skill / "references" / "routing.md").read_text(encoding="utf-8")
-    table = routing.partition("## 6. Stand-ins")[2]
-    stand_ins = dict(re.findall(r"^\| ([a-z-]+) \| ([a-z-]+) \|", table, re.M))
-    for role, stand_in in stand_ins.items():
-        if role in built:
-            problems.append(f"routing.md: {role} has a role file, so remove its stand-in")
-        if stand_in not in built:
-            problems.append(f"routing.md: stand-in {stand_in} for {role} has no role file")
-    if len(built | set(stand_ins)) != 19:
-        problems.append(f"routing.md: {len(built | set(stand_ins))} roles have a file or a stand-in, expected 19")
+    if len(built) != ROLES:
+        problems.append(f"references: {len(built)} role files, expected {ROLES}")
     return problems
 
 

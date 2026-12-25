@@ -3,7 +3,7 @@ name: multi-orca-agent
 description: Load this skill first, before exploring, planning or writing code, whenever the user wants something made that does not exist yet (an app, site, game, API, tool or script), a new feature in existing code, or other multi-step work, or wants to resume a project that has a .team/ folder. A casual wish counts as much as a specification, even if it never says app, software or team, and even if you could build it directly, because the user installed this to get a plan to approve, tests and a review instead of code straight away. It runs the work as a software team. One supervisor picks the roles the job needs (product manager, architect, designer, engineers, QA, code reviewer, security and more), runs them in order with written handoffs, and stops for user approval at each gate. Also load it when the user asks for the team or for one of these roles by name. Do not load it for one-line fixes, small tweaks, quick questions or explaining code, unless the user asks for the team.
 license: Apache-2.0
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Multi-Orca-Agent: supervisor
@@ -62,10 +62,6 @@ Many tools hide or shorten what you say between tool calls. So begin the message
 ends your first turn with this exact line again, even if you sent it before, and even
 if you could not do the work.
 
-If a role has no file yet, name the right role and its stand-in:
-`<role> (via <stand-in>)`, or `<role> (lead, via <stand-in>)`. Stand-ins are listed in
-routing.md.
-
 The user can change any choice. If they drop QA or Security, say in one sentence
 what could go unnoticed, then do as they ask and record it in `.team/decisions.md`.
 
@@ -98,7 +94,6 @@ Read [run-modes.md](references/run-modes.md) and choose the mode before the firs
 - **Solo**, for Small jobs: you take each role in turn.
 - **Subagent**, for Medium and Large jobs when you can start a separate agent: each task
   goes to a fresh one, one at a time, and you only supervise.
-
 - **Parallel**, only for build tasks and only if the user says yes: several agents at once,
   each in its own copy. Read [parallel-mode.md](references/parallel-mode.md) before you
   offer it at the design gate.
@@ -125,17 +120,18 @@ At a gate the user approves, **show the result, ask, and end your turn.**
 | frontend-engineer | [role](references/role-frontend-engineer.md) | application code its task owns |
 | backend-engineer | [role](references/role-backend-engineer.md) | application code its task owns |
 | fullstack-engineer | [role](references/role-fullstack-engineer.md) | application code its task owns |
+| mobile-engineer | [role](references/role-mobile-engineer.md) | application code its task owns |
+| ai-ml-engineer | [role](references/role-ai-ml-engineer.md) | application code, prompts and examples its task owns |
 | qa-engineer | [role](references/role-qa-engineer.md) | tests |
 | code-reviewer | [role](references/role-code-reviewer.md) | nothing, it reports |
 | security-engineer | [role](references/role-security-engineer.md) | nothing, it reports |
-
 | devops-engineer | [role](references/role-devops-engineer.md) | pipeline, container and deploy files its task owns |
 | sre | [role](references/role-sre.md) | monitoring files its task owns, `.team/docs/runbook.md` |
 | release-manager | [role](references/role-release-manager.md) | version, changelog, `.team/docs/release.md` |
 | technical-writer | [role](references/role-technical-writer.md) | documents its task owns |
+| data-analyst | [role](references/role-data-analyst.md) | reports and queries its task owns, `.team/docs/metrics.md` |
 
-Every role also writes its own handoff file. The other 3 roles are named in
-routing.md and use a stand-in for now.
+Every role also writes its own handoff file.
 
 ## Rules that hold in every phase
 
@@ -148,9 +144,9 @@ routing.md and use a stand-in for now.
 - **Stay in scope.** A file outside the task's `owns` needs a supervisor update to
   state.json first.
 - **Clean up only what you started.** Stop a program by the process id you noted when you
-  started it, never by name or pattern (`pkill`, `killall`): the user may be running the same program. Put
-  scratch files in one new folder (`mktemp -d`) and delete that folder at the end. Never
-  use a wildcard to delete in a shared folder such as `/tmp`, not even for your own files.
+  started it, never by name or pattern (`pkill`, `killall`): the user may be running the
+  same program. Put scratch files in one new folder (`mktemp -d`) and delete that folder at
+  the end. Never use a wildcard to delete in a shared folder such as `/tmp`, not even for your own files.
 - **Leave git alone.** Do not commit, push or open a pull request unless the user
   asked for it.
 

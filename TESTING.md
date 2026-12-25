@@ -4,20 +4,23 @@
 |---|---|---|
 | Spec rules | `skills-ref validate skills/multi-orca-agent` | No |
 | Repo rules: size, links, role sections | `python3 tools/check_repo.py` | No |
-| The scripts themselves | `python3 -m unittest discover -s evals` | No |
-| Routing: 25 requests | `python3 evals/run_routing.py --spend-log spend.jsonl --out <folder>` | Yes |
+| The scripts and the hidden checks, needs Node 22 | `python3 -m unittest discover -s evals` | No |
+| The plugin matches the skill | `python3 tools/build_adapters.py --check` | No |
+| Routing: 30 requests | `python3 evals/run_routing.py --spend-log spend.jsonl --out <folder>` | Yes |
 | Auto-start: 22 requests | `python3 evals/run_autostart.py --spend-log spend.jsonl --out <folder>` | Yes |
 | Project tests | `python3 evals/run_scenario.py <name> --spend-log spend.jsonl --out <folder>` | Yes |
+| Comparison with using no skill | `python3 evals/run_benchmark.py --spend-log spend.jsonl --out <folder>` | Yes |
 
-CI runs the first three, a web link check and a secret scan. It does not run the model
+CI runs the first four, a web link check and a secret scan. It does not run the model
 tests, because they need a paid account. The latest results are in
 [evals/RESULTS.md](evals/RESULTS.md).
 
 Project test names are `todo`, `bug`, `secret`, `resume`, `feature`, `parallel`, `overlap`,
-`release` and `studio`. Add `--agents` to let the session start separate agents; `feature`,
+`release`, `metrics`, `assistant`, `mobile` and `studio`. Add `--agents` to let the session start separate agents; `feature`,
 `parallel`, `overlap` and `studio` need it. `parallel --stop-after 25` kills the session
 while two engineers are building, and carries on in a new one. `release` only copies files
-between folders in the test project. `feature` and `studio` use the most: check your plan's limit first. A session that hits the limit is
+between folders in the test project. `--plugin` uses the generated plugin instead of the
+plain skill. `feature` and `studio` use the most: check your plan's limit first. A session that hits the limit is
 reported as not valid or not run, never as a failure.
 
 The model runners use the `claude` command. They hide this repo from the test

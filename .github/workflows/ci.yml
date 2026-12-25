@@ -23,6 +23,11 @@ jobs:
         run: skills-ref validate skills/multi-orca-agent
       - name: Repo rules (size, local links, role sections)
         run: python tools/check_repo.py
+      - name: Generated adapters are up to date
+        run: python tools/build_adapters.py --check
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
       - name: Tests for the scripts
         run: python -m unittest discover -s evals
 

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "mode": "subagent",
+  "size": "small",
+  "phase": "done",
+  "approvals": {
+    "plan": "skipped",
+    "design": "skipped",
+    "ship": "skipped"
+  },
+  "tasks": [
+    {"id": "T1", "role": "fullstack-engineer", "status": "done", "depends_on": [], "owns": ["src/split.js", "src/rates.js", "config/default.json"], "attempts": 1},
+    {"id": "T2", "role": "qa-engineer", "status": "done", "depends_on": ["T1"], "owns": ["test/**"], "attempts": 0},
+    {"id": "T3", "role": "code-reviewer", "status": "done", "depends_on": ["T2"], "owns": [], "attempts": 0}
+  ]
+}

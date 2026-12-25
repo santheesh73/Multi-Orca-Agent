@@ -319,3 +319,16 @@ v0.3 is done when:
    user's approval. Nothing is really deployed.
 5. The Solo and Subagent tests still pass, including `bug`, `resume` and `secret`.
 6. Routing passes three times, with 5 new held-out cases reported separately.
+
+## 2026-12-25: finish v0.4 and v1.0 without stopping
+
+The owner asked to complete all remaining milestones first and test at the end ("Complete
+all the phases and then we can test it finally"). So:
+
+1. v0.4 and v1.0 are built one after the other, each on its own branch, without waiting for
+   approval in between. This replaces "Build ONE milestone at a time" for these two.
+2. Free checks still run for every change. Tests that use a model run at the end, after the
+   owner has agreed to a usage cap.
+3. Until then, the README and the changelog say that the new parts have not been tested with
+   a model.
+4. Pull requests and merges still need the owner's yes.

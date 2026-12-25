@@ -1,0 +1,1 @@
+Reminders that repeat every month go wrong at the end of the month. One that starts on 31 January came on 3 March instead of 28 February. In a month that is too short it should come on the last day, and in March it should be on the 31st again. Please fix it.

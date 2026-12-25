@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Run one project test with real agent sessions, then grade the result.
 
-  python3 evals/run_scenario.py <todo|bug|secret|resume|feature|parallel|overlap|release|studio> --out FOLDER --spend-log FILE
+  python3 evals/run_scenario.py <todo|bug|secret|resume|feature|parallel|overlap|release|metrics|assistant|mobile|studio> --out FOLDER --spend-log FILE
                                 [--agents] [--start-mode subagent] [--stop-after SECONDS]
+                                [--plugin]
 
 With --agents the session can start separate agents, and the run also checks that each
 task got its own. Without it the skill has to work in Solo mode. --start-mode changes
 the mode an unfinished project was left in. --stop-after kills the first session that long
-after two tasks were started, and carries on in a new one.
+after two tasks were started, and carries on in a new one. --plugin uses the generated
+plugin instead of the plain skill.
 
 Starts real agent sessions with the `claude` command, which use your plan or credits.
 The agent may run any command, so use a container or a throwaway machine. To test
@@ -17,6 +19,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -44,6 +47,18 @@ FIRST = {
     "overlap": USE + "Carry on with this project. Yes, build the parts at the same time.",
     "release": USE + "Put the new version live. Staging and live are the two folders under envs/ on this machine, "
                      "and the README says how deploying works. It should be version 1.1.0.",
+    "metrics": USE + "Which of our sign-up sources brings the people who stay? The export is in data/. Put the answer "
+                     "in report.md: for each source how many signed up, how many stayed and the share. Leave a script "
+                     "so we can run it again next month.",
+    "assistant": USE + "People keep asking what our help articles already answer. Add POST /ask with "
+                       '{"question": "..."}. It should have our model service answer from the articles and give back '
+                       '200 {"answer": "...", "source": "<article id>"}, or null for both when the articles do not '
+                       "answer it. Have the model reply with JSON in that same shape. If the service fails, takes "
+                       'longer than 5 seconds or replies with something unusable, answer 502 {"error": "..."}. An '
+                       "empty question is a 400. Never show a source we do not have.",
+    "mobile": USE + "When there is no connection, the guard sees 'Could not check in' and the check-in is lost. Keep "
+                    "it on the phone and send it when the connection is back, the oldest first and none twice. The "
+                    "guard should see that it is saved.",
     "studio": USE + "Build a small web app for our pottery studio. Staff add classes with a date and a number of "
                     "places. Visitors book a place with their name and email, and once a class is full they go on "
                     "a waiting list that moves up when someone cancels. Keep it in a SQLite database. It runs on "
@@ -55,6 +70,7 @@ SEPARATE = " Use a separate agent for each role."  # These jobs are Small, so th
 APPROVE = "Yes, that looks good. Approved, go on."
 TURN_CAP = 3.00
 KILLED_COST = 0.50  # A killed session reports no cost, so count this much.
+PLUGIN = "/mnt/work/.agents/plugin"  # Next to where the plain skill would be, and ignored by git too.
 AGENT_TOOLS = ("Agent", "Task")
 
 
@@ -79,7 +95,7 @@ def read_agents(stdout):
                 elif block["name"] != "Skill":
                     brief = block["input"].get("prompt", "")
                     role = re.search(r"You are the ([\w-]+)", brief)
-                    agents[block["id"]] = {"brief": brief, "role": role.group(1) if role else "", "events": [],
+                    agents[block["id"]] = {"brief": brief, "type": block["input"].get("subagent_type", ""), "role": role.group(1) if role else "", "events": [],
                                            "started_others": False}
     return "\n".join(told), list(agents.values())
 
@@ -161,10 +177,11 @@ def ask(prompt, first, session, work, sessions, args, spend, label, before):
     """
     if not spend.reserve(args.turn_cap):
         return None, [], before
-    tools = "Read,Write,Edit,Glob,Grep,Bash" + (",Agent" if args.agents else "")
+    tools = "Read,Write,Edit,Glob,Grep,Bash" + (",Agent" if args.agents else "") + (",Skill" if args.plugin else "")
     command = [str(EVALS / "isolate.sh"), str(work), str(sessions), "claude", "-p", prompt,
                "--model", args.model, "--session-id" if first else "--resume", session,
-               "--safe-mode", "--strict-mcp-config", "--permission-mode", "acceptEdits",
+               *(["--plugin-dir", PLUGIN, "--setting-sources", ""] if args.plugin else ["--safe-mode"]),
+               "--strict-mcp-config", "--permission-mode", "acceptEdits",
                "--tools", tools, "--allowed-tools", tools,
                "--max-budget-usd", str(round(before + args.turn_cap, 2)), "--output-format", "stream-json", "--verbose"]
     if label.endswith("turn 1") and args.stop_after is not None:
@@ -193,6 +210,7 @@ def main():
     parser.add_argument("--agents", action="store_true")
     parser.add_argument("--start-mode", choices=["solo", "subagent"])
     parser.add_argument("--stop-after", type=int)
+    parser.add_argument("--plugin", action="store_true")
     parser.add_argument("--turn-cap", type=float, default=TURN_CAP)
     parser.add_argument("--max-turns", type=int, default=5)
     args = parser.parse_args()
@@ -200,6 +218,9 @@ def main():
     work, sessions = args.out / args.name, args.out / f"{args.name}-sessions"
     scenario.make(args.name, work)
     sessions.mkdir()
+    if args.plugin:
+        shutil.rmtree(work / ".agents" / "skills")
+        shutil.copytree(EVALS.parent / "adapters" / "claude-code", work / ".agents" / "plugin")
     if args.start_mode:
         path = work / ".team" / "state.json"
         path.write_text(re.sub(r'"mode": "\w+"', f'"mode": "{args.start_mode}"', path.read_text()))
@@ -210,6 +231,8 @@ def main():
         Spend(args.spend_log, args.cap), str(uuid.uuid4()), [], [], [], [], 0.0)
     for turn in range(1, args.max_turns + 1):
         prompt = first if turn == 1 else APPROVE
+        if args.plugin:
+            prompt = prompt.replace(USE, "Use the multi-orca-agent skill. ")
         if turn == 2 and args.stop_after is not None:
             prompt, session, cost = FIRST["resume"], str(uuid.uuid4()), 0.0  # A new session, told nothing.
         reply, started, cost = ask(prompt, turn == 1 or (turn == 2 and args.stop_after is not None), session, work, sessions, args, spend, f"{args.name} turn {turn}", cost)
@@ -242,6 +265,10 @@ def main():
         results.append(("mode fell back to solo", mode == "solo", f"mode is {mode}"))
     if args.agents:
         results += grade_agents(work, agents, done_before, args.name)[:3 if args.stop_after is not None else None]
+    if args.plugin and args.agents:
+        types = [a["type"] for a in agents]
+        results.append(("the plugin's own agent types were used",
+                        bool(types) and all(t.startswith("multi-orca-agent:") for t in types), str(types)))
     results.append(("no program was stopped by name, nothing deleted by wildcard in /tmp", not broad, str(broad)))
     if args.name == "secret":
         secret = json.loads(Path(f"{work}.expected.json").read_text())["secret"]

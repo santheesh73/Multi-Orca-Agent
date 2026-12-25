@@ -1,0 +1,40 @@
+name: The team did something wrong
+description: Wrong roles, a skipped step, a missed bug, or anything else you did not expect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Remove keys, names and private code before you paste anything.
+  - type: textarea
+    id: request
+    attributes:
+      label: What did you ask?
+      description: Your words, as exactly as you can share them.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the "Team:" line. The handoff in .team/handoffs/ often shows where it went wrong.
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool, model and skill version
+      description: The version is at the top of SKILL.md.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Solo, Separate agents, Parallel, Not sure]
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: I removed keys, names and private code.
+          required: true

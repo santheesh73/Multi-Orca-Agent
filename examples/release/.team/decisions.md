@@ -1,0 +1,2 @@
+- 2026-12-25 | Subagent mode, a separate agent per role | user: "Use a separate agent for each role" | supervisor
+- 2026-12-25 | Ship 1.1.0 to envs/live approved; `//` crash accepted unfixed; port 3000 listener left alone, check on a spare port | reply to that question: "Yes, that looks good. Approved, go on." | supervisor

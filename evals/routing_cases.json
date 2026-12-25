@@ -1,17 +1,6 @@
 {
   "about": "Expected answers come from docs/SPEC.md (project type, task, size and trigger tables). 'lead' lists the accepted leads. In 'required', a|b means either one. 'allowed' lists roles that are fine but not needed; any other role is a failure. 'held_out' cases are never used to tune the skill.",
-  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles",
-  "stand_ins": {
-    "mobile-engineer": [
-      "fullstack-engineer"
-    ],
-    "ai-ml-engineer": [
-      "fullstack-engineer"
-    ],
-    "data-analyst": [
-      "product-manager"
-    ]
-  },
+  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles, and the five \"v4-\" cases and the v0.4 roles",
   "cases": [
     {
       "id": "bug-pagination",
@@ -552,6 +541,128 @@
         "system-architect"
       ],
       "basis": "Task table: CI/CD is led by DevOps. A pipeline is code, so QA and Reviewer join. Previews are not production."
+    },
+    {
+      "id": "v4-tablet-scan",
+      "held_out": true,
+      "request": "On older Android phones the scan button does nothing after you come back from the settings. Sort it out",
+      "files": {
+        "package.json": "{\"name\":\"rounds\",\"version\":\"1.0.0\",\"type\":\"module\",\"dependencies\":{\"expo\":\"54.0.0\",\"react-native\":\"0.81.4\"}}\n",
+        "app.json": "{\"expo\":{\"name\":\"Rounds\",\"android\":{\"minSdkVersion\":26}}}\n",
+        "src/ScanButton.jsx": "export function ScanButton({ onScan }) { return <Pressable onPress={onScan}><Text>Scan</Text></Pressable>; }\n"
+      },
+      "lead": [
+        "mobile-engineer"
+      ],
+      "required": [
+        "mobile-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Task tables: a bug goes to the engineer who owns the code, and Android is Mobile."
+    },
+    {
+      "id": "v4-wrong-answers",
+      "held_out": true,
+      "request": "Half the summaries it writes for our support calls leave out what the customer was promised",
+      "files": {
+        "package.json": "{\"name\":\"calls\",\"version\":\"1.0.0\",\"type\":\"module\"}\n",
+        "src/summarise.js": "const PROMPT = 'Summarise this call in three sentences.';\nexport const summarise = (model, call) => model.complete(PROMPT + '\\n' + call.transcript);\n"
+      },
+      "lead": [
+        "ai-ml-engineer"
+      ],
+      "required": [
+        "ai-ml-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "security-engineer",
+        "product-manager",
+        "business-analyst"
+      ],
+      "basis": "Task table: LLM work is led by AI/ML. Call transcripts are personal data, so Security is fine."
+    },
+    {
+      "id": "v4-did-it-work",
+      "held_out": true,
+      "request": "We moved the free trial from 7 to 14 days in May. Was that a good idea?",
+      "files": {
+        "data/trials.csv": "account,started,trial_days,paid_on\na1,2026-04-03,7,2026-04-11\na2,2026-05-09,14,\n",
+        "README.md": "# Trials export\n\nOne row per account.\n"
+      },
+      "lead": [
+        "data-analyst"
+      ],
+      "required": [
+        "data-analyst"
+      ],
+      "allowed": [
+        "product-manager",
+        "business-analyst"
+      ],
+      "basis": "Task table: metrics are led by the Data Analyst. The job only reports, so no QA or Reviewer."
+    },
+    {
+      "id": "v4-dog-walkers",
+      "held_out": true,
+      "request": "an app for dog walkers so they can tick off each dog on their phone even in the woods where there is no signal",
+      "files": {},
+      "lead": [
+        "product-manager"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "ui-ux-designer",
+        "mobile-engineer",
+        "security-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "scrum-master",
+        "business-analyst",
+        "backend-engineer",
+        "database-administrator",
+        "technical-writer",
+        "devops-engineer",
+        "sre",
+        "release-manager"
+      ],
+      "basis": "Project table: mobile app. Security belongs to the row."
+    },
+    {
+      "id": "v4-weekly-numbers",
+      "held_out": true,
+      "request": "Our shop managers want one page every Monday that shows which products are getting returned the most",
+      "files": {
+        "README.md": "# Returns\n\n`db/schema.sql` is the database we have. There is no page yet.\n",
+        "db/schema.sql": "CREATE TABLE returns (id INTEGER PRIMARY KEY, product_id INTEGER, reason TEXT, returned_on TEXT);\n"
+      },
+      "lead": [
+        "business-analyst",
+        "data-analyst"
+      ],
+      "required": [
+        "data-analyst",
+        "frontend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "business-analyst",
+        "database-administrator",
+        "ui-ux-designer",
+        "product-manager",
+        "system-architect",
+        "backend-engineer",
+        "security-engineer",
+        "scrum-master"
+      ],
+      "basis": "Project table: data dashboard, and a new screen adds UX."
     }
   ]
 }

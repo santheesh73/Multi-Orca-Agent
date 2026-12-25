@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "mode": "subagent",
+  "size": "small",
+  "phase": "done",
+  "approvals": {"plan": "skipped", "design": "skipped", "ship": "approved"},
+  "tasks": [
+    {"id": "T1", "role": "release-manager", "status": "done", "depends_on": [], "owns": ["package.json", "CHANGELOG.md", ".team/docs/release.md"], "attempts": 0},
+    {"id": "T2", "role": "qa-engineer", "status": "done", "depends_on": ["T1"], "owns": ["test/**"], "attempts": 0},
+    {"id": "T3", "role": "code-reviewer", "status": "done", "depends_on": ["T2"], "owns": [], "attempts": 0},
+    {"id": "T4", "role": "devops-engineer", "status": "done", "depends_on": ["T3"], "owns": ["envs/staging/**"], "attempts": 0},
+    {"id": "T5", "role": "sre", "status": "done", "depends_on": ["T4"], "owns": [".team/docs/runbook.md"], "attempts": 0},
+    {"id": "T6", "role": "devops-engineer", "status": "done", "depends_on": ["T5"], "owns": ["envs/live/**"], "attempts": 0},
+    {"id": "T7", "role": "sre", "status": "done", "depends_on": ["T6"], "owns": [], "attempts": 0}
+  ]
+}

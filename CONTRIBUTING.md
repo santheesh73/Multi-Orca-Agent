@@ -10,14 +10,19 @@ Read [docs/SPEC.md](docs/SPEC.md) first. It holds the design rules and the miles
 3. Describe features, not products: "if you can start a subagent", never a tool's name.
 4. Role files keep their eight sections and 5 to 8 steps. References do not link to each
    other.
-5. Run the free checks:
+5. Update the plugin, which is generated from the skill, and run the free checks:
 
    ```bash
-   python3 tools/check_repo.py && python3 -m unittest discover -s evals
+   python3 tools/build_adapters.py && python3 tools/check_repo.py && python3 -m unittest discover -s evals
    ```
 
 6. If you changed routing, a gate or a role, run the matching test in
    [TESTING.md](TESTING.md) and put the output in your pull request, failures included.
+
+## Change the examples
+
+They are real results. Do not improve them by hand. Replace one with a newer run, and check it
+for names, keys and paths first.
 
 ## Change the tests
 

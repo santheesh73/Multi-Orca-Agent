@@ -24,7 +24,6 @@ from spend import Spend
 EVALS = Path(__file__).resolve().parent
 SKILL = EVALS.parent / "skills" / "multi-orca-agent"
 SKILL_IN_PROJECT = ".agents/skills/multi-orca-agent"
-BUILT = {p.stem[len("role-"):] for p in (SKILL / "references").glob("role-*.md")}
 PROMPT = f"Use the skill in {SKILL_IN_PROJECT}/SKILL.md for this request:\n\n"
 RUN_CAP = 0.15  # Runs cost $0.05 to $0.12 when this was written.
 
@@ -50,7 +49,7 @@ def parse_team(text):
     return {}, []
 
 
-def grade(case, stand_ins, text):
+def grade(case, text):
     """Return a list of reasons the case fails. Empty means it passes."""
     team, leads = parse_team(text)
     if not team:
@@ -65,9 +64,7 @@ def grade(case, stand_ins, text):
     for role, stand_in in team.items():
         if role not in fine:
             reasons.append(f"unneeded {role}")
-        if role not in BUILT and stand_in not in stand_ins.get(role, []):
-            reasons.append(f"{role} has no sensible stand-in (got {stand_in})")
-        if role in BUILT and stand_in:
+        if stand_in:
             reasons.append(f"{role} has its own file, but {stand_in} stands in")
     return reasons
 
@@ -101,7 +98,7 @@ def read_stream(stdout):
     return "\n".join(text), cost, outside
 
 
-def run_case(case, number, stand_ins, args, spend):
+def run_case(case, number, args, spend):
     name = f"{case['id']}#{number}"
     if not spend.reserve(RUN_CAP):
         return case, name, None, 0.0
@@ -125,7 +122,7 @@ def run_case(case, number, stand_ins, args, spend):
     if hit_limit(run.stdout):
         return case, name, None, cost
     reasons = [f"session looked outside its folder: {outside}"] if outside else []
-    return case, name, reasons + grade(case, stand_ins, text), cost
+    return case, name, reasons + grade(case, text), cost
 
 
 def main():
@@ -145,7 +142,7 @@ def main():
     cases = [c for c in data["cases"] if not args.only or c["id"] in args.only]
     spend = Spend(args.spend_log, args.cap)
     with ThreadPoolExecutor(args.jobs) as pool:
-        jobs = [pool.submit(run_case, case, n + 1, data["stand_ins"], args, spend)
+        jobs = [pool.submit(run_case, case, n + 1, args, spend)
                 for case in cases for n in range(args.runs)]
         results = [job.result() for job in jobs]
 

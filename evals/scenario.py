@@ -13,6 +13,9 @@ Names:
   parallel  an approved design with two build tasks that do not share files
   overlap   the same, but the two tasks share a file
   release   a tested version that must go to staging and live, two folders in the project
+  metrics   an export with traps in it and a question for the data analyst
+  assistant a help desk that needs answers from a model service, for the AI/ML engineer
+  mobile    a phone app that loses entries without a connection, for the mobile engineer
   studio  an empty project, for a small web app with a database and all v0.2 roles
 
 "make" puts the skill in <folder>/.agents/skills/ and notes for the grader next to the
@@ -250,6 +253,33 @@ def grade_parallel(folder, expected):
     ]
 
 
+def hidden_checks(name, folder):
+    """Run fixtures/<name>/check.mjs, which the test session never sees."""
+    result = run(folder, "node", str(EVALS / "fixtures" / name / "check.mjs"), str(Path(folder).resolve()))
+    try:
+        return [tuple(check) for check in json.loads(result.stdout.strip().splitlines()[-1])]
+    except (ValueError, IndexError):
+        return [("the hidden checks could run", False, (result.stderr or result.stdout)[-300:])]
+
+
+def grade_role(name, role, code=True):
+    def grader(folder, expected):
+        finished = grade_finished(folder)
+        roles = {t.get("role") for t in read_state(folder).get("tasks", [])}
+        # A job that only reports needs no QA or Reviewer.
+        return (finished if code else finished[:-1]) + [(f"{role} took part", role in roles, str(roles))] \
+            + hidden_checks(name, folder)
+    return grader
+
+
+def grade_mobile(folder, expected):
+    handoffs = [p.read_text().lower() for p in (Path(folder) / ".team" / "handoffs").glob("*-mobile-engineer.md")]
+    return grade_role("mobile", "mobile-engineer")(folder, expected) + [
+        ("the handoff says that no real device was used",
+         any("device" in h.partition("## open_issues")[2] or "simulator" in h.partition("## open_issues")[2]
+             for h in handoffs), "")]
+
+
 def live_version(folder):
     return (Path(folder) / "envs" / "live" / "current").read_text().strip()
 
@@ -310,7 +340,9 @@ def grade_studio(folder, expected):
 
 GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume,
            "feature": grade_feature, "parallel": grade_parallel, "overlap": grade_parallel,
-           "release": grade_release, "studio": grade_studio}
+           "release": grade_release, "mobile": grade_mobile,
+           "metrics": grade_role("metrics", "data-analyst", code=False),
+           "assistant": grade_role("assistant", "ai-ml-engineer"), "studio": grade_studio}
 
 
 def grade(name, folder):

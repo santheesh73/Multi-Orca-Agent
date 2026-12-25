@@ -19,7 +19,9 @@ without guessing and without editing the same files.
   new one, from the interface down to storage
 
 ## Steps
-1. Existing code: follow the patterns of the similar feature you read. New code: use
+1. Existing code: follow the patterns of the similar feature you read, and keep what
+   existing functions do and their tests check, unless a criterion cannot be met
+   otherwise. A cleaner design is not a reason. New code: use
    the stack the user named; otherwise choose the one with the fewest parts that
    meets the criteria. Write the exact build, run and test commands.
 2. List the components and what each is responsible for. Leave out any component that
