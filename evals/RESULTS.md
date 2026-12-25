@@ -56,10 +56,16 @@ In `todo`, no snapshot was recorded for the two checks. The test does not look a
 
 ## Routing: 35 requests
 
-One pass on e53e492: tuned 10/10, held-out 23/25, $2.69. The misses are `v3-previews` and
-`v11-client-retries`. Both passed in the pass on 6ef221b, before the rule fixes. One pass
-cannot tell whether that is chance or a step back, and we did not look into them, because they
-are held out.
+Three passes with the final skill.
+
+| Pass | Version | Tuned | Held-out | Cost |
+|---|---|---|---|---|
+| 1 | e53e492 | 10/10 | 23/25 | $2.69 |
+| 2 and 3 | d963adb, the same skill | 10/10, 10/10 | 25/25, 25/25 | $5.01 |
+
+The misses in pass 1 were `v3-previews` and `v11-client-retries`. Both passed in the other two
+passes, with nothing changed in between, so they are not stable rather than broken. We did not
+look into them, because they are held out.
 
 ## Problem found
 
@@ -74,12 +80,11 @@ compared with Solo on the same tasks.
 
 ## Cost
 
-These runs cost $10.25. With the earlier v1.1 runs below, $16.55 is on record, without the
-first routing pass, whose cost was not written down.
+These runs cost $15.26. With the earlier v1.1 runs below, $21.56 is on record, without the
+routing pass on 6ef221b, whose cost was not written down.
 
 ## Not tested
 
-- Three passes of routing on the final version. There was one
 - Auto-start, Subagent and Parallel mode, `overlap`, `release`, `metrics`, `assistant`, `mobile`
   and `studio` with the v1.1 rules
 - A repo without commits, a small job that changes the database, and a new request while work is
