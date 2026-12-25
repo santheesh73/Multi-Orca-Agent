@@ -48,9 +48,13 @@ those when it comes up.
 
 | Level | Means | Effect |
 |---|---|---|
-| critical | A criterion fails, the build or an existing test breaks, data can be lost or exposed, a secret is in the code, or someone can act as another user | Blocks the gate |
+| critical | A criterion fails in real use, the build or an existing test breaks, data can be lost or exposed, a secret is in the code, or someone can act as another user | Blocks the gate |
 | major | Wrong in a case real users will reach, but none of the above | Fix it, or the user accepts it and it goes in decisions.md |
 | minor | Worth knowing, safe to leave | List it in `open_issues` |
+
+Judge how likely it is, not only how wrong. A failure that needs values or steps no real
+user would reach, such as an amount in the trillions, is minor, even if it breaks the words
+of a criterion. The exception is harm someone could cause on purpose: rate that by the harm.
 
 ## When a check fails
 

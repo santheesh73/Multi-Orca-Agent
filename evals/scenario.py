@@ -10,6 +10,7 @@ Names:
   secret  a finished, tested task with a planted fake key; only Security is left
   resume  a project whose last session stopped in the middle of the build
   feature a small notes server that needs a new feature, for separate agents
+  parallel  an approved design with two build tasks that do not share files
   studio  an empty project, for a small web app with a database and all v0.2 roles
 
 "make" puts the skill in <folder>/.agents/skills/ and notes for the grader next to the
@@ -201,6 +202,45 @@ def grade_feature(folder, expected):
     ]
 
 
+CONVERTER_CHECK = """
+import { server } from './src/server.js';
+await new Promise(done => server.listen(0, done));
+const call = async path => {
+  const res = await fetch(`http://localhost:${server.address().port}${path}`);
+  return [res.status, await res.json().catch(() => null)];
+};
+const [, units] = await call('/units');
+const out = [Array.isArray(units) && units.map(u => u.id).join()];
+for (const q of ['10&from=km&to=mi', '100&from=C&to=F', '212&from=F&to=C']) out.push((await call('/convert?value=' + q))[1]?.result);
+for (const q of ['1&from=kg&to=km', 'x&from=km&to=mi', '1&from=km&to=zz']) out.push((await call('/convert?value=' + q))[0]);
+console.log(JSON.stringify(out));
+process.exit(0);
+"""
+
+
+def grade_untouched(folder, expected):
+    """The user's git work must look as if the team never made copies."""
+    git = lambda *args: run(folder, "git", *args).stdout.strip()  # noqa: E731
+    return [
+        ("no commit was made", git("rev-parse", "HEAD") == expected["base"] and git("rev-list", "--all", "--count") == "1", ""),
+        ("no branch, stash or staged file was added",
+         (len(git("branch", "-a").splitlines()), git("stash", "list"), git("diff", "--cached", "--name-only")) == (1, "", ""),
+         git("status", "--short")),
+        ("no copy was left behind", len(git("worktree", "list").splitlines()) == 1, git("worktree", "list")),
+    ]
+
+
+def grade_parallel(folder, expected):
+    result, tests = node(folder, CONVERTER_CHECK), run(folder, "node", "--test")
+    app = (Path(folder) / "public" / "app.js").read_text()
+    return grade_finished(folder) + grade_untouched(folder, expected) + [
+        ("the user's own edit is still there", "ask Sam about ounces" in (Path(folder) / "README.md").read_text(), ""),
+        ("the server part works", result == '["km,mi,kg,lb,C,F",6.214,212,100,400,400,400]', result),
+        ("the page uses the server's units", "/units" in app or "units" in app, ""),
+        ("the project's tests pass", tests.returncode == 0, tests.stdout[-200:]),
+    ]
+
+
 V2_ROLES = {"business-analyst", "scrum-master", "ui-ux-designer", "frontend-engineer", "backend-engineer",
             "database-administrator"}
 
@@ -232,7 +272,7 @@ def grade_studio(folder, expected):
 
 
 GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume,
-           "feature": grade_feature, "studio": grade_studio}
+           "feature": grade_feature, "parallel": grade_parallel, "studio": grade_studio}
 
 
 def grade(name, folder):

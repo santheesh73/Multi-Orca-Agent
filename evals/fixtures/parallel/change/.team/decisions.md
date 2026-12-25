@@ -1,0 +1,4 @@
+- 2026-02-03 | Plan approved by the user | reply: "yes" | supervisor
+- 2026-02-03 | The server lists the units, the page does not repeat them | one place to change | system-architect
+- 2026-02-03 | Design approved by the user | reply: "fine, go ahead" | supervisor
+- 2026-02-03 | `.team/` stays in git | reply: "keep it" | supervisor

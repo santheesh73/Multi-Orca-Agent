@@ -35,7 +35,7 @@ Valid JSON, these fields only:
 Task status:
 
 - `todo`: not started, or sent back for another try.
-- `doing`: in progress. At most one task at a time.
+- `doing`: in progress. At most one task at a time, except in Parallel mode.
 - `done`: its handoff says `done`, has evidence, and the supervisor checked it.
 - `blocked`: waiting for the user or for something outside the project.
 - `failed`: tried 3 times and not accepted. Only the user can restart it.

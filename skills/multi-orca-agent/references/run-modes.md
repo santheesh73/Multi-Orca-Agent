@@ -4,7 +4,7 @@
 |---|---|---|
 | solo | One agent takes each role in turn | Available |
 | subagent | A fresh agent per task, one at a time | Available |
-| parallel | Subagents in separate git worktrees | Not in this version |
+| parallel | Build tasks at the same time, each in its own copy | Available, if the user says yes |
 
 All modes write the same files, so a project can change mode between two tasks.
 
@@ -17,6 +17,10 @@ All modes write the same files, so a project can change mode between two tasks.
    with an empty context and can read files, write files and run commands in this
    project: `subagent`.
 4. Otherwise: `solo`.
+
+`parallel` is never chosen for the user. Offer it with the design, as the parallel mode
+file says, and switch to it only for the build phase. Back in the verify phase, use
+`subagent`.
 
 If state.json names a mode you cannot run, use the one above it in the table. Tell the
 user which mode you use and why in one line, for example: "Each role runs as a separate
@@ -71,7 +75,8 @@ Repeat until no task is left:
    `git diff --stat <starting point>`.
 3. **Start one fresh agent** with the brief below. Do not pass on this conversation, and
    do not reuse an agent from another task, not even for a retry. Wait until it has
-   finished before you do anything else. Only one agent runs at a time.
+   finished before you do anything else. Only one agent runs at a time, except in
+   `parallel`.
 4. **Check** its handoff as in step 5 of the Solo loop. Compare the files with what you
    noted in step 2: a task whose `owns` is `[]` must have changed only its handoff.
    Undo nothing yourself. If a file outside `owns` changed, treat it as a failed check.
