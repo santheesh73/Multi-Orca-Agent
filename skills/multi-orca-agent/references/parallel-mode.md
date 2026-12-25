@@ -20,6 +20,11 @@ All of these must hold. Otherwise run the tasks one at a time.
 - No task in the group needs a file that git ignores and that cannot be made again, such as
   `.env`. Never copy such a file. Run that task on its own, in the project.
 
+If two tasks share a file only for a small change, such as one line in a list, give the file
+to one of them. Put the other's change in that task's brief, update `owns`, record it in
+decisions.md and tell the user in one line. If the change is not that small, the tasks do
+not run at the same time.
+
 ## Offer it
 
 When you ask for the design to be approved, and the conditions above can be met, add one

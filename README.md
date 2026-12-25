@@ -13,7 +13,8 @@ Team: product-manager (lead) → system-architect → backend-engineer → qa-en
   product gets a full team.
 - **Written handoffs with evidence.** A task is not done until its file shows the
   command that was run and what came out.
-- **You approve the plan, the design and any release.** The agent stops and asks.
+- **You approve the plan, the design and any release.** The agent stops and asks. It tries
+  a release and the way back on staging, or on a test copy, before it asks.
 - **Pick up where you left off.** Everything is in `.team/`, so a new session can
   continue.
 
@@ -40,18 +41,21 @@ or Security, it tells you what could be missed, then does as you say.
 
 ## Status
 
-This is v0.2. It has 12 of the 19 roles: product-manager, business-analyst, scrum-master,
+This is v0.3. It has 16 of the 19 roles: product-manager, business-analyst, scrum-master,
 system-architect, ui-ux-designer, database-administrator, frontend-engineer,
-backend-engineer, fullstack-engineer, qa-engineer, code-reviewer and security-engineer.
-For the other 7, it names the right role and uses the closest one it has.
+backend-engineer, fullstack-engineer, qa-engineer, code-reviewer, security-engineer,
+devops-engineer, sre, release-manager and technical-writer. For the other 3, it names the right role and uses the closest one it has.
 
 | Mode | How it works | Used for |
 |---|---|---|
 | Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents |
 | Subagent | A fresh agent per task, one at a time | Medium and large jobs |
+| Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes |
 
 Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents
-used about three times as much as Solo for the same job.
+used about three times as much as Solo for the same job. Parallel saves time, not money, and only
+when there are several build tasks of about the same size. It never commits to your
+repository.
 
 | Tool | Status |
 |---|---|
@@ -85,7 +89,7 @@ To test another tool, follow [TESTING.md](TESTING.md).
 | [evals/](evals) | The tests and their results |
 | [docs/SPEC.md](docs/SPEC.md) | The design and the milestones |
 
-Next: v0.3 runs tasks in parallel and adds four more roles.
+Next: v0.4 adds the last three roles and a plugin for Claude Code.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) ·
 Licensed under [Apache-2.0](LICENSE)

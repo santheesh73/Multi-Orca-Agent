@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- Parallel mode: engineers build at the same time, each in its own copy of the project, if
+  the user says yes. Nothing is committed for the user
+- Four more role files: devops-engineer, sre, release-manager, technical-writer. The other 3
+  use a stand-in
+- Releases: the new version and the way back are tried on staging before the user is asked,
+  and a yes covers one version in one place
+- A failure that real use would never reach is no longer critical
+- New tests: two engineers at once, two tasks that share a file, a session killed during the
+  build, a practice release, and unseen routing requests
+
 ## 0.2.0 (unreleased)
 
 - Subagent mode: each task goes to a fresh agent, one at a time. Used for Medium and Large

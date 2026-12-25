@@ -75,8 +75,9 @@ Repeat until no task is left:
    `git diff --stat <starting point>`.
 3. **Start one fresh agent** with the brief below. Do not pass on this conversation, and
    do not reuse an agent from another task, not even for a retry. Wait until it has
-   finished before you do anything else. Only one agent runs at a time, except in
-   `parallel`.
+   finished before you do anything else. Only one agent runs at a time, except for
+   build tasks in `parallel`. That goes for repeated checks too: the reviewer starts after
+   QA has finished, because it reads QA's tests and handoff.
 4. **Check** its handoff as in step 5 of the Solo loop. Compare the files with what you
    noted in step 2: a task whose `owns` is `[]` must have changed only its handoff.
    Undo nothing yourself. If a file outside `owns` changed, treat it as a failed check.
@@ -103,7 +104,9 @@ Last try failed: <retries only: the finding, copied from the check's handoff>
 
 Where the role file names SKILL.md, read only the part it names. You cannot ask the
 user anything: if you need a decision, write the handoff as `blocked` with the question
-and a default. Never put a secret in a file or in your reply. When the handoff is
+and a default. Never put a secret in a file or in your reply. Stop only programs you
+started, by their process id, never with `pkill` or `killall`. Delete only files you made,
+by their exact path, never with a wildcard in a shared folder. When the handoff is
 written, reply with its status, its path and one sentence.
 ```
 

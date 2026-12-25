@@ -147,6 +147,10 @@ routing.md and use a stand-in for now.
 - **Three failed attempts, then stop** and ask the user.
 - **Stay in scope.** A file outside the task's `owns` needs a supervisor update to
   state.json first.
+- **Clean up only what you started.** Stop a program by the process id you noted when you
+  started it, never by name or pattern (`pkill`, `killall`). Delete only files you made, by
+  their exact path, never with a wildcard in a shared folder such as `/tmp`. The user may
+  be running the same program.
 - **Leave git alone.** Do not commit, push or open a pull request unless the user
   asked for it.
 

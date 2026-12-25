@@ -69,6 +69,10 @@ def make(name, folder):
     if name == "overlap":
         state = folder / ".team" / "state.json"
         state.write_text(state.read_text().replace('"public/**"', '"public/**", "src/server.js"'))
+        design = folder / ".team" / "docs" / "architecture.md"
+        design.write_text(design.read_text().replace(
+            "| Page | `public/**` |",
+            "| Page, with a new `public/style.css` that it adds to `FILES` | `public/**`, `src/server.js` |"))
     shutil.copytree(SKILL, folder / ".agents" / "skills" / SKILL.name,
                     ignore=shutil.ignore_patterns("__pycache__"))
     Path(f"{folder}.expected.json").write_text(json.dumps(expected))
