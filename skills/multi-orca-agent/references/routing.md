@@ -106,6 +106,9 @@ Personal data means data about people that the product stores, sends, or shows t
 someone else. A tool that only handles its user's own files on their own machine does
 not count.
 
+A production deploy means the request is to put a new version in front of users. Work on
+something that is already live, or that will be deployed some day, does not count.
+
 ## 6. Stand-ins
 
 These roles have no file yet. Announce the right role and its stand-in, then use
