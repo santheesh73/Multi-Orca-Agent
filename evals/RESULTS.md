@@ -58,7 +58,7 @@ One run each, on 2227105 unless noted.
 | `release`, separate agents | 15/15 on 806d1fe | $1.18 |
 | `studio`, separate agents | 13/14, see below | $1.22 |
 | `overlap`: two tasks need the same file | 17/17 on 806d1fe | $1.42 |
-| `parallel`, session killed while two engineers build | still running | |
+| `parallel`, session killed while two engineers build | 16/16 on 806d1fe | $0.81 after the kill |
 
 Auto-start: 21/22. The miss is the same casual request as in v0.2, about sharing household
 chores.
