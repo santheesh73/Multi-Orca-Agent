@@ -79,6 +79,7 @@ repo everyone can read it. The skill asks you once.
 | It stops after three attempts | Read the two ways forward it gives. Often the criterion needs to change |
 | It says done, but something is missing | Ask which criterion covers it. If none does, it was never planned: ask for it as a new feature |
 | `state.json` is broken | Say "carry on". It rebuilds the file from the handoffs and shows you before it goes on |
+| A review adds protection you did not ask for | Say "leave that, I accept it". It is written to `decisions.md` |
 | It uses too much of your plan | Say "solo", or use it only for work worth a plan and a review |
 
 If you have Python 3, this checks a project's `.team/` folder and changes nothing:
@@ -89,8 +90,12 @@ python3 <skill folder>/scripts/check_team.py <project folder>
 
 ## When not to use it
 
-For a small fix, a question or an experiment you will throw away, ask your agent directly. A
-team reads and writes many files, so it takes longer and costs more.
+For a small fix, a question, an experiment you will throw away, or a small feature you can
+describe exactly, ask your agent directly. In [our comparison](../evals/RESULTS.md) the team
+scored the same on such tasks and cost 4 to 50 times as much.
+
+It makes more sense when you want to agree on the plan first, need tests and a review on
+record, or will carry on over several sessions.
 
 ## Good to know
 

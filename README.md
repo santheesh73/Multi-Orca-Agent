@@ -54,9 +54,12 @@ real results with their plans and handoffs.
 
 ## Status
 
-This is v1.0, with all 19 roles. **Not yet tested with a model:** the mobile-engineer,
-ai-ml-engineer and data-analyst roles, and the plugin. We have also not yet measured whether
-the skill gives better results than asking directly.
+This is v1.0, with all 19 roles.
+
+**Do not use it for small, clear tasks.** On four of them, the skill scored the same as
+asking directly and cost 4 to 50 times as much ([the numbers](evals/RESULTS.md)). What you
+get for the extra cost is a plan you approve, tests, a review and a written record. Whether
+large or vague work turns out better with it, we have not measured.
 
 | Mode | How it works | Used for |
 |---|---|---|
@@ -87,7 +90,7 @@ To test another tool, follow [TESTING.md](TESTING.md).
   person. Read the diff yourself.
 - **`.team/` is plain text in your project.** In a public repo everyone can read it. The
   skill offers to add it to `.gitignore`.
-- **It costs more than asking directly**, because every role reads and writes files. A
+- **It costs much more than asking directly**, because every role reads and writes files. A
   large job with separate agents can use a good part of a plan's limit.
 
 ## What is in the box

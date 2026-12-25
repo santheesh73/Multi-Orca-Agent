@@ -1,5 +1,93 @@
 # Results
 
+# v1.0
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+Codex and Cursor are still untested. Two versions were tested: 2227105, and 806d1fe with two
+rules corrected after the first results. The routing files are the same in both.
+
+## Compared with using no skill
+
+Four small, clearly described tasks with 38 hidden checks in total, one or two source files
+each. Same model, tools, request and approvals. **The skill gave no better results here, and
+cost much more.**
+
+| Task | Hidden checks, no skill | Hidden checks, with skill | Cost, no skill | Cost, with skill |
+|---|---|---|---|---|
+| Fix monthly reminders | 6/7, 6/7 | 6/7, 6/7 | $0.04, $0.04 | $0.19, $0.17 |
+| Share a note | 9/9, 9/9 | 9/9, 9/9 | $0.06, $0.06 | $1.17, $1.37 |
+| Import contacts from CSV | 12/12, 12/12, 12/12 | 12/12, 12/12 | $0.06, $0.05, $0.06 | $2.28, $1.25 |
+| Attach files to a ticket | 10/10, 10/10, 10/10 | 10/10, 10/10 (not finished) | $0.10, $0.08, $0.09 | $0.40, $2.95 |
+
+First values are 2227105, last values 806d1fe. Where there are three, the middle one is from
+a second round on 2227105 that we stopped to fix the skill.
+
+- **Time**: under a minute without the skill, up to 18 minutes with it, and about half an hour
+  for the unfinished run.
+- **Both missed the same thing**: a yearly reminder on 29 February has the same fault as the
+  monthly one. With the skill the fault was found and reported, but not fixed, because it was
+  not in the request. The check counts that as a miss.
+- **What the extra money bought**: criteria agreed before the code, more tests, a second
+  reader, and problems in the old code that nobody asked about, such as a way to log in as
+  "constructor". The hidden checks do not measure these.
+- **What it wasted**: twice, the security review sent working code back over memory use that
+  small projects do not need to handle. The second time, the fix added connection limits
+  nobody had asked for, and those made it possible to lock other users out.
+- **What this does not show**: the tasks were too easy to tell the two apart, because the
+  model alone already passes nearly everything. Large or vague work was not compared.
+- The unfinished run stopped at our spend cap, with one question open for the user.
+
+## Routing: 30 requests
+
+The 25 from v0.3, plus 5 new ones for the new roles, all held out. Three passes: tuned 10/10,
+held-out 20/20, each time.
+
+## Project tests
+
+One run each, on 2227105 unless noted.
+
+| Test | Result | Cost |
+|---|---|---|
+| `metrics`: data-analyst | 13/13 | $0.29 |
+| `assistant`: ai-ml-engineer | 19/19 | $0.42 |
+| `mobile`: mobile-engineer | 15/16 on 2227105, 16/16 on 806d1fe | $0.55, $0.46 |
+| `bug` through the plugin, separate agents | 13/13, with the plugin's own agent types | $0.71 |
+| `bug`, `resume`, `secret` in Solo mode | 8/8, 11/11, 11/11 | $0.20, $0.19, $0.19 |
+| `todo` in Solo mode | 12/12 on 806d1fe | $0.60 |
+| `feature`, separate agents | 14/14 | $0.89 |
+| `release`, separate agents | 15/15 on 806d1fe | $1.18 |
+| `studio`, separate agents | 13/14, see below | $1.22 |
+| `overlap`, separate agents | still running | |
+| `parallel`, session killed while two engineers build | still running | |
+
+Auto-start: 21/22. The miss is the same casual request as in v0.2, about sharing household
+chores.
+
+## Problems found
+
+- **A design changed a promise without need.** In `mobile`, the existing function that sends
+  a check-in was changed to only save it, and its test was rewritten. The user was told and
+  said yes, but no criterion needed it. The architect now keeps what existing functions do.
+- **Unreal input counted as serious.** A review sent a CSV helper back over files of many
+  megabytes. That is now minor. The same finding in the next run caused no rework.
+- **Still open: too much hardening.** The new rule makes an exception for harm by outsiders,
+  so a public endpoint can still get protection nobody asked for, as in the second
+  attachments run.
+- **Still open: heavy for small features.** One new function gets up to seven roles.
+
+## Problems in our tests
+
+- `studio`: 13/14. The session could see its $3 test budget and used fewer separate agents
+  to save money. The app itself passed every check. Not run again.
+- The first benchmark round had a $2 budget per session, and one run chose Solo because of
+  it. It is now $4.
+
+## Not tested
+
+- Large or vague work compared with no skill
+- Codex, Cursor and other models
+- A mobile app on a real device, a deploy to a real service, a real AI service
+
 # v0.3
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
