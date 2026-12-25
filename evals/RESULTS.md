@@ -59,9 +59,13 @@ requests passed. The three new requests then ran four more times each, for $0.95
 | `v12-choir-rota`: a clear document, but it needs a new table | 4 of 5 |
 | `v12-late-fees`: a document that leaves the rules open | 5 of 5 |
 
-`v12-parking-fees` is the only one of the three that should get the small team, so **the rule for
-smaller teams is not reliable on unseen requests**. We did not look into the misses, because they are
-held out. The expected answer could also be too strict.
+We then opened the five runs of `v12-parking-fees`, so it is a tuned request from now on. **The rule for
+smaller teams had worked: all five runs chose the size small.** The three misses added the security
+engineer, because our rules did not say whether working out a price counts as "payments". The other two
+runs decided that it does not, which is also the expected answer: no money moves in that code.
+
+The rule now says so (c0f9218). It has not been tested with a model. Three new unseen requests for it,
+`v12b-`, have not been run either. The one miss of `v12-choir-rota` was not opened.
 
 ## Not tested
 
