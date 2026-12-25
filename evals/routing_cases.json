@@ -1,28 +1,8 @@
 {
   "about": "Expected answers come from docs/SPEC.md (project type, task, size and trigger tables). 'lead' lists the accepted leads. In 'required', a|b means either one. 'allowed' lists roles that are fine but not needed; any other role is a failure. 'held_out' cases are never used to tune the skill.",
-  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run",
+  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out",
   "stand_ins": {
-    "business-analyst": [
-      "product-manager"
-    ],
-    "scrum-master": [
-      "system-architect",
-      "product-manager"
-    ],
-    "ui-ux-designer": [
-      "product-manager",
-      "fullstack-engineer"
-    ],
-    "frontend-engineer": [
-      "fullstack-engineer"
-    ],
-    "backend-engineer": [
-      "fullstack-engineer"
-    ],
     "mobile-engineer": [
-      "fullstack-engineer"
-    ],
-    "database-administrator": [
       "fullstack-engineer"
     ],
     "ai-ml-engineer": [
@@ -379,6 +359,113 @@
       ],
       "allowed": [],
       "basis": "Task table: secrets are led by Security. A check only reports, so nobody else is needed."
+    },
+    {
+      "id": "v2-menu-access",
+      "held_out": true,
+      "request": "Blind visitors tell us they can't get around our menu page. Find out what's in their way, but don't change anything yet",
+      "files": {
+        "index.html": "<div class=\"nav\"><div onclick=\"go('menu')\">Menu</div></div>\n<img src=\"specials.png\">\n<input placeholder=\"Search dishes\">\n",
+        "style.css": "*:focus { outline: none }\n"
+      },
+      "lead": [
+        "ui-ux-designer"
+      ],
+      "required": [
+        "ui-ux-designer"
+      ],
+      "allowed": [],
+      "basis": "Task table: accessibility is led by UX. It only reports, so nobody else is needed."
+    },
+    {
+      "id": "v2-split-work",
+      "held_out": true,
+      "request": "The design for the event calendar is agreed. Cut it into jobs three developers can pick up without treading on each other's toes",
+      "files": {
+        "docs/design.md": "# Event calendar\n\nMonth view, event page, organiser form, reminder job. Data: events, venues.\n",
+        "package.json": "{\"name\":\"events\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n"
+      },
+      "lead": [
+        "scrum-master"
+      ],
+      "required": [
+        "scrum-master"
+      ],
+      "allowed": [],
+      "basis": "Task table: break down work is led by Scrum. No code changes."
+    },
+    {
+      "id": "v2-phone-numbers",
+      "held_out": true,
+      "request": "Customers can only have one phone number in our system. We need several each, and must not lose the ones already in there",
+      "files": {
+        "package.json": "{\"name\":\"crm\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n",
+        "migrations/001_customers.sql": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT);\n",
+        "src/customers.js": "export const byId = (db, id) => db.prepare('SELECT * FROM customers WHERE id = ?').get(id);\n"
+      },
+      "lead": [
+        "database-administrator",
+        "product-manager",
+        "backend-engineer"
+      ],
+      "required": [
+        "database-administrator",
+        "security-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "product-manager",
+        "system-architect",
+        "backend-engineer",
+        "fullstack-engineer",
+        "frontend-engineer"
+      ],
+      "basis": "Triggers: database structure (DBA) and personal data (Security). A feature or a schema change, so several leads are accepted."
+    },
+    {
+      "id": "v2-due-reminder",
+      "held_out": true,
+      "request": "Every night, email each library member whose book is due back the next day",
+      "files": {
+        "package.json": "{\"name\":\"library\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n",
+        "src/server.js": "import { loans } from './loans.js';\n",
+        "src/loans.js": "export const loans = [{ member: 'a@example.com', book: 'Emma', due: '2026-02-01' }];\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "product-manager"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "backend-engineer|fullstack-engineer",
+        "security-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Medium feature in existing code: PM, Architect, engineer, QA, Reviewer. Trigger: personal data (Security)."
+    },
+    {
+      "id": "v2-dark-hours",
+      "held_out": true,
+      "request": "You can't read our opening hours table when a phone is in dark mode",
+      "files": {
+        "index.html": "<table class=\"hours\"><tr><td>Mon</td><td>9-17</td></tr></table>\n<link rel=\"stylesheet\" href=\"style.css\">\n",
+        "style.css": "@media (prefers-color-scheme: dark) { body { background: #111 } }\n.hours { color: #222 }\n"
+      },
+      "lead": [
+        "frontend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "frontend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Small styling fix. No new screen."
     }
   ]
 }

@@ -67,7 +67,14 @@ def grade(case, stand_ins, text):
             reasons.append(f"unneeded {role}")
         if role not in BUILT and stand_in not in stand_ins.get(role, []):
             reasons.append(f"{role} has no sensible stand-in (got {stand_in})")
+        if role in BUILT and stand_in:
+            reasons.append(f"{role} has its own file, but {stand_in} stands in")
     return reasons
+
+
+def hit_limit(stdout):
+    """True if the account's usage limit ended the session, so it proves nothing."""
+    return '"api_error_status":429' in stdout.replace(" ", "")
 
 
 def read_stream(stdout):
@@ -115,6 +122,8 @@ def run_case(case, number, stand_ins, args, spend):
     text, cost, outside = read_stream(run.stdout)
     spend.record(f"routing {name}", cost, RUN_CAP)
     (args.out / f"{name.replace('#', '-')}.jsonl").write_text(run.stdout + run.stderr)
+    if hit_limit(run.stdout):
+        return case, name, None, cost
     reasons = [f"session looked outside its folder: {outside}"] if outside else []
     return case, name, reasons + grade(case, stand_ins, text), cost
 
@@ -142,7 +151,7 @@ def main():
 
     summary = {}
     for case, name, reasons, cost in results:
-        word = "NOT RUN (cap)" if reasons is None else "FAIL" if reasons else "PASS"
+        word = "NOT RUN (cap or usage limit)" if reasons is None else "FAIL" if reasons else "PASS"
         detail = "" if not reasons else "held out, details not shown" if case["held_out"] else "; ".join(reasons)
         print(f"{word:5} {name:22} ${cost:.3f}  {'[held out] ' if case['held_out'] else ''}{detail}")
         summary.setdefault((case["held_out"], case["id"]), []).append(reasons == [])

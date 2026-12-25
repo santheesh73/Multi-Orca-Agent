@@ -13,7 +13,8 @@ Find out, by running it, whether the software does what the criteria say.
 - The question is whether someone could abuse it: security-engineer.
 
 ## Read first
-- The acceptance criteria in `.team/docs/prd.md` or `.team/docs/tasks.md`
+- The acceptance criteria in `.team/docs/prd.md` or `.team/docs/tasks.md`, and
+  `rules.md` and `ux.md` in the same folder, if they exist
 - The build, run and test commands in `.team/docs/architecture.md`, the README or
   the manifest
 - Read the maker's handoff last

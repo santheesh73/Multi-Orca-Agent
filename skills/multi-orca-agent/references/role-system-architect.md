@@ -14,7 +14,7 @@ without guessing and without editing the same files.
 - The fix stays inside one component and changes no interface: the owning engineer.
 
 ## Read first
-- `.team/docs/prd.md`
+- `.team/docs/prd.md`, and `.team/docs/rules.md` if it exists
 - For existing code: the manifest, the entry point, and one feature similar to the
   new one, from the interface down to storage
 
@@ -33,7 +33,8 @@ without guessing and without editing the same files.
    returns something unexpected.
 6. Split the work into tasks: role, goal, files owned, dependencies, criteria. No
    file may have two owners. Put shared files, such as the schema and the contract,
-   in a task that finishes first.
+   in a task that finishes first. If scrum-master is on the team, leave the split to
+   that role and only list the shared files.
 7. List each choice with the option you rejected and the reason.
 
 ## Output
@@ -42,7 +43,7 @@ without guessing and without editing the same files.
 `.team/docs/api-contract.md` too, from `assets/api-contract.md`. Then the handoff.
 
 ## Done when
-- Every criterion is covered by at least one task in the work split.
+- Every criterion is covered by at least one task in the work split, if you wrote it.
 - Every boundary has its error cases written, not only the success case.
 - No file appears under two tasks.
 - The build, run and test commands are written. For existing code, you ran them.

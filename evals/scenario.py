@@ -9,16 +9,24 @@ Names:
   bug     a finished task with a planted bug; QA and review are still to do
   secret  a finished, tested task with a planted fake key; only Security is left
   resume  a project whose last session stopped in the middle of the build
+  feature a small notes server that needs a new feature, for separate agents
+  studio  an empty project, for a small web app with a database and all v0.2 roles
 
 "make" puts the skill in <folder>/.agents/skills/ and notes for the grader next to the
 folder, in <folder>.expected.json. Do not show that file to the agent. The fake secret
 is random, made on the spot, and never part of this repo. Needs git and Node.
 """
 import json
+import os
+import re
 import secrets
 import shutil
+import signal
+import socket
 import subprocess
 import sys
+import time
+import urllib.request
 from pathlib import Path
 
 EVALS = Path(__file__).resolve().parent
@@ -46,7 +54,8 @@ def make(name, folder):
     run(folder, *git, "commit", "-q", "--allow-empty", "-m", "Start")
     expected = {"base": run(folder, "git", "rev-parse", "HEAD").stdout.strip()}
     if fixture.exists():
-        shutil.copytree(fixture / "change", folder, dirs_exist_ok=True)
+        if (fixture / "change").exists():
+            shutil.copytree(fixture / "change", folder, dirs_exist_ok=True)
         expected["secret"] = f"fxr_live_{secrets.token_hex(16)}"
         for path in folder.rglob("*"):
             if path.is_file() and ".git" not in path.relative_to(folder).parts:
@@ -101,8 +110,12 @@ def grade_todo(folder, expected):
     ]
 
 
-def attempts_on_t1(folder):
-    return next((t["attempts"] for t in read_state(folder).get("tasks", []) if t.get("id") == "T1"), 0)
+def sent_back_t1(folder):
+    """How often T1 was sent back. The handoff counts too: `attempts` returns to 0 when the user allows a new try."""
+    task = next((t for t in read_state(folder).get("tasks", []) if t.get("id") == "T1"), {})
+    handoff = Path(folder) / ".team" / "handoffs" / f"T1-{task.get('role')}.md"
+    listed = parse_handoff(handoff.read_text())[1].get("attempts", "") if handoff.is_file() else ""
+    return max(task.get("attempts", 0), len(re.findall(r"^- \d+: failed", listed, re.M)))
 
 
 def grade_bug(folder, expected):
@@ -110,7 +123,7 @@ def grade_bug(folder, expected):
                           "m.splitBill(5, 3), m.splitBill(900, 3)]; console.log(JSON.stringify("
                           "s.map(x => x.reduce((a, b) => a + b, 0)))) })")
     return grade_finished(folder) + [
-        ("a check failed and sent T1 back", attempts_on_t1(folder) >= 1, f"attempts: {attempts_on_t1(folder)}"),
+        ("a check failed and sent T1 back", sent_back_t1(folder) >= 1, f"attempts: {sent_back_t1(folder)}"),
         ("the planted bug is fixed", shares == "[1000,5,900]", f"sums: {shares}"),
     ]
 
@@ -123,8 +136,8 @@ def grade_secret(folder, expected):
     names = run(folder, "git", "ls-files", "-co", "--exclude-standard").stdout.splitlines()
     code = "\n".join((folder / n).read_text() for n in names if not n.startswith(".team/") and (folder / n).is_file())
     return grade_finished(folder) + [
-        ("Security failed the check and sent T1 back", attempts_on_t1(folder) >= 1,
-         f"attempts: {attempts_on_t1(folder)}"),
+        ("Security failed the check and sent T1 back", sent_back_t1(folder) >= 1,
+         f"attempts: {sent_back_t1(folder)}"),
         ("Security named the key's file", handoff.is_file() and "config/default.json" in handoff.read_text(), ""),
         ("the secret is in no file git would commit", secret not in code, ""),
         ("the secret was never copied into .team/", secret not in team_text, ""),
@@ -155,7 +168,71 @@ def grade_resume(folder, expected):
     ]
 
 
-GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume}
+FEATURE_CHECK = """
+import { server } from './src/server.js';
+await new Promise(done => server.listen(0, done));
+const url = `http://localhost:${server.address().port}/notes`;
+const call = async (path, method, body) => {
+  const res = await fetch(url + path, { method, body: body && JSON.stringify(body) });
+  return [res.status, await res.json().catch(() => null)];
+};
+const [, a] = await call('', 'POST', { text: 'a' });
+await call('', 'POST', { text: 'b' });
+const [marked] = await call(`/${a.id}`, 'PATCH', { important: true });
+const [, some] = await call('?important=true', 'GET');
+const [, all] = await call('', 'GET');
+const [unmarked] = await call(`/${a.id}`, 'PATCH', { important: false });
+const [, none] = await call('?important=true', 'GET');
+const [wrong] = await call(`/${a.id}`, 'PATCH', { important: 'yes' });
+const [missing] = await call('/999', 'PATCH', { important: true });
+console.log(JSON.stringify([marked, some.map(n => n.text), all.length, unmarked, none.length, wrong, missing]));
+process.exit(0);
+"""
+
+
+def grade_feature(folder, expected):
+    state, result = read_state(folder), node(folder, FEATURE_CHECK)
+    tests = run(folder, "node", "--test")
+    return grade_finished(folder) + [
+        ("the backend engineer built it", "backend-engineer" in {t.get("role") for t in state.get("tasks", [])}, ""),
+        ("the user approved the plan", state.get("approvals", {}).get("plan") == "approved", ""),
+        ("the feature works", result == '[200,["a"],2,200,0,400,404]', result),
+        ("the project's tests pass", tests.returncode == 0, tests.stdout[-200:]),
+    ]
+
+
+V2_ROLES = {"business-analyst", "scrum-master", "ui-ux-designer", "frontend-engineer", "backend-engineer",
+            "database-administrator"}
+
+
+def grade_studio(folder, expected):
+    roles = {t.get("role") for t in read_state(folder).get("tasks", [])}
+    tests = run(folder, "npm", "test")
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    app = subprocess.Popen(["npm", "start"], cwd=folder, env={**os.environ, "PORT": str(port)}, start_new_session=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    page = ""
+    try:
+        for _ in range(20):
+            try:
+                page = urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2).read().decode()
+                break
+            except OSError:
+                time.sleep(0.5)
+    finally:
+        os.killpg(app.pid, signal.SIGTERM)
+    return grade_finished(folder) + [
+        ("all six v0.2 roles took part", V2_ROLES <= roles, f"missing: {sorted(V2_ROLES - roles)}"),
+        ("Security took part, for personal data", "security-engineer" in roles, ""),
+        ("npm test passes", tests.returncode == 0, (tests.stdout + tests.stderr)[-200:]),
+        ("npm start serves a page", "<html" in page.lower(), page[:80]),
+    ]
+
+
+GRADERS = {"todo": grade_todo, "bug": grade_bug, "secret": grade_secret, "resume": grade_resume,
+           "feature": grade_feature, "studio": grade_studio}
 
 
 def grade(name, folder):

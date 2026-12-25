@@ -5,8 +5,8 @@ software team. A supervisor picks the roles a job needs, runs them in order, and
 for your approval before it builds.
 
 ```
-Team: product-manager (lead) → system-architect → backend-engineer (via fullstack-engineer)
-→ qa-engineer → code-reviewer. Size: medium. Why: a new feature in existing code.
+Team: product-manager (lead) → system-architect → backend-engineer → qa-engineer
+→ code-reviewer. Size: medium. Why: a new feature in existing code.
 ```
 
 - **Only the roles you need.** A bug fix gets an engineer, QA and a reviewer. A new
@@ -40,10 +40,18 @@ or Security, it tells you what could be missed, then does as you say.
 
 ## Status
 
-This is v0.1. It has Solo mode, where one agent takes each role in turn, and 6 of the 19
-roles: product-manager, system-architect, fullstack-engineer, qa-engineer, code-reviewer
-and security-engineer. For the other 13, it names the right role and uses the closest
-one it has.
+This is v0.2. It has 12 of the 19 roles: product-manager, business-analyst, scrum-master,
+system-architect, ui-ux-designer, database-administrator, frontend-engineer,
+backend-engineer, fullstack-engineer, qa-engineer, code-reviewer and security-engineer.
+For the other 7, it names the right role and uses the closest one it has.
+
+| Mode | How it works | Used for |
+|---|---|---|
+| Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents |
+| Subagent | A fresh agent per task, one at a time | Medium and large jobs |
+
+Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents
+used about three times as much as Solo for the same job.
 
 | Tool | Status |
 |---|---|
@@ -63,7 +71,8 @@ To test another tool, follow [TESTING.md](TESTING.md).
   person. Read the diff yourself.
 - **`.team/` is plain text in your project.** In a public repo everyone can read it. The
   skill offers to add it to `.gitignore`.
-- **It costs more than asking directly**, because every role reads and writes files.
+- **It costs more than asking directly**, because every role reads and writes files. A
+  large job with separate agents can use a good part of a plan's limit.
 
 ## What is in the box
 
@@ -76,7 +85,7 @@ To test another tool, follow [TESTING.md](TESTING.md).
 | [evals/](evals) | The tests and their results |
 | [docs/SPEC.md](docs/SPEC.md) | The design and the milestones |
 
-Next: v0.2 adds a fresh subagent per role and six more roles.
+Next: v0.3 runs tasks in parallel and adds four more roles.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) ·
 Licensed under [Apache-2.0](LICENSE)

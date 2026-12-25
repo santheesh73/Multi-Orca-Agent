@@ -8,7 +8,7 @@ pick the project up. All paths are relative to the project root.
 | `.team/state.json` | Where the project stands | Supervisor only |
 | `.team/docs/tasks.md` | The request, task goals, acceptance criteria | Supervisor only |
 | `.team/decisions.md` | Choices and reasons | Supervisor only |
-| `.team/docs/*.md` (others) | PRD, architecture, API contract | The role that owns the document |
+| `.team/docs/*.md` (others) | `prd.md`, `rules.md`, `architecture.md`, `api-contract.md`, `ux.md`, `work-split.md` | The role that owns the document |
 | `.team/handoffs/<id>-<role>.md` | The result of one task | The role that did the task |
 
 Never put a secret in any of them. Write where it is and what kind it is, for
@@ -35,7 +35,7 @@ Valid JSON, these fields only:
 Task status:
 
 - `todo`: not started, or sent back for another try.
-- `doing`: in progress. At most one task in Solo mode.
+- `doing`: in progress. At most one task at a time.
 - `done`: its handoff says `done`, has evidence, and the supervisor checked it.
 - `blocked`: waiting for the user or for something outside the project.
 - `failed`: tried 3 times and not accepted. Only the user can restart it.

@@ -17,7 +17,8 @@ Build or fix the feature from data to screen, inside the files the task owns.
 ## Read first
 - Your task's goal and criteria in `.team/docs/tasks.md`, and its `owns` in
   `.team/state.json`
-- `.team/docs/architecture.md` and `.team/docs/api-contract.md`, if they exist
+- `architecture.md`, `api-contract.md`, `rules.md` and `ux.md` in `.team/docs/`, if they
+  exist
 - The files you will change, and the code that calls them
 
 ## Steps
