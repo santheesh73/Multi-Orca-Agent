@@ -1,6 +1,6 @@
 {
   "about": "Expected answers come from docs/SPEC.md (project type, task, size and trigger tables). 'lead' lists the accepted leads. In 'required', a|b means either one. 'allowed' lists roles that are fine but not needed; any other role is a failure. 'held_out' cases are never used to tune the skill.",
-  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles, and the five \"v4-\" cases and the v0.4 roles, and for the five \"v11-\" cases and the v1.1 sizes.",
+  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles, and the five \"v4-\" cases and the v0.4 roles, and for the five \"v11-\" cases and the v1.1 sizes, and for the three \"v12-\" cases and the v1.2 rule on features that a document describes.",
   "cases": [
     {
       "id": "bug-pagination",
@@ -785,6 +785,89 @@
         "release-manager"
       ],
       "basis": "Clear small feature. Trigger: an API that outsiders use (Architect, Writer). A new version may add Release."
+    },
+    {
+      "id": "v12-parking-fees",
+      "held_out": true,
+      "request": "The council has decided on the new parking fees, it's all in docs/fees-2027.md. Can you switch the calculation over?",
+      "files": {
+        "package.json": "{\"name\": \"parking\", \"type\": \"module\", \"scripts\": {\"start\": \"node src/server.js\", \"test\": \"node --test\"}}\n",
+        "docs/fees-2027.md": "# Fees from 1 January 2027\n\n- The first 20 minutes are free. After that the free minutes are charged too.\n- 1.80 for each started hour, at most 12.00 per calendar day.\n- Sundays and public holidays (list in src/holidays.js) are free.\n- A lost ticket costs the most for one day.\n- Stays that begin before 2027 keep the old fees to the end.\n",
+        "src/fees.js": "/** Fee in cents for a stay. 1.50 for each started hour. */\nexport const fee = (from, to) => Math.ceil((to - from) / 3600000) * 150;\n",
+        "src/holidays.js": "export const holidays = ['2027-01-01', '2027-03-26'];\n",
+        "src/server.js": "import { createServer } from 'node:http';\nimport { fee } from './fees.js';\ncreateServer((req, res) => {\n  const q = new URL(req.url, 'http://x').searchParams;\n  res.end(String(fee(Date.parse(q.get('from')), Date.parse(q.get('to')))));\n}).listen(3000);\n"
+      },
+      "lead": [
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Clear small feature: a document in the project says every rule. It calculates an amount but takes no payment, so no trigger."
+    },
+    {
+      "id": "v12-choir-rota",
+      "held_out": true,
+      "request": "Please build the rota for our choir's tea duty the way we agreed in notes/tea-duty.md",
+      "files": {
+        "pyproject.toml": "[project]\nname = \"choir\"\nversion = \"1.4.0\"\ndependencies = [\"flask\", \"sqlalchemy\", \"alembic\"]\n",
+        "notes/tea-duty.md": "# Tea duty\n\n- Two people for each rehearsal, in the order of the member list. Nobody twice in a row.\n- Someone can swap with one other person. Both must say yes. We keep who swapped with whom.\n- GET /rota gives the next ten rehearsals, POST /rota/swaps asks for a swap, POST /rota/swaps/<id>/accept says yes.\n",
+        "choir/models.py": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Member(Base):\n    __tablename__ = 'members'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n\n\nclass Rehearsal(Base):\n    __tablename__ = 'rehearsals'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    day: Mapped[str]\n",
+        "choir/app.py": "from flask import Flask\n\napp = Flask(__name__)\n\n\n@app.get('/members')\ndef members():\n    ...\n"
+      },
+      "lead": [
+        "product-manager",
+        "backend-engineer",
+        "fullstack-engineer",
+        "system-architect"
+      ],
+      "required": [
+        "product-manager",
+        "system-architect",
+        "database-administrator",
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "security-engineer",
+        "business-analyst"
+      ],
+      "basis": "The document is clear, but swaps need a new table, so it is Medium. Trigger: database structure (DBA). Names shown to other members may count as personal data (Security)."
+    },
+    {
+      "id": "v12-late-fees",
+      "held_out": true,
+      "request": "Time to add the late fees to the tool rental. There's a page about it in the docs folder.",
+      "files": {
+        "package.json": "{\"name\": \"tool-rental\", \"type\": \"module\", \"scripts\": {\"start\": \"node src/server.js\", \"test\": \"node --test\"}}\n",
+        "docs/late-fees.md": "# Late fees\n\nWe want something fair. Maybe per day, maybe a share of the price? Ines thinks regulars should not pay at all, Tom disagrees. To be decided: from when, how much, who can waive it.\n",
+        "src/rentals.js": "export const rentals = new Map();\nexport const giveBack = (id, day) => Object.assign(rentals.get(id), { returned: day });\n",
+        "src/server.js": "import { createServer } from 'node:http';\nimport { rentals } from './rentals.js';\ncreateServer((req, res) => res.end(JSON.stringify([...rentals.values()]))).listen(3000);\n"
+      },
+      "lead": [
+        "product-manager",
+        "business-analyst",
+        "backend-engineer",
+        "fullstack-engineer"
+      ],
+      "required": [
+        "product-manager|business-analyst",
+        "system-architect",
+        "backend-engineer|fullstack-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "product-manager",
+        "business-analyst",
+        "security-engineer"
+      ],
+      "basis": "Medium feature: there is a document, but it leaves the rules open. Fees may count as payments (Security)."
     }
   ]
 }

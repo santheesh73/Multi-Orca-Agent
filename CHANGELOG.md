@@ -7,6 +7,7 @@
 - After a repair, QA, the reviewer and security check only what changed since they last looked.
   All tests still run
 - A medium job asks once, for the plan and the design together. A large one still asks twice
+- Three unseen routing requests for features that a document describes
 
 ## 1.1.0 (unreleased)
 
