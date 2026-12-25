@@ -40,7 +40,7 @@ time unless the user says yes. Record the answer in decisions.md.
 2. **Make the copies.** In the project:
 
    ```bash
-   copies=$(mktemp -d)
+   copies=$(mktemp -d) || exit 1
    snapshot=$(git -c user.name=team -c user.email=team@localhost commit-tree <before> -p HEAD -m "team snapshot")
    git -c core.hooksPath=/dev/null worktree add --detach "$copies/T3" "$snapshot"
    ```

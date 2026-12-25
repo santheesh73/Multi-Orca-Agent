@@ -49,13 +49,16 @@ be told apart from what was there before, even inside the same file. It adds no 
 leaves the branch, the staged files and the files themselves alone. In the project folder:
 
 ```bash
-d=$(mktemp -d); cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
-GIT_INDEX_FILE="$d/index" git add -A .
-GIT_INDEX_FILE="$d/index" git rm -rqf --cached --ignore-unmatch .team
-GIT_INDEX_FILE="$d/index" git write-tree; rm -r "$d"
+d=$(mktemp -d) && {
+  cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
+  GIT_INDEX_FILE="$d/index" git add -A . &&
+  GIT_INDEX_FILE="$d/index" git rm -rqf --cached --ignore-unmatch .team &&
+  GIT_INDEX_FILE="$d/index" git write-tree
+  rm -r "$d"
+}
 ```
 
-It prints an id. Files that git ignores are not in it. To see what changed since an
+It prints an id. If it prints an error instead, there is no snapshot: solve that first. Files that git ignores are not in it. To see what changed since an
 earlier snapshot or commit, new files included, take a new one and compare:
 
 ```bash

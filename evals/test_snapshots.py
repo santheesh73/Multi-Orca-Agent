@@ -1,4 +1,5 @@
 """Run the snapshot commands from handoff-format.md, as written, in real repos. Needs git."""
+import os
 import re
 import subprocess
 import tempfile
@@ -55,6 +56,17 @@ class Snapshots(unittest.TestCase):
         self.sh(command.replace("<before>", before).replace("<path>", "src/a.js"))
         self.assertEqual((self.repo / "src/a.js").read_text(), "one\nthe user's own edit\n")
         self.assertEqual(self.changed(before, self.sh(TAKE)), [])
+
+    def test_nothing_is_written_elsewhere_without_a_temp_folder(self):
+        # A git that only notes that it was called: the real one would write to /index.
+        self.write("bin/git", '#!/bin/sh\necho called >> "$CALLS"\n')
+        (self.repo / "bin/git").chmod(0o755)
+        calls = self.repo / "calls"
+        run = subprocess.run(["sh", "-c", TAKE], cwd=self.repo, capture_output=True, text=True, env={
+            **os.environ, "TMPDIR": "/no/such/folder", "CALLS": str(calls), "PATH": f"{self.repo}/bin:{os.environ['PATH']}"})
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(run.stdout, "")
+        self.assertFalse(calls.exists())
 
     def test_a_moved_file_shows_both_names(self):
         self.commit()
