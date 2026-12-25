@@ -19,6 +19,12 @@ class Phases(unittest.TestCase):
             self.assertIn(path.stem[len("role-"):], table)
 
 
+class ExistingFields(unittest.TestCase):
+    def test_whoever_writes_the_plan_or_the_contract_keeps_their_meaning(self):
+        for name in ("role-product-manager", "role-system-architect", "run-modes"):
+            self.assertIn("An existing field keeps its meaning", read(name), name)
+
+
 class OldTests(unittest.TestCase):
     def test_builders_name_the_test_and_leave_it_to_qa(self):
         for role in BUILDERS:

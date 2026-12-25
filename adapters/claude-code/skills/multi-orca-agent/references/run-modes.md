@@ -47,7 +47,7 @@ of your plan or credits. Say 'solo' for the cheaper way."
    every task one role, let every criterion belong to a task, and give no file two owners.
 
 For a Small job there is no PRD. Write the acceptance criteria in tasks.md yourself,
-from the request.
+from the request. An existing field keeps its meaning in them.
 
 ## Solo loop
 
