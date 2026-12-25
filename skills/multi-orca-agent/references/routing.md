@@ -83,8 +83,10 @@ Easy to confuse:
 A **clear small feature** meets all three. If one does not hold, or you are not sure, it is
 Medium.
 
-1. The request says what should happen. You can write every criterion from it and from the
-   existing code, without choosing for the user something they would notice.
+1. The request says what should happen, and you can write the criteria from it and from the
+   existing code. A gap with a normal default that is easy to change later is fine: take the
+   default and name it when you finish. A gap that is hard to undo, or that changes what the
+   feature is for, is not.
 2. One engineer can do it in existing code.
 3. It changes no database structure and adds no screen.
 

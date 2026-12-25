@@ -16,11 +16,11 @@ tests, because they need a paid account. The latest results are in
 [evals/RESULTS.md](evals/RESULTS.md).
 
 Project test names are `todo`, `bug`, `secret`, `resume`, `feature`, `parallel`, `overlap`,
-`release`, `metrics`, `assistant`, `mobile` and `studio`. Add `--agents` to let the session start separate agents; `feature`,
-`parallel`, `overlap` and `studio` need it. `parallel --stop-after 25` kills the session
+`release`, `metrics`, `assistant`, `mobile` and `studio`. Add `--agents` to let the session start separate agents;
+`parallel`, `overlap` and `studio` need it, and `resume` then has only its checks done by them. `parallel --stop-after 25` kills the session
 while two engineers are building, and carries on in a new one. `release` only copies files
 between folders in the test project. `--plugin` uses the generated plugin instead of the
-plain skill. `feature` and `studio` use the most: check your plan's limit first. A session that hits the limit is
+plain skill. `studio` uses the most: check your plan's limit first. A session that hits the limit is
 reported as not valid or not run, never as a failure.
 
 The model runners use the `claude` command. They hide this repo from the test

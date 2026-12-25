@@ -1,0 +1,1 @@
+Members keep asking us to keep a book for them when it is out. Please add reservations, following our house rules. The desk app will call POST /reservations with {"book": 1, "member": 2}, GET /books/<id>/reservations to see who is waiting, and DELETE /reservations/<id> when someone changes their mind.

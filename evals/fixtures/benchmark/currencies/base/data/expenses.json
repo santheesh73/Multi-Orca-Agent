@@ -1,0 +1,5 @@
+[
+  { "id": 1, "person": "ann", "date": "2025-12-03", "category": "travel", "amount": 8940, "status": "ok" },
+  { "id": 2, "person": "bob", "date": "2025-12-11", "category": "meals", "amount": 2350, "status": "ok" },
+  { "id": 3, "person": "ann", "date": "2025-12-18", "category": "hardware", "amount": 64900, "status": "waiting" }
+]

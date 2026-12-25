@@ -1,0 +1,1 @@
+We now have people in Poland and Japan, and they should be able to enter expenses in their own currency. Let POST /expenses and PUT /expenses/<id> take a "currency", such as "PLN". The office still works in euros, so everything it looks at should stay in euros. The rates are in data/rates.json.

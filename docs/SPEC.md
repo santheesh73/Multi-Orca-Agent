@@ -345,6 +345,8 @@ all the phases and then we can test it finally"). So:
    the checks. It stays only if the scores hold. This changes the v0.2 approval, point 1.
 5. Expected test answers change only where these rules affect them. Each change is listed in
    the pull request.
+   After the trial (approved 2026-12-25): a gap in the request with a normal default that is
+   easy to change later does not make a feature Medium. The default is named at the end.
 6. Two larger, vaguer tasks are added to the comparison with using no skill.
 7. Usage cap for v1.1 test runs: $28. Checkpoint: after a trial on the four small comparison
    tasks, stop and show the owner.
