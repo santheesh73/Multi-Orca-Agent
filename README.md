@@ -1,8 +1,11 @@
 # Multi-Orca-Agent
 
 An [Agent Skill](https://agentskills.io) that makes one coding agent work like a
-software team. A supervisor picks the roles a job needs, runs them in order, and stops
-for your approval before it builds.
+software team, when you ask for it. A supervisor picks the roles a job needs and runs them in
+order. You get a plan to approve, separate checks, and a written record of what was decided.
+
+It does not write better code than your agent does alone, and it costs several times as much:
+see [Status](#status). Use it for work that you want to approve, have checked, or hand on.
 
 ```
 Team: product-manager (lead) → system-architect → backend-engineer → qa-engineer
@@ -39,15 +42,15 @@ one of the two, not both.
 
 ## Use
 
-Ask for something to be built, or name the team:
+Ask for the team, or for what it gives you:
 
 - "Use the multi-orca-agent skill to add CSV export to the reports page."
 - "Get the team to review this branch."
+- "I want to approve a plan before you build this."
 - "Carry on with this project." (when there is a `.team/` folder)
 
-It should start by itself for new products, features and multi-step work, and stay
-out of one-line fixes and questions. It can miss a casually worded request, so name it if it
-does not start. You can change the team at any time. If you drop QA
+Without such a wish it should stay out of the way, however large the work is. If it does not
+start when you want it, name it. You can change the team at any time. If you drop QA
 or Security, it tells you what could be missed, then does as you say.
 
 The [guide](docs/GUIDE.md) shows a job from start to finish, and [examples](examples) has
@@ -55,7 +58,7 @@ real results with their plans and handoffs.
 
 ## Status
 
-This is v1.2, with all 19 roles.
+This is v1.3, with all 19 roles.
 
 **It has not made better code than asking directly** ([the numbers](evals/RESULTS.md)):
 
@@ -67,8 +70,11 @@ This is v1.2, with all 19 roles.
 
 What you get for the extra cost is a plan you approve, more tests, a review, a written record
 you can carry on from, and a list of faults that were there before. Use it when you want those.
-For small, clear tasks, ask directly. Our tasks were easy enough for the model alone, so whether
-the skill helps with harder work is not known.
+Otherwise ask directly.
+
+For v1.3 we looked for work that the model fails alone, with two tasks meant to be hard. It passed
+every check in six runs, so there was nothing to compare. Whether the skill helps with unclear
+requirements, very large projects or weaker models is not known.
 
 | Mode | How it works | Used for |
 |---|---|---|

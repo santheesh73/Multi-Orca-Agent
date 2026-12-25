@@ -409,3 +409,11 @@ first run:
    do not count, because picking a task for its failures makes the runs that picked it look worse
    than usual.
 4. The skill stays as it was released in v1.2 until the comparison is over.
+
+## 2026-12-25: the skill starts only on request
+
+The model passed both new tasks alone, so there was no comparison. The owner decided that the skill
+no longer starts by itself. This replaces point 1 of the auto-start decisions for v0.1 and point 4
+for v0.2. It starts when the user names it, asks for a team or a role, wants to approve a plan, wants
+separate checks or a record, or carries on with a `.team/` folder. The size of the work is no reason.
+Eleven expected answers of the start test changed from "starts" to "does not".

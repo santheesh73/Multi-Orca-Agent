@@ -27,7 +27,7 @@ claude plugin marketplace add santheesh73/Multi-Orca-Agent
 claude plugin install {NAME}@{NAME}
 ```
 
-Then ask for something to be built, or type `/{NAME}:{NAME}`.
+Then ask for the team, or type `/{NAME}:{NAME}`.
 
 The plugin holds the same skill as the repo, plus one agent type per role. Those agents
 cannot start agents of their own. They are for the skill to use, not to call yourself.
