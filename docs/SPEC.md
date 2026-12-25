@@ -417,3 +417,5 @@ no longer starts by itself. This replaces point 1 of the auto-start decisions fo
 for v0.2. It starts when the user names it, asks for a team or a role, wants to approve a plan, wants
 separate checks or a record, or carries on with a `.team/` folder. The size of the work is no reason.
 Eleven expected answers of the start test changed from "starts" to "does not".
+What the user asked for goes before the size: a Small job stops for a plan if the user wants to
+approve one, and has separate checkers if they want independent checks.

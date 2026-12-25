@@ -46,6 +46,10 @@ class StartsOnRequest(unittest.TestCase):
         self.assertIn("only when the user asks for that", text)
         self.assertIn("Do not load it just because the work is large, new or has many steps", text)
 
+    def test_what_the_user_asked_for_goes_before_the_size(self):
+        self.assertIn("If the user asked to approve a plan first, `approvals.plan` is `pending`", read("gates"))
+        self.assertIn("The user asked for independent checks", read("run-modes"))
+
 
 class PaymentsTrigger(unittest.TestCase):
     def test_a_price_alone_is_not_a_payment(self):

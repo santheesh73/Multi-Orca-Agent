@@ -93,8 +93,8 @@ answered, ask first.
 Read [run-modes.md](references/run-modes.md) and choose the mode before the first task:
 
 - **Solo**, for Small jobs: you take each role in turn.
-- **Mixed**, for Medium jobs when you can start a separate agent: you plan, design and
-  build, and each check goes to a fresh agent.
+- **Mixed**, for Medium jobs, and when the user wants independent checks, if you can start a
+  separate agent: you plan, design and build, and each check goes to a fresh agent.
 - **Subagent**, for Large jobs when you can start a separate agent: each task
   goes to a fresh one, one at a time, and you only supervise.
 - **Parallel**, only for build tasks and only if the user says yes: several agents at once,

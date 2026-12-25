@@ -17,8 +17,8 @@ Team: product-manager (lead) → system-architect → backend-engineer → qa-en
 - **Written handoffs with evidence.** A task is not done until its file shows the
   command that was run and what came out.
 - **You approve the plan, the design and any release.** The agent stops and asks, once for
-  plan and design together when it is a feature, and not at all for a small job. It tries
-  a release and the way back on staging, or on a test copy, before it asks.
+  plan and design together when it is a feature, and for a small job only if you want that.
+  It tries a release and the way back on staging, or on a test copy, before it asks.
 - **Pick up where you left off.** Everything is in `.team/`, so a new session can
   continue.
 

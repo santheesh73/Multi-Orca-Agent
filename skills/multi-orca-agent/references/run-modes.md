@@ -13,11 +13,13 @@ All modes write the same files, so a project can change mode between two tasks.
 
 1. The user asked for a mode: use it. Their choice stands until they change it, so
    record it in decisions.md.
-2. The job is Small: `solo`.
-3. You have a way to start another agent that begins with an empty context and can read
+2. The user asked for independent checks, or for someone else to check: at least `mixed`, on a
+   Small job too, if you can start agents. If you cannot, say so.
+3. The job is Small: `solo`.
+4. You have a way to start another agent that begins with an empty context and can read
    files, write files and run commands in this project: `mixed` for a Medium job,
    `subagent` for a Large one.
-4. Otherwise: `solo`.
+5. Otherwise: `solo`.
 
 `parallel` is never chosen for the user. Offer it with the design, as the parallel mode
 file says, and switch to it only for the build phase. Back in the verify phase, use
