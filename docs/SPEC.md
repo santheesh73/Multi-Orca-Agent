@@ -369,3 +369,10 @@ The owner listed the gaps. Where these differ from the text above, they win:
    "Small and medium jobs skip phases they don't need". Small jobs still have no approval of
    a plan or design.
 6. The supervisor splits the work when there is no Architect or Scrum Master.
+
+## 2026-12-25: after the v1.1 test runs
+
+1. The rule that existing fields keep their meaning also binds the Product Manager, and the
+   supervisor when it writes the criteria.
+2. The comparison has a third larger task, `vouchers`, written before any run of it.
+3. Mixed mode stays for Medium jobs, because the scores held (point 4 of the v1.1 plan).

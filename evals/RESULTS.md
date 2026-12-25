@@ -1,45 +1,90 @@
 # Results
 
-# v1.1 (testing not finished)
+# v1.1
 
-Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one. One
-run each is weak evidence: a difference of one check can be chance.
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+Codex and Cursor are still untested. One run each is weak evidence: a difference of one check
+can be chance.
 
-## Larger tasks: after the seven rule fixes
+**The skill did not beat using no skill.** On three larger tasks it scored the same at best,
+for 7 to 14 times the cost.
 
-One run each, on 911cfad. These two tasks are no longer unseen: rules were added after their
-first runs. All sessions finished. **The skill scored no better than no skill, and cost 7 to 11
-times as much.**
+## Larger tasks: after the rule fixes
 
-| Task | No skill | With skill |
-|---|---|---|
-| Library reservations | 16/16, $0.16, 0.8 min | 16/16, $1.17, 6.1 min |
-| Foreign currencies | 14/14, $0.11, 0.6 min | 13/14, $1.15, 7.7 min |
+The request is short and the details are in the project's own documents. All sessions finished,
+and all runs with the skill used Mixed mode.
 
-- **Reservations**: the security check again raised weaknesses from before the job. This time
-  they were reported and not built.
-- **Currencies**: the same fault as in the first run. `amount` came back in euros instead of what
-  was entered. The rule against it, from 05bfcdd, was only in the architect's file, and the
-  product manager had already put the new meaning in the plan. The plan did ask the user to check
-  exactly this point, and our scripted "approved" said yes. The rule is now also in the product
-  manager's file. That has not been tested with a model.
-- **What the hidden checks do not measure**: in currencies, the checks found two serious faults
-  from before the job, a way to add lines to the bank file and an entry that breaks all reports.
-  Both were reported to the user.
-- Both runs used Mixed mode: three separate agents for the checks.
+| Task | Version | No skill | With skill |
+|---|---|---|---|
+| Gift vouchers, unseen | 180af20 | 18/18, $0.16, 0.9 min | 18/18, $2.26, 15.1 min |
+| Library reservations | 911cfad | 16/16, $0.16, 0.8 min | 16/16, $1.17, 6.1 min |
+| Foreign currencies | 911cfad | 14/14, $0.11, 0.6 min | 13/14, $1.15, 7.7 min |
+| Foreign currencies, again | 180af20 | not repeated | 14/14, $0.99, 4.7 min |
 
-A third larger task, `vouchers`, was written before any run and has not been run.
+- **Only vouchers is a fair comparison.** Its checks were written before any run. For the other
+  two, rules were added after their first runs.
+- **These tasks are also too easy to tell the two apart**, because the model alone passes
+  everything. They cannot show whether the skill helps with harder work.
+- **Currencies**: the first run had the same fault as before. `amount` came back in euros
+  instead of what was entered. The rule against it was only in the architect's file, and the
+  product manager had already put the new meaning in the plan. The plan did ask the user to
+  check this, and our scripted "approved" said yes. The rule is now in the product manager's
+  file too (4c8f816), and the repeat passed.
+- **Reservations**: security weaknesses from before the job were reported this time, not built.
+- **Vouchers**: the job was built and checked as a small one. QA then found that a restart loses
+  sold vouchers and asked the user. Our scripted "approved" let the team save them to a file. The
+  job became medium, and that new code needed one repair, so the checks ran three times. The
+  session without the skill gave the same warning in its answer, and built nothing for it.
+- **What the hidden checks do not measure**: a plan to approve, more tests (20 against 7 in
+  vouchers), a written record, and faults from before the job. In currencies the team reported a
+  way to add lines to the bank file.
 
-## Project tests after the seven rule fixes
+## Project tests
 
-One run each, on 911cfad, in Solo mode.
+One run each, all without separate agents. `bug` and `again` on 911cfad, the others on e53e492.
 
 | Test | Result | Cost |
 |---|---|---|
 | `bug` | 8/8 | $0.19 |
 | `again`: a second request after a finished job, against an old test | 15/15 | $0.23 |
+| `secret` | 11/11 | $0.29 |
+| `resume` | 11/11 | $0.19 |
+| `feature` | 10/10 | $0.25 |
+| `todo` | 12/12 | $0.40 |
 
-Not run yet: `secret`, `resume`, `feature`, `todo` and routing. These runs cost $3.01 together.
+In `todo`, no snapshot was recorded for the two checks. The test does not look at that.
+
+## Routing: 35 requests
+
+One pass on e53e492: tuned 10/10, held-out 23/25, $2.69. The misses are `v3-previews` and
+`v11-client-retries`. Both passed in the pass on 6ef221b, before the rule fixes. One pass
+cannot tell whether that is chance or a step back, and we did not look into them, because they
+are held out.
+
+## Problem found
+
+- **A file outside the project.** In vouchers, the snapshot commands ran while the temporary
+  folder was missing, and wrote a git index file to `/index`. The agent told the user. The
+  commands now stop instead (e53e492), and a free test covers it.
+
+## Mixed mode
+
+It stays for medium jobs: the four runs above scored 16/16, 13/14, 18/18 and 14/14. It was not
+compared with Solo on the same tasks.
+
+## Cost
+
+These runs cost $10.25. With the earlier v1.1 runs below, $16.55 is on record, without the
+first routing pass, whose cost was not written down.
+
+## Not tested
+
+- Three passes of routing on the final version. There was one
+- Auto-start, Subagent and Parallel mode, `overlap`, `release`, `metrics`, `assistant`, `mobile`
+  and `studio` with the v1.1 rules
+- A repo without commits, a small job that changes the database, and a new request while work is
+  unfinished: free tests or a read-through only
+- A second unseen larger task, harder work, Codex, Cursor and other models
 
 ## Larger tasks: the first runs, before the last fixes
 

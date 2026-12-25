@@ -101,7 +101,8 @@ python3 <skill folder>/scripts/check_team.py <project folder>
 
 For a small fix, a question, an experiment you will throw away, or a small feature you can
 describe exactly, ask your agent directly. In [our comparison](../evals/RESULTS.md) the team
-scored the same on such tasks and cost 4 to 50 times as much.
+scored the same on such tasks and cost 4 to 50 times as much. On three larger tasks it did not
+score better either, for 7 to 14 times the cost.
 
 It makes more sense when you want to agree on the plan first, need tests and a review on
 record, or will carry on over several sessions.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased, tests not finished)
+## 1.1.0 (unreleased)
 
 - A clear small feature is now a small job: engineer, QA and reviewer in one session, without
   stopping for a plan. A gap with a normal default is filled and named at the end
@@ -9,7 +9,8 @@
 - Protection nobody asked for, and problems from before the job, are reported instead of
   holding up the work. A secret in the code still does
 - A plan and a design keep the meaning of existing fields
-- Three larger tasks in the comparison with using no skill. One of them has not been run yet
+- Three larger tasks in the comparison with using no skill. The skill scored the same or one
+  check worse, for 7 to 14 times the cost
 - A new request after a finished job starts a new round: the old plan is archived, decisions
   and handoffs stay, and task ids go on. With unfinished work you are asked what to do with it
 - New project test `again`: a second request after a finished job, which changes what an old
@@ -23,6 +24,7 @@
   that was skipped
 - Fixed: a repo without commits had no starting point for the reviewers
 - Fixed: nobody split the work when there was no architect or scrum master
+- Fixed: without a temporary folder, a snapshot could write a file outside the project
 
 ## 1.0.0 (unreleased)
 
