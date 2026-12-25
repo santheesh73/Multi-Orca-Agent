@@ -46,6 +46,13 @@ class ExistingFields(unittest.TestCase):
             self.assertRegex(read(name), "(?i)what a caller sends comes back the same under the same name", name)
 
 
+class Extras(unittest.TestCase):
+    def test_extras_are_named_and_not_built(self):
+        self.assertIn("Do not put an extra in the criteria, the design or a task", read("gates"))
+        self.assertIn('see "Extras" in the gates file', read("role-product-manager"))
+        self.assertIn('see "Extras" in the gates file', " ".join((REFERENCES.parent / "SKILL.md").read_text(encoding="utf-8").split()))
+
+
 class OldTests(unittest.TestCase):
     def test_builders_name_the_test_and_leave_it_to_qa(self):
         for role in BUILDERS:

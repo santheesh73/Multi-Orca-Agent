@@ -90,6 +90,21 @@ nothing and sends nothing back, whatever its level. A secret in the code is the 
 Finish the job, then name the problem and its level in your last message and offer the fix
 as a separate job. If a fix would make existing callers change how they call, say so first.
 
+## Extras
+
+An extra is something useful that neither the request nor the project documents behind it ask
+for. Limits that the project already has, such as how it stores data or who can reach it, are
+not part of the job either, even if the new feature makes them matter more.
+
+- Do not put an extra in the criteria, the design or a task, and do not ask whether to add it
+  to this job. When you ask for approval, list it under what is left out.
+- When the job is done, name it with what can go wrong without it, the most serious first, and
+  offer it as a separate job. A yes to that starts a new round.
+- If the user asks for it on their own while the job runs, it is no longer an extra.
+
+A new product has no such limits yet: there the product-manager decides what the first version
+needs, and the user approves it.
+
 ## Old tests
 
 An old test may stand for behaviour that the user now wants changed. If an acceptance

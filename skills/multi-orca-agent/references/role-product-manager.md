@@ -24,8 +24,8 @@ Decide what gets built, for whom and why, written as criteria that QA can test.
    sends comes back the same under the same name, even if the program works on with a
    converted value: that value gets the new name. For callers who change nothing, every field
    stays as it was. Only the user's request can change this, not an assumption of yours.
-3. Cut to the smallest version that solves the problem. Move the rest to "Not now";
-   never drop a request silently.
+3. Cut to the smallest version that solves the problem. Move the rest to "Not now", with any
+   extras (see "Extras" in the gates file); never drop a request silently.
 4. Write numbered acceptance criteria (AC1, AC2, ...) as given / when / then, each
    with one result that can be observed. For each feature, cover the empty, invalid
    and failure case.

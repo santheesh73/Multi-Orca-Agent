@@ -144,6 +144,8 @@ Every role also writes its own handoff file.
   diff and the test output, not from what you remember writing.
 - **The checker never fixes.** Findings go back to the role that made the work.
 - **Three failed attempts, then stop** and ask the user.
+- **Only what was asked.** The job is what the request and the project documents behind it ask
+  for. Extras are named, not built: see "Extras" in the gates file.
 - **Stay in scope.** A file outside the task's `owns` needs a supervisor update to
   state.json first.
 - **Clean up only what you started.** Stop a program by the process id you noted when you
@@ -174,6 +176,6 @@ When the last gate passes, set `phase` to `done` and tell the user, briefly:
 
 - what was built, the command to run it, and anything you assumed
 - which criteria passed, and how that was checked
-- open issues and anything not tested
+- open issues, extras you left out, and anything not tested
 - in Solo mode: the reviews were done by the same agent that wrote the code, so a
   human look at the diff is still worthwhile

@@ -389,3 +389,6 @@ The v1.1 tests showed no better code for a much higher cost. The owner asked for
    All tests always run. This replaces "again in full".
 3. A Medium job has one approval, for plan and design together. This replaces the separate
    USER APPROVES after phase 1 for Medium jobs. Large jobs keep both.
+4. After the first v1.2 test runs: extras that neither the request nor the project's documents ask
+   for stay out of the job, also when the feature makes an old limit matter more. They are named
+   at the end and offered as a separate job.

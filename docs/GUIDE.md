@@ -24,6 +24,9 @@ clear when a document in your project says how it should work. You get the
 engineer, QA and the reviewer without any questions in between. If such a job changes the
 database or an API that others use, the role for that joins, still without a stop.
 
+The team builds what you and your project's documents ask for. If it sees something else worth
+doing, it tells you at the end and offers it as a separate job.
+
 If your request changes something that an old test expects, QA updates that test. Any other
 old test that breaks holds up the work.
 

@@ -7,6 +7,8 @@
 - After a repair, QA, the reviewer and security check only what changed since they last looked.
   All tests still run
 - A medium job asks once, for the plan and the design together. A large one still asks twice
+- Extras that nobody asked for stay out of the plan. They are named when the job is done, with
+  what can go wrong without them, and offered as a separate job
 - Clearer: what a caller sends comes back unchanged, and a converted value gets a new name. The
   old wording could be read both ways
 - A harder task in the comparison with using no skill, `payroll`. It has not been run yet
