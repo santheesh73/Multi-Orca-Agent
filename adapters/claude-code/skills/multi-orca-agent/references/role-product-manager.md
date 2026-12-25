@@ -20,11 +20,12 @@ Decide what gets built, for whom and why, written as criteria that QA can test.
 ## Steps
 1. Write the problem in one sentence: who has it, and what they do today. If you
    cannot, ask the user that one question before going on.
-2. List what the user asked for. Label anything you add as an assumption. An existing field
-   keeps its meaning, and what a caller sends comes back the same under the same name,
-   unless the user asks for that to change. Something new gets a new name.
-3. Cut to the smallest version that solves the problem. Move the rest to "Not now";
-   never drop a request silently.
+2. List what the user asked for. Label anything you add as an assumption. What a caller
+   sends comes back the same under the same name, even if the program works on with a
+   converted value: that value gets the new name. For callers who change nothing, every field
+   stays as it was. Only the user's request can change this, not an assumption of yours.
+3. Cut to the smallest version that solves the problem. Move the rest to "Not now", with any
+   extras (see "Extras" in the gates file); never drop a request silently.
 4. Write numbered acceptance criteria (AC1, AC2, ...) as given / when / then, each
    with one result that can be observed. For each feature, cover the empty, invalid
    and failure case.

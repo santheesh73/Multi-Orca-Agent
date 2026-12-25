@@ -47,7 +47,9 @@ of your plan or credits. Say 'solo' for the cheaper way."
    every task one role, let every criterion belong to a task, and give no file two owners.
 
 For a Small job there is no PRD. Write the acceptance criteria in tasks.md yourself,
-from the request. An existing field keeps its meaning in them.
+from the request and from any project document that describes the feature: every rule in it
+needs a criterion. What a caller sends comes back the same under the same name, and a value
+made from it gets a new name.
 
 ## Solo loop
 
@@ -77,7 +79,7 @@ file is all the next one has.
 The Solo loop, except that every qa-engineer, code-reviewer and security-engineer task goes
 to a fresh agent. For those, follow steps 1 to 4 of the Subagent loop and use its brief. If a
 check fails, take the maker's role again and fix it yourself, then start a fresh agent for
-each check that has to run again.
+each check that has to run again, with the "Already checked" line in its brief.
 
 ## Subagent loop
 
@@ -114,6 +116,7 @@ Handoff format, evidence, snapshots: <absolute path of handoff-format.md>
 Severity levels: <absolute path of gates.md>, section "Severity"
 Checking rules: <check tasks only: absolute path of run-modes.md>, section "Checking work"
 Starting point: <from tasks.md>
+Already checked: <only when checking again: the last snapshot this role looked at>
 Before this task: <the snapshot in `before`>
 You may change: <owns>, and .team/handoffs/<id>-<role>.md. Nothing else.
 Last try failed: <retries only: the finding, copied from the check's handoff>
@@ -154,6 +157,21 @@ the checker is the same agent that wrote the code, so memory is the main risk.
 - For each criterion, look for an input that breaks it before you accept it.
 - Do not explain a problem away because you know why the code is like that. If a
   reader would trip over it, report it.
+
+### Checking again
+
+When a role has already finished a check in this job, and code changed or was added since, the
+next check by that role covers only the change. That is so for a repeated task and for a new one.
+Work that no check by this role has covered yet is still checked in full.
+
+- The change is the diff from the snapshot in that role's last check task (`before`) to now.
+  Note that id before you replace it. If it is lost, or that check never finished, check
+  everything. The same goes for a project without git.
+- QA runs all tests, repeats what failed, and tests the criteria that the changed code serves.
+- The reviewer reads the change and whatever calls it.
+- Security looks at the entry points and the data that the change touches, and searches the
+  change for secrets. If it touches none, that is the result.
+- Keep the earlier results in the handoff, and mark which ones were repeated.
 
 ## A new request
 
@@ -203,8 +221,8 @@ ask what is next.
      `owns`, keep the work that is sound, and carry on from there. Keep its `before`; if
      it has none, use the starting point.
    - `failed`: ask the user before trying again. If they agree, set `attempts` to 0.
-3. An approval that is `pending` is still pending. Show the result and ask again,
-   whatever the documents say.
+3. An approval that is `pending` is still pending, whatever the documents say. If its gate has
+   been reached, show the result and ask again.
 4. Tell the user in one line: the phase, how many tasks are done, and what is next.
    Then return to the loop. Do not redo tasks that are `done`.
 

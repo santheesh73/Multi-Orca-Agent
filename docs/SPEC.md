@@ -376,3 +376,21 @@ The owner listed the gaps. Where these differ from the text above, they win:
    supervisor when it writes the criteria.
 2. The comparison has a third larger task, `vouchers`, written before any run of it.
 3. Mixed mode stays for Medium jobs, because the scores held (point 4 of the v1.1 plan).
+
+## 2026-12-25: start of v1.2
+
+The v1.1 tests showed no better code for a much higher cost. The owner asked for three cuts:
+
+1. A document in the project that says how a feature should work makes the request clear. The
+   other two conditions for a clear small feature stay: one engineer, and no database change or
+   new screen.
+2. A repeated check covers what changed since that role last looked. The order QA, Reviewer,
+   Security stays, and so does the rule that every finished check of changed code runs again.
+   All tests always run. This replaces "again in full".
+3. A Medium job has one approval, for plan and design together. This replaces the separate
+   USER APPROVES after phase 1 for Medium jobs. Large jobs keep both.
+4. After the first v1.2 test runs: extras that neither the request nor the project's documents ask
+   for stay out of the job, also when the feature makes an old limit matter more. They are named
+   at the end and offered as a separate job.
+5. The payments trigger means that money moves, or that the work handles what moves it. Working
+   out or showing a price does not count by itself.

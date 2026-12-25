@@ -1,5 +1,93 @@
 # Results
 
+# v1.2
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+Codex and Cursor are still untested. One run each is weak evidence: a difference in cost or score
+can be chance.
+
+**The skill still does not beat using no skill, but it costs less than v1.1.** In the latest run of
+each of four larger tasks it scored the same, for 2.5 to 10 times the cost. Those runs came before the
+last rule change, and reservations also before the fourth cut. In v1.1 that was 7 to 14 times.
+
+## Larger tasks
+
+First runs on 436eb13, with three cuts. Final runs on 66436b6, with a fourth cut (extras are not
+built) and clearer words for one rule.
+
+| Task | No skill | v1.1 | v1.2, first | v1.2, final |
+|---|---|---|---|---|
+| Payroll, unseen and meant to be harder | 21/21, $0.19, 1.1 min | not run | not run | 21/21, $1.08, 5.3 min |
+| Gift vouchers | 18/18, $0.16 | 18/18, $2.26 | 18/18, $1.78 | 18/18, $0.40, 1.9 min |
+| Foreign currencies | 14/14, $0.11 | 13/14, $1.15 and 14/14, $0.99 | **10/14**, $1.17 | 14/14, $1.05, 4.8 min |
+| Library reservations | 16/16, $0.16 | 16/16, $1.17 | 16/16, $0.46, 2.0 min | not repeated |
+
+- **Only payroll is a fair comparison.** Its checks were written before any run. Rules were changed
+  after runs of the other three. Their runs without the skill are from v1.1.
+- **Payroll was still too easy**: the model alone passes everything.
+- **Most of the saving comes from size.** Reservations, and vouchers in the final run, were small jobs
+  with one agent. Currencies and payroll were medium with seven roles, because the supervisor saw new
+  stored data. The same request can get another size in another run.
+- **Repeated checks** covered only the change, in the runs where something was repeated.
+- **One approval**: every medium job stopped once before building.
+- **Extras**: in the final vouchers run, saving to a file was named as the first thing to fix and
+  offered as a separate job. In payroll, the plan still asked whether to add next year's holidays,
+  which the rule does not want. The session without the skill gave the same warnings in both.
+- **Currencies failed on a fault we had tried to fix twice.** `amount` came back in euros instead of
+  what was entered. The team read our rule "an existing field keeps its meaning" as "amount stays
+  euros". With clearer words it passed. One pass does not show that the fault is gone.
+
+## Project tests
+
+| Test | Version | Result | Cost |
+|---|---|---|---|
+| `bug` | 436eb13 | 8/8 | $0.21 |
+| `again` | 436eb13 | 15/15 | $0.22 |
+| `secret` | 66436b6 | 11/11 | $0.29 |
+| `resume` | 66436b6 | 11/11 | $0.21 |
+| `feature` | 66436b6 | 10/10 | $0.23 |
+| `todo` | 66436b6 | 12/12 | $0.50 |
+
+## Routing: 38 requests
+
+One pass on 66436b6: tuned 10/10, held-out 26/28, $2.84. The misses are `v12-parking-fees` and
+`v12-choir-rota`, two of the three new requests about features that a document describes. All 35 older
+requests passed. The three new requests then ran four more times each, for $0.95, with the same skill:
+
+| Request | Passed, all five runs |
+|---|---|
+| `v12-parking-fees`: a document says every rule | 2 of 5 |
+| `v12-choir-rota`: a clear document, but it needs a new table | 4 of 5 |
+| `v12-late-fees`: a document that leaves the rules open | 5 of 5 |
+
+We then opened the five runs of `v12-parking-fees`, so it is a tuned request from now on. **The rule for
+smaller teams had worked: all five runs chose the size small.** The three misses added the security
+engineer, because our rules did not say whether working out a price counts as "payments". The other two
+runs decided that it does not, which is also the expected answer: no money moves in that code.
+
+The rule now says so (c0f9218). With it, these runs all passed, for $2.58:
+
+| Requests | Runs | Passed |
+|---|---|---|
+| Three new held-out ones, `v12b-`, written before any run | 4 each | 12 of 12 |
+| `v12-parking-fees`, now tuned | 4 | 4 of 4 |
+| The other 18 that name security or payments: 4 tuned, 14 held-out | 1 each | 18 of 18 |
+
+One of the new requests pays people, and security joined in all four runs. The one miss of
+`v12-choir-rota` was not opened. The other 19 requests were not repeated after this change.
+
+## Not tested
+
+- A full routing pass, a project test or a larger task after the last change, to what counts as payments.
+  They ran on 66436b6 or before
+- A second run of any larger task with the final rules
+- Work that is hard enough for the model alone to fail
+- Auto-start, Subagent and Parallel mode, `overlap`, `release`, `metrics`, `assistant`, `mobile`
+  and `studio` with the v1.2 rules
+- Codex, Cursor and other models
+
+These runs cost $14.17.
+
 # v1.1
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.

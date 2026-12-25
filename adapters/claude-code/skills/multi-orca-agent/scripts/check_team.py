@@ -93,7 +93,9 @@ def check_state(state):
         if approvals.get(name) == "pending":
             if state.get("size") == "small":
                 problems.append(f"state.json approvals: {name} is 'pending', but a small job does not stop for it")
-            elif phase in phases and phases.index(phase) > phases.index(name):
+            # A medium job asks for the plan and the design together, after the design.
+            elif phase in phases and phases.index(phase) > phases.index(
+                    "design" if state.get("size") == "medium" else name):
                 problems.append(f"state.json: phase is {phase!r}, but approvals.{name} is still 'pending'")
 
     tasks = state.get("tasks")

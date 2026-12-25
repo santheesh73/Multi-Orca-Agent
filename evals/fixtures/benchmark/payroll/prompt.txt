@@ -1,0 +1,1 @@
+Until now I work out the pay of our night-shift people by hand, every month. Please let the shift book do it. The rules are in docs/pay.md. The office will open GET /months/<YYYY-MM>/pay, load the same as /months/<YYYY-MM>/pay.csv, and use POST /months/<YYYY-MM>/close when a month is finished.

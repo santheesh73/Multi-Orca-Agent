@@ -83,10 +83,11 @@ Easy to confuse:
 A **clear small feature** meets all three. If one does not hold, or you are not sure, it is
 Medium.
 
-1. The request says what should happen, and you can write the criteria from it and from the
-   existing code. A gap with a normal default that is easy to change later is fine: take the
-   default and name it when you finish. A gap that is hard to undo, or that changes what the
-   feature is for, is not.
+1. The request says what should happen, or a document in the project does. Look for one
+   before you size the job. You can write the criteria from these and from the existing
+   code. How long the document is does not matter. A gap with a normal default that is easy
+   to change later is fine: take the default and name it when you finish. A gap that is hard
+   to undo, or that changes what the feature is for, is not.
 2. One engineer can do it in existing code.
 3. It changes no database structure and adds no screen.
 
@@ -118,6 +119,10 @@ shop does not touch payments.
 Personal data means data about people that the product stores, sends, or shows to
 someone else. A tool that only handles its user's own files on their own machine does
 not count.
+
+Payments means that money moves, or that the work handles what moves it: charging, refunds,
+credit that can be spent, card or bank details, a file or call that pays someone. Working out
+or showing a price, a fee or a total does not count by itself, even if someone pays it later.
 
 An API that outsiders use means that people outside the project call it: partners,
 customers, a published library. If nothing says so, assume that only the project's own app

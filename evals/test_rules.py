@@ -19,10 +19,44 @@ class Phases(unittest.TestCase):
             self.assertIn(path.stem[len("role-"):], table)
 
 
+class DescribedFeatures(unittest.TestCase):
+    def test_a_project_document_counts_as_a_clear_request(self):
+        self.assertIn("or a document in the project does", read("routing"))
+        self.assertIn("every rule in it needs a criterion", read("run-modes"))
+
+
+class CheckingAgain(unittest.TestCase):
+    def test_every_checker_covers_only_the_change(self):
+        for role in ("qa-engineer", "code-reviewer", "security-engineer"):
+            self.assertIn('cover only what "Checking again" in the run modes file says', read(f"role-{role}"), role)
+        self.assertIn("### Checking again", (REFERENCES / "run-modes.md").read_text(encoding="utf-8"))
+        self.assertNotIn("again in full", read("gates"))
+
+    def test_work_nobody_has_checked_is_checked_in_full(self):
+        self.assertIn("Work that no check by this role has covered yet is still checked in full", read("run-modes"))
+
+    def test_tests_still_run_in_full_and_a_lost_snapshot_means_a_full_check(self):
+        self.assertIn("QA runs all tests", read("run-modes"))
+        self.assertIn("If it is lost, or that check never finished, check everything", read("run-modes"))
+
+
+class PaymentsTrigger(unittest.TestCase):
+    def test_a_price_alone_is_not_a_payment(self):
+        self.assertIn("Payments means that money moves", read("routing"))
+        self.assertIn("Working out or showing a price, a fee or a total does not count by itself", read("routing"))
+
+
 class ExistingFields(unittest.TestCase):
     def test_whoever_writes_the_plan_or_the_contract_keeps_their_meaning(self):
         for name in ("role-product-manager", "role-system-architect", "run-modes"):
-            self.assertIn("An existing field keeps its meaning", read(name), name)
+            self.assertRegex(read(name), "(?i)what a caller sends comes back the same under the same name", name)
+
+
+class Extras(unittest.TestCase):
+    def test_extras_are_named_and_not_built(self):
+        self.assertIn("Do not put an extra in the criteria, the design or a task", read("gates"))
+        self.assertIn('see "Extras" in the gates file', read("role-product-manager"))
+        self.assertIn('see "Extras" in the gates file', " ".join((REFERENCES.parent / "SKILL.md").read_text(encoding="utf-8").split()))
 
 
 class OldTests(unittest.TestCase):

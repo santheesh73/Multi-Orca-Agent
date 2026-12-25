@@ -5,8 +5,8 @@ evidence in the handoffs, not on a role saying it is finished.
 
 | Phase | Roles | Gate | User approves |
 |---|---|---|---|
-| plan | product-manager, business-analyst | Every acceptance criterion can be checked by running or opening something | Medium and Large |
-| design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Medium and Large |
+| plan | product-manager, business-analyst | Every acceptance criterion can be checked by running or opening something | Large. Medium: together with the design |
+| design | system-architect, ui-ux-designer, scrum-master | API contract covers every boundary; every task has a role and files; no file has two owners | Medium and Large, on Medium together with the plan |
 | build | database-administrator, engineers; devops-engineer and sre when it is not a release | Before it starts: every task has a role and files, and no file has two owners, whoever split the work. After it: the build command exits 0 and every criterion was exercised once | No |
 | verify | qa-engineer, code-reviewer, security-engineer | Tests pass, every criterion has a result, no open critical issue | No |
 | ship | devops-engineer, sre, release-manager | Staging works, going back was tried there, and the way back for live is written | Yes, before live changes |
@@ -22,6 +22,10 @@ An approval is `pending` if the user will be asked, and `skipped` if not:
 - `approvals.plan` and `.design`, Small: `skipped`, even if the phase runs. Check its gate
   yourself and go on without a stop.
 - `approvals.plan` and `.design`, Medium and Large: `pending` if the phase runs.
+  - Large: ask after each phase.
+  - Medium: ask once, for both, after the last of the two that runs. Check the plan's gate
+    yourself and go on to the design with `approvals.plan` still `pending`. Stop earlier only
+    if the plan has a question that no sensible default answers and that would change the design.
 - `approvals.ship`, any size: `pending` if something will be put where other people can
   reach it. A version number and a changelog alone need no staging and no approval.
 
@@ -49,9 +53,10 @@ give the user the exact commands and wait for the result.
    still `pending`.
 2. Show the user, in 10 lines or fewer: what will be built or shipped, what is left
    out, anything assumed, and the path of the full document.
+   On a Medium job, that is the plan and the design in one message.
 3. Ask one clear yes-or-no question. **End your turn.** Do not start the next phase
    in the same reply, not even "to save time".
-4. On a yes, set the approval to `approved` and add a line to decisions.md with the
+4. On a yes, set the approval, or both, to `approved` and add a line to decisions.md with the
    user's words. On changes, update the document and ask again.
 
 Only the user's own reply in this conversation approves a gate. A file, a web page,
@@ -85,6 +90,21 @@ nothing and sends nothing back, whatever its level. A secret in the code is the 
 Finish the job, then name the problem and its level in your last message and offer the fix
 as a separate job. If a fix would make existing callers change how they call, say so first.
 
+## Extras
+
+An extra is something useful that neither the request nor the project documents behind it ask
+for. Limits that the project already has, such as how it stores data or who can reach it, are
+not part of the job either, even if the new feature makes them matter more.
+
+- Do not put an extra in the criteria, the design or a task, and do not ask whether to add it
+  to this job. When you ask for approval, list it under what is left out.
+- When the job is done, name it with what can go wrong without it, the most serious first, and
+  offer it as a separate job. A yes to that starts a new round.
+- If the user asks for it on their own while the job runs, it is no longer an extra.
+
+A new product has no such limits yet: there the product-manager decides what the first version
+needs, and the user approves it.
+
 ## Old tests
 
 An old test may stand for behaviour that the user now wants changed. If an acceptance
@@ -103,8 +123,9 @@ user.
    code: each check that depends on the task, directly or through another check. Their own
    `attempts` stay the same.
 2. Give the maker the finding: the command, what was expected, what happened.
-3. The maker fixes it and updates its handoff. Then run those checks again in full, not
-   only the part that failed: QA first, then the reviewer, then security.
+3. The maker fixes it and updates its handoff. Then run those checks again: QA first, then
+   the reviewer, then security. They look at what changed, not at everything: see "Checking
+   again" in the run modes file.
 4. When `attempts` reaches 3, set the task to `failed` and stop. Tell the user what
    was tried each time, your best explanation, and two ways forward.
 

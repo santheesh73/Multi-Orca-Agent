@@ -13,7 +13,8 @@ Team: product-manager (lead) → system-architect → backend-engineer → qa-en
   product gets a full team.
 - **Written handoffs with evidence.** A task is not done until its file shows the
   command that was run and what came out.
-- **You approve the plan, the design and any release.** The agent stops and asks. It tries
+- **You approve the plan, the design and any release.** The agent stops and asks, once for
+  plan and design together when it is a feature, and not at all for a small job. It tries
   a release and the way back on staging, or on a test copy, before it asks.
 - **Pick up where you left off.** Everything is in `.team/`, so a new session can
   continue.
@@ -54,7 +55,7 @@ real results with their plans and handoffs.
 
 ## Status
 
-This is v1.1, with all 19 roles.
+This is v1.2, with all 19 roles.
 
 **It has not made better code than asking directly** ([the numbers](evals/RESULTS.md)):
 
@@ -62,6 +63,7 @@ This is v1.1, with all 19 roles.
 |---|---|---|
 | Four small, clear tasks, v1.0 | The same | 4 to 50 times as much |
 | Three larger tasks, v1.1, one or two runs each | The same, or one check worse | 7 to 14 times as much |
+| Four larger tasks, v1.2, latest run of each | The same | 2.5 to 10 times as much |
 
 What you get for the extra cost is a plan you approve, more tests, a review, a written record
 you can carry on from, and a list of faults that were there before. Use it when you want those.

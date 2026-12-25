@@ -3,7 +3,7 @@ name: multi-orca-agent
 description: Load this skill first, before exploring, planning or writing code, whenever the user wants something made that does not exist yet (an app, site, game, API, tool or script), a new feature in existing code, or other multi-step work, or wants to resume a project that has a .team/ folder. A casual wish counts as much as a specification, even if it never says app, software or team, and even if you could build it directly, because the user installed this to get a plan to approve, tests and a review instead of code straight away. It runs the work as a software team. One supervisor picks the roles the job needs (product manager, architect, designer, engineers, QA, code reviewer, security and more), runs them in order with written handoffs, and stops for user approval at each gate. Also load it when the user asks for the team or for one of these roles by name. Do not load it for one-line fixes, small tweaks, quick questions or explaining code, unless the user asks for the team.
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Multi-Orca-Agent: supervisor
@@ -144,6 +144,8 @@ Every role also writes its own handoff file.
   diff and the test output, not from what you remember writing.
 - **The checker never fixes.** Findings go back to the role that made the work.
 - **Three failed attempts, then stop** and ask the user.
+- **Only what was asked.** The job is what the request and the project documents behind it ask
+  for. Extras are named, not built: see "Extras" in the gates file.
 - **Stay in scope.** A file outside the task's `owns` needs a supervisor update to
   state.json first.
 - **Clean up only what you started.** Stop a program by the process id you noted when you
@@ -174,6 +176,6 @@ When the last gate passes, set `phase` to `done` and tell the user, briefly:
 
 - what was built, the command to run it, and anything you assumed
 - which criteria passed, and how that was checked
-- open issues and anything not tested
+- open issues, extras you left out, and anything not tested
 - in Solo mode: the reviews were done by the same agent that wrote the code, so a
   human look at the diff is still worthwhile

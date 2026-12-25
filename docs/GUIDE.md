@@ -7,19 +7,25 @@ How to work with the team. To install it, see the [README](../README.md).
 1. **You ask.** The supervisor looks at the project and announces the team in one line, with
    the size and the reason.
 2. **Plan.** For a feature or a new product, the product manager writes what will be built, as
-   criteria that can be checked. You see a summary and say yes, or what to change.
+   criteria that can be checked. For a new product you see a summary and say yes, or what to
+   change. For a feature this comes together with the design.
 3. **Design.** The architect decides how, and splits the work so that no file has two owners.
-   You approve this too.
+   You approve this too: for a feature, the plan and the design in one go.
 4. **Build.** Engineers write the code. Nothing is committed unless you ask.
 5. **Verify.** QA tests every criterion and the reviewer reads the changes. Problems go back to
-   the engineer. After three failed attempts the team stops and asks you.
+   the engineer, and then only the repair is checked again. After three failed attempts the team
+   stops and asks you.
 6. **Ship**, only if you ask for it. The new version and the way back are tried on staging, or
    on a test copy. Then you are asked about that one version in that one place.
 7. **Support**, when it is needed: documentation or an analysis.
 
-A bug fix or a clear small feature has no approval for a plan or a design. You get the
+A bug fix or a clear small feature has no approval for a plan or a design. A feature is also
+clear when a document in your project says how it should work. You get the
 engineer, QA and the reviewer without any questions in between. If such a job changes the
 database or an API that others use, the role for that joins, still without a stop.
+
+The team builds what you and your project's documents ask for. If it sees something else worth
+doing, it tells you at the end and offers it as a separate job.
 
 If your request changes something that an old test expects, QA updates that test. Any other
 old test that breaks holds up the work.
@@ -102,7 +108,8 @@ python3 <skill folder>/scripts/check_team.py <project folder>
 For a small fix, a question, an experiment you will throw away, or a small feature you can
 describe exactly, ask your agent directly. In [our comparison](../evals/RESULTS.md) the team
 scored the same on such tasks and cost 4 to 50 times as much. On three larger tasks it did not
-score better either, for 7 to 14 times the cost.
+score better either, for 7 to 14 times the cost. Version 1.2 costs less, 2.5 to 10 times, with the
+same scores as asking directly.
 
 It makes more sense when you want to agree on the plan first, need tests and a review on
 record, or will carry on over several sessions.
