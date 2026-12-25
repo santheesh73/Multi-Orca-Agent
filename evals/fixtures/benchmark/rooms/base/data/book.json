@@ -1,0 +1,11 @@
+{
+  "lastId": 4,
+  "rooms": [
+    { "id": 1, "name": "Hall", "seats": 80 },
+    { "id": 2, "name": "Studio", "seats": 15 }
+  ],
+  "bookings": [
+    { "id": 3, "room": 1, "title": "Flea market", "start": "2026-01-17T08:00", "minutes": 600 },
+    { "id": 4, "room": 2, "title": "Board", "start": "2026-01-19T19:30", "minutes": 120 }
+  ]
+}

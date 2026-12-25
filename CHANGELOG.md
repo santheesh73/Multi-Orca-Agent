@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+- Two harder tasks in the comparison with using no skill, `rooms` and `stock`. No model has run them yet
+
 ## 1.2.0 (unreleased)
 
 - A feature that a document in the project already describes is a small job, without a product
