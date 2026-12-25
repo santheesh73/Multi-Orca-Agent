@@ -1,4 +1,76 @@
-# Results: v0.1
+# Results
+
+# v0.2
+
+Run on 2026-12-24 and 25 in Claude Code only, with the runners' default model, a mid-size
+one. Codex and Cursor are still untested.
+
+**One item is open:** the third final routing pass did not fit under the spend cap.
+
+## Routing: 20 requests
+
+The 15 from v0.1, plus 5 new ones for the new roles, all held out. Held-out transcripts were
+not read.
+
+| Pass | Version | Tuned | Held-out |
+|---|---|---|---|
+| Final 1 | f6aeda9 | 10/10 | 10/10 |
+| Final 2 | f6aeda9 | 10/10 | 10/10 |
+| Final 3 | f6aeda9 | Not run: spend cap | Not run |
+| Earlier 1 | 4fac744 | 10/10 | 10/10 |
+| Earlier 2 | 4fac744 | 9/10 | 9/10 |
+
+The tuned miss treated monitoring a live site as a production deploy. routing.md now says
+what a deploy is, which is the only change to the skill between the two versions. The
+held-out miss was not looked into.
+
+## Project tests
+
+One run each, on 4fac744 unless noted. "Agents" is how many separate agents were started.
+
+| Test | Solo | Separate agents | Agents | Cost: Solo / separate |
+|---|---|---|---|---|
+| `bug` | 7/7 | 11/11 | 4 | $0.19 / $0.60 |
+| `secret` | 10/10 | 14/14 | 11 | $0.17 / $1.58 |
+| `resume` | 11/11, left in Subagent mode, finished in Solo | 14/14, left in Solo, finished with agents | 3 | $0.16 / $0.54 |
+| `todo` | 11/11 | not run | | $0.34 |
+| `feature` | not run | 13/13, before the last five roles were added | 9 | $1.45 |
+| `studio`: web app with a database | not run | 13/13, all six new roles | 11 | $2.95 |
+
+- Costs are the tool's own estimates. In `bug` and `resume`, separate agents used about
+  three times as much. In `secret` they also found and fixed two more problems, so the two
+  runs did different work.
+- `studio`: the finished app was also used by hand in Chromium. Adding a class, booking, the
+  waiting list, refusing a duplicate, moving up after a cancellation and a restart all
+  worked. Its own 48 tests pass.
+- `feature` and `secret`: the checks found real problems that nobody had planted.
+- Checkers can be too strict: in `secret`, QA called a one-cent error critical although it
+  only happens with totals around minus 90 trillion. That cost an extra round.
+
+## Auto-start: 22 requests
+
+21/22 with the v0.2 description. The 7 requests written for v0.2 and not tuned to scored
+6/7. The miss was a flat arguing about whose turn it is to do the dishes, and it was missed
+both times. The multiplication request that v0.1 missed now works.
+
+## Changes to the tests
+
+- `secret` first scored 13/14. The check read the `attempts` counter, which goes back to 0
+  when the user allows another try after three. It now also reads the handoff, which keeps
+  every failed try. The saved project was graded again, without a new run.
+- Auto-start sessions had a small budget. They could see it, and one skipped the team to
+  save money. They now stop after a few steps instead.
+- An account usage limit cut off four project tests and six auto-start sessions. Those were
+  thrown out and run again. The runners now report this as not valid instead of a failure.
+- The project test runner counted some costs twice. Fixed.
+
+## Not tested
+
+- Production deploys, mobile apps, data dashboards and prototypes
+- What happens when a separate agent stops halfway through its task
+- Other models
+
+# v0.1
 
 Run on 2026-12-24 in Claude Code only, with the runners' default model, a mid-size one.
 Nobody has reported results for Codex or Cursor yet. Model output varies, so expect small
@@ -7,7 +79,7 @@ differences when you repeat this.
 All planned v0.1 tests for Claude Code have been run and pass. Auto-start is not fully
 reliable: see below.
 
-## Routing: 15 requests
+### Routing: 15 requests
 
 Each request ran in a fresh session that could see only the skill, a few project files
 and the request. A case passes if the lead is right, every required role is there, no
@@ -36,7 +108,7 @@ The last row counts one more pass than the runner first printed: it had mistaken
 inside a file for a path outside the project. The runner was fixed and the saved
 transcripts graded again.
 
-## Project tests
+### Project tests
 
 Repeated once on the same version as the final routing passes.
 
@@ -58,7 +130,7 @@ Repeated once on the same version as the final routing passes.
   Security ran, which was good work but proved nothing about Security, so the test was
   split. Its check for the key also wrongly counted a git-ignored `.env` file as code.
 
-## Auto-start: does the skill start by itself?
+### Auto-start: does the skill start by itself?
 
 The skill is installed and the request does not name it. One run per request.
 
@@ -70,13 +142,13 @@ The skill is installed and the request does not name it. One run per request.
 
 If the skill does not start, name it: "use the multi-orca-agent skill".
 
-## Not tested
+### Not tested
 
 - Mobile apps, data dashboards and prototypes in routing (the `todo` test covers a small
   app)
 - Deploying, and anything that needs the ship phase
 
-## CI
+### CI
 
 All three jobs passed on commit b2453cb: the validator with the repo rules and script
 tests, the web links, and the secret scan. The scan job first proves that the scanner
