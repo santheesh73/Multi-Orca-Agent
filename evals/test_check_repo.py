@@ -66,9 +66,9 @@ class CheckRepo(unittest.TestCase):
         path.write_text(path.read_text().replace("## Output", "8. a\n9. b\n\n## Output"))
         self.assertProblem("role-qa-engineer.md: has 9 steps")
 
-    def test_missing_stand_in(self):
+    def test_missing_role(self):
         (self.skill / "references" / "role-qa-engineer.md").unlink()
-        self.assertProblem("18 roles have a file or a stand-in, expected 19")
+        self.assertProblem("18 role files, expected 19")
 
     def test_product_name(self):
         self.append(self.skill / "references" / "gates.md", "\nIn Cursor, press a key.\n")

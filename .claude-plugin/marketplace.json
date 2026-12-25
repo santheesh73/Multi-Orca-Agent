@@ -1,0 +1,14 @@
+{
+  "name": "multi-orca-agent",
+  "description": "Runs your coding agent as a software team: a supervisor picks from 19 roles, each hands over with evidence, and you approve the plan, the design and any release.",
+  "owner": {
+    "name": "Sri Nikesh"
+  },
+  "plugins": [
+    {
+      "name": "multi-orca-agent",
+      "description": "Runs your coding agent as a software team: a supervisor picks from 19 roles, each hands over with evidence, and you approve the plan, the design and any release.",
+      "source": "./adapters/claude-code"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "multi-orca-agent",
+  "version": "0.4.0",
+  "description": "Runs your coding agent as a software team: a supervisor picks from 19 roles, each hands over with evidence, and you approve the plan, the design and any release.",
+  "author": {
+    "name": "Sri Nikesh"
+  },
+  "homepage": "https://github.com/santheesh73/Multi-Orca-Agent",
+  "repository": "https://github.com/santheesh73/Multi-Orca-Agent",
+  "license": "Apache-2.0",
+  "keywords": [
+    "software-team",
+    "multi-agent",
+    "code-review",
+    "planning"
+  ]
+}

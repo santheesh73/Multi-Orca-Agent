@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+Not yet tested with a model.
+
+- The last three role files: mobile-engineer, ai-ml-engineer, data-analyst. No role needs a
+  stand-in any more
+- A plugin for Claude Code, generated from the skill, with one agent type per role that
+  cannot start other agents
+- New tests: one project per new role with hidden checks, running a project test through the
+  plugin, and unseen routing requests
+
 ## 0.3.0 (unreleased)
 
 - Parallel mode: engineers build at the same time, each in its own copy of the project, if

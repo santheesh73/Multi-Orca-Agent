@@ -26,6 +26,16 @@ npx skills add santheesh73/Multi-Orca-Agent
 
 Or copy `skills/multi-orca-agent` into the folder where your tool looks for skills.
 
+In Claude Code you can install it as a plugin instead:
+
+```bash
+claude plugin marketplace add santheesh73/Multi-Orca-Agent
+claude plugin install multi-orca-agent@multi-orca-agent
+```
+
+The plugin adds one agent type per role, and those cannot start agents of their own. Use
+one of the two, not both.
+
 ## Use
 
 Ask for something to be built, or name the team:
@@ -41,10 +51,8 @@ or Security, it tells you what could be missed, then does as you say.
 
 ## Status
 
-This is v0.3. It has 16 of the 19 roles: product-manager, business-analyst, scrum-master,
-system-architect, ui-ux-designer, database-administrator, frontend-engineer,
-backend-engineer, fullstack-engineer, qa-engineer, code-reviewer, security-engineer,
-devops-engineer, sre, release-manager and technical-writer. For the other 3, it names the right role and uses the closest one it has.
+This is v0.4, with all 19 roles. **New in v0.4 and not yet tested with a model:** the
+mobile-engineer, ai-ml-engineer and data-analyst roles, and the plugin.
 
 | Mode | How it works | Used for |
 |---|---|---|
@@ -86,10 +94,11 @@ To test another tool, follow [TESTING.md](TESTING.md).
 | [references/](skills/multi-orca-agent/references) | Routing, gates, run modes, handoff format and the role files |
 | [assets/](skills/multi-orca-agent/assets) | Templates for the documents and the state file |
 | [scripts/check_team.py](skills/multi-orca-agent/scripts/check_team.py) | Optional check for `.team/`. Needs Python 3 |
+| [adapters/claude-code/](adapters/claude-code) | The plugin, generated from the skill |
 | [evals/](evals) | The tests and their results |
 | [docs/SPEC.md](docs/SPEC.md) | The design and the milestones |
 
-Next: v0.4 adds the last three roles and a plugin for Claude Code.
+Next: v1.0 brings full documentation, examples and a comparison with using no skill.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) ·
 Licensed under [Apache-2.0](LICENSE)

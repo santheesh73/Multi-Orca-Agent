@@ -8,7 +8,7 @@ pick the project up. All paths are relative to the project root.
 | `.team/state.json` | Where the project stands | Supervisor only |
 | `.team/docs/tasks.md` | The request, task goals, acceptance criteria | Supervisor only |
 | `.team/decisions.md` | Choices and reasons | Supervisor only |
-| `.team/docs/*.md` (others) | `prd.md`, `rules.md`, `architecture.md`, `api-contract.md`, `ux.md`, `work-split.md`, `release.md`, `runbook.md` | The role that owns the document |
+| `.team/docs/*.md` (others) | `prd.md`, `rules.md`, `architecture.md`, `api-contract.md`, `ux.md`, `work-split.md`, `release.md`, `runbook.md`, `metrics.md` | The role that owns the document |
 | `.team/handoffs/<id>-<role>.md` | The result of one task | The role that did the task |
 
 Never put a secret in any of them. Write where it is and what kind it is, for
@@ -26,7 +26,7 @@ Valid JSON, these fields only:
 | `phase` | `plan`, `design`, `build`, `verify`, `ship`, `support`, `done` |
 | `approvals.plan`, `.design`, `.ship` | `pending`, `approved`, `skipped` |
 | `tasks[].id` | `T1`, `T2`, ... never reused |
-| `tasks[].role` | The role file that does the work. For a stand-in, the stand-in's name |
+| `tasks[].role` | The role file that does the work |
 | `tasks[].status` | `todo`, `doing`, `done`, `blocked`, `failed` |
 | `tasks[].depends_on` | Task ids that must be `done` first |
 | `tasks[].owns` | Files or globs this task may change. `[]` for tasks that only report |

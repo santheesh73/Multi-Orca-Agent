@@ -1,6 +1,6 @@
 # Routing: from request to team
 
-Work through steps 1 to 6 in order. Triggers (step 5) are in SKILL.md.
+Work through steps 1 to 5 in order. Triggers (step 5) are in SKILL.md.
 
 ## 1. Existing or new code
 
@@ -108,16 +108,3 @@ not count.
 
 A production deploy means the request is to put a new version in front of users. Work on
 something that is already live, or that will be deployed some day, does not count.
-
-## 6. Stand-ins
-
-These roles have no file yet. Announce the right role and its stand-in, then use
-the stand-in's file with the extra duty and the edit rights below. Record the
-stand-in as the task's `role`. If one stand-in covers several roles in the same
-phase, give it one task.
-
-| Role | Stand-in | Extra duty | May edit |
-|---|---|---|---|
-| data-analyst | product-manager | Define each metric: formula, source, period | PRD |
-| mobile-engineer | fullstack-engineer | Say what could not be tested without a device | Application code it owns |
-| ai-ml-engineer | fullstack-engineer | Test with fixed sample inputs, treat model output as untrusted | Application code it owns |
