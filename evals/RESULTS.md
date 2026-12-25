@@ -64,18 +64,28 @@ smaller teams had worked: all five runs chose the size small.** The three misses
 engineer, because our rules did not say whether working out a price counts as "payments". The other two
 runs decided that it does not, which is also the expected answer: no money moves in that code.
 
-The rule now says so (c0f9218). It has not been tested with a model. Three new unseen requests for it,
-`v12b-`, have not been run either. The one miss of `v12-choir-rota` was not opened.
+The rule now says so (c0f9218). With it, these runs all passed, for $2.58:
+
+| Requests | Runs | Passed |
+|---|---|---|
+| Three new held-out ones, `v12b-`, written before any run | 4 each | 12 of 12 |
+| `v12-parking-fees`, now tuned | 4 | 4 of 4 |
+| The other 18 that name security or payments: 4 tuned, 14 held-out | 1 each | 18 of 18 |
+
+One of the new requests pays people, and security joined in all four runs. The one miss of
+`v12-choir-rota` was not opened. The other 19 requests were not repeated after this change.
 
 ## Not tested
 
-- More than one routing pass, or a second run of any larger task with the final rules
+- A full routing pass, a project test or a larger task after the last change, to what counts as payments.
+  They ran on 66436b6 or before
+- A second run of any larger task with the final rules
 - Work that is hard enough for the model alone to fail
 - Auto-start, Subagent and Parallel mode, `overlap`, `release`, `metrics`, `assistant`, `mobile`
   and `studio` with the v1.2 rules
 - Codex, Cursor and other models
 
-These runs cost $11.59.
+These runs cost $14.17.
 
 # v1.1
 
