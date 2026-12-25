@@ -25,6 +25,18 @@ class DescribedFeatures(unittest.TestCase):
         self.assertIn("every rule in it needs a criterion", read("run-modes"))
 
 
+class CheckingAgain(unittest.TestCase):
+    def test_every_checker_covers_only_the_change(self):
+        for role in ("qa-engineer", "code-reviewer", "security-engineer"):
+            self.assertIn('cover only what "Checking again" in the run modes file says', read(f"role-{role}"), role)
+        self.assertIn("### Checking again", (REFERENCES / "run-modes.md").read_text(encoding="utf-8"))
+        self.assertNotIn("again in full", read("gates"))
+
+    def test_tests_still_run_in_full_and_a_lost_snapshot_means_a_full_check(self):
+        self.assertIn("QA runs all tests", read("run-modes"))
+        self.assertIn("If it is lost, or that check never finished, check everything", read("run-modes"))
+
+
 class ExistingFields(unittest.TestCase):
     def test_whoever_writes_the_plan_or_the_contract_keeps_their_meaning(self):
         for name in ("role-product-manager", "role-system-architect", "run-modes"):

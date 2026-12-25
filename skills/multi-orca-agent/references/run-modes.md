@@ -78,7 +78,7 @@ file is all the next one has.
 The Solo loop, except that every qa-engineer, code-reviewer and security-engineer task goes
 to a fresh agent. For those, follow steps 1 to 4 of the Subagent loop and use its brief. If a
 check fails, take the maker's role again and fix it yourself, then start a fresh agent for
-each check that has to run again.
+each check that has to run again, with the "Already checked" line in its brief.
 
 ## Subagent loop
 
@@ -115,6 +115,7 @@ Handoff format, evidence, snapshots: <absolute path of handoff-format.md>
 Severity levels: <absolute path of gates.md>, section "Severity"
 Checking rules: <check tasks only: absolute path of run-modes.md>, section "Checking work"
 Starting point: <from tasks.md>
+Already checked: <only when checking again: the last snapshot this role looked at>
 Before this task: <the snapshot in `before`>
 You may change: <owns>, and .team/handoffs/<id>-<role>.md. Nothing else.
 Last try failed: <retries only: the finding, copied from the check's handoff>
@@ -155,6 +156,20 @@ the checker is the same agent that wrote the code, so memory is the main risk.
 - For each criterion, look for an input that breaks it before you accept it.
 - Do not explain a problem away because you know why the code is like that. If a
   reader would trip over it, report it.
+
+### Checking again
+
+When a role has already finished a check in this job, and code changed or was added since, the
+next check by that role covers only the change. That is so for a repeated task and for a new one.
+
+- The change is the diff from the snapshot in that role's last check task (`before`) to now.
+  Note that id before you replace it. If it is lost, or that check never finished, check
+  everything.
+- QA runs all tests, repeats what failed, and tests the criteria that the changed code serves.
+- The reviewer reads the change and whatever calls it.
+- Security looks at the entry points and the data that the change touches, and searches the
+  change for secrets. If it touches none, that is the result.
+- Keep the earlier results in the handoff, and mark which ones were repeated.
 
 ## A new request
 

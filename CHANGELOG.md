@@ -4,6 +4,8 @@
 
 - A feature that a document in the project already describes is a small job, without a product
   manager and an architect. A change to the database or a new screen still makes it a medium one
+- After a repair, QA, the reviewer and security check only what changed since they last looked.
+  All tests still run
 
 ## 1.1.0 (unreleased)
 

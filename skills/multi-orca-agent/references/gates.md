@@ -103,8 +103,9 @@ user.
    code: each check that depends on the task, directly or through another check. Their own
    `attempts` stay the same.
 2. Give the maker the finding: the command, what was expected, what happened.
-3. The maker fixes it and updates its handoff. Then run those checks again in full, not
-   only the part that failed: QA first, then the reviewer, then security.
+3. The maker fixes it and updates its handoff. Then run those checks again: QA first, then
+   the reviewer, then security. They look at what changed, not at everything: see "Checking
+   again" in the run modes file.
 4. When `attempts` reaches 3, set the task to `failed` and stop. Tell the user what
    was tried each time, your best explanation, and two ways forward.
 

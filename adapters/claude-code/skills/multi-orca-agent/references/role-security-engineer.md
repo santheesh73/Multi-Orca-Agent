@@ -18,6 +18,8 @@ Look at the change as an attacker would, and report what they could do.
 - The code behind every entry point the change adds or alters
 
 ## Steps
+When checking again, cover only what "Checking again" in the run modes file says.
+
 1. List the entry points in scope and, for each, what the caller controls: body, URL,
    headers, file names, identifiers.
 2. Search for secrets in every file, including config, tests, examples and anything

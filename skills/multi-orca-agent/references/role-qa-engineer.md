@@ -20,6 +20,8 @@ Find out, by running it, whether the software does what the criteria say.
 - Read the maker's handoff last
 
 ## Steps
+When checking again, cover only what "Checking again" in the run modes file says.
+
 1. Before reading the code, list for each criterion one normal case and the cases
    most likely to break it: empty, just over the limit, wrong type, repeated, out of
    order, after a restart.

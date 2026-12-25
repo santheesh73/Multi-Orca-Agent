@@ -12,7 +12,8 @@ How to work with the team. To install it, see the [README](../README.md).
    You approve this too.
 4. **Build.** Engineers write the code. Nothing is committed unless you ask.
 5. **Verify.** QA tests every criterion and the reviewer reads the changes. Problems go back to
-   the engineer. After three failed attempts the team stops and asks you.
+   the engineer, and then only the repair is checked again. After three failed attempts the team
+   stops and asks you.
 6. **Ship**, only if you ask for it. The new version and the way back are tried on staging, or
    on a test copy. Then you are asked about that one version in that one place.
 7. **Support**, when it is needed: documentation or an analysis.

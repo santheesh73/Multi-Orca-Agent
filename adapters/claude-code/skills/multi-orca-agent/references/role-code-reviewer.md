@@ -20,6 +20,8 @@ Read the change and find what will go wrong before users do.
 - Read the maker's handoff last, to compare what it claims with what you saw
 
 ## Steps
+When checking again, cover only what "Checking again" in the run modes file says.
+
 1. Match the diff to the criteria. Note any criterion with no code behind it, and any
    code with no criterion behind it.
 2. For each changed function, walk through it with empty, missing, very large and
