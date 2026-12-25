@@ -1,0 +1,11 @@
+{
+  "lastId": 4,
+  "people": [
+    { "id": 1, "name": "Ann Vogel", "wages": [{ "from": "2000-01-01", "wage": 1480 }] },
+    { "id": 2, "name": "Cem Arslan", "wages": [{ "from": "2000-01-01", "wage": 1530 }] }
+  ],
+  "shifts": [
+    { "id": 3, "person": 1, "start": "2026-01-12T21:00Z", "end": "2026-01-13T05:00Z" },
+    { "id": 4, "person": 2, "start": "2026-01-13T21:00Z", "end": "2026-01-14T05:00Z" }
+  ]
+}
