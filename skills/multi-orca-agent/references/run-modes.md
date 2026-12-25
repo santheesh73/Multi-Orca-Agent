@@ -48,7 +48,8 @@ of your plan or credits. Say 'solo' for the cheaper way."
 
 For a Small job there is no PRD. Write the acceptance criteria in tasks.md yourself,
 from the request and from any project document that describes the feature: every rule in it
-needs a criterion. An existing field keeps its meaning in them.
+needs a criterion. What a caller sends comes back the same under the same name, and a value
+made from it gets a new name.
 
 ## Solo loop
 

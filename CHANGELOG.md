@@ -7,6 +7,9 @@
 - After a repair, QA, the reviewer and security check only what changed since they last looked.
   All tests still run
 - A medium job asks once, for the plan and the design together. A large one still asks twice
+- Clearer: what a caller sends comes back unchanged, and a converted value gets a new name. The
+  old wording could be read both ways
+- A harder task in the comparison with using no skill, `payroll`. It has not been run yet
 - Three unseen routing requests for features that a document describes
 
 ## 1.1.0 (unreleased)
