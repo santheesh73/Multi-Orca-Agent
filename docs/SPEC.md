@@ -294,3 +294,28 @@ v0.2 is done when:
 5. Without separate agents, the skill falls back to Solo mode and finishes.
 6. All 15 routing cases pass three times, and 5 new held-out cases are reported
    separately.
+
+## 2026-12-25: approval of the v0.3 plan
+
+1. Parallel mode is offered when the user approves the design. Tasks run one at a time
+   unless the user says yes. It covers build tasks only.
+2. The skill still never commits for the user. Copies are made from a snapshot that no
+   branch points to.
+3. A failure that real use would never reach is not critical.
+4. Usage cap for v0.3 test runs: $16, separate from earlier versions. Raised to $21 on
+   2026-12-25 to finish the tests.
+5. Pushes: `feat/v0.3` may be pushed without asking. Ask before opening a pull request,
+   merging, or pushing to any other branch.
+
+Checkpoint: build Parallel mode and the severity fix, run one small project with two
+engineers at once, then show the owner the result, the time and the cost. Then stop and
+wait.
+
+v0.3 is done when:
+1. Two engineers have worked at the same time, and the combined app passes its tests.
+2. The user's branch, history and uncommitted work are unchanged, and no copies are left.
+3. An overlap or a stopped agent is handled without losing work.
+4. A practice release to a local test copy works, including rolling back, and stops for the
+   user's approval. Nothing is really deployed.
+5. The Solo and Subagent tests still pass, including `bug`, `resume` and `secret`.
+6. Routing passes three times, with 5 new held-out cases reported separately.

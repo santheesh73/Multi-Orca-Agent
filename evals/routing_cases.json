@@ -1,26 +1,11 @@
 {
   "about": "Expected answers come from docs/SPEC.md (project type, task, size and trigger tables). 'lead' lists the accepted leads. In 'required', a|b means either one. 'allowed' lists roles that are fine but not needed; any other role is a failure. 'held_out' cases are never used to tune the skill.",
-  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out",
+  "held_out_choice": "random.Random('multi-orca-agent v0.1').sample(ids, 5), drawn once before the first run. The five \"v2-\" cases were written with the v0.2 roles, before those roles were first run, and are all held out. The same goes for the five \"v3-\" cases and the v0.3 roles",
   "stand_ins": {
     "mobile-engineer": [
       "fullstack-engineer"
     ],
     "ai-ml-engineer": [
-      "fullstack-engineer"
-    ],
-    "devops-engineer": [
-      "fullstack-engineer"
-    ],
-    "sre": [
-      "fullstack-engineer",
-      "system-architect"
-    ],
-    "release-manager": [
-      "fullstack-engineer",
-      "product-manager"
-    ],
-    "technical-writer": [
-      "product-manager",
       "fullstack-engineer"
     ],
     "data-analyst": [
@@ -466,6 +451,107 @@
       ],
       "allowed": [],
       "basis": "Small styling fix. No new screen."
+    },
+    {
+      "id": "v3-slow-checks",
+      "held_out": true,
+      "request": "We wait 25 minutes for the checks on every pull request. Get that down",
+      "files": {
+        "package.json": "{\"name\":\"shop\",\"version\":\"1.0.0\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n",
+        ".github/workflows/ci.yml": "on: pull_request\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm install\n      - run: npm run lint\n      - run: npm test\n      - run: npm run e2e\n"
+      },
+      "lead": [
+        "devops-engineer"
+      ],
+      "required": [
+        "devops-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [],
+      "basis": "Task table: CI/CD is led by DevOps. A pipeline is code, so QA and Reviewer join."
+    },
+    {
+      "id": "v3-full-disk",
+      "held_out": true,
+      "request": "The disk ran full last night and took the site with it. How do we see that coming next time?",
+      "files": {
+        "docker-compose.yml": "services:\n  web:\n    build: .\n    volumes: [\"./uploads:/app/uploads\"]\n",
+        "package.json": "{\"name\":\"gallery\",\"version\":\"1.0.0\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n"
+      },
+      "lead": [
+        "sre"
+      ],
+      "required": [
+        "sre"
+      ],
+      "allowed": [
+        "devops-engineer",
+        "security-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "basis": "Task table: outage and monitoring are led by SRE."
+    },
+    {
+      "id": "v3-what-changed",
+      "held_out": true,
+      "request": "Write up what is new since 3.1 so that we can tag 3.2 on Friday",
+      "files": {
+        "package.json": "{\"name\":\"planner\",\"version\":\"3.1.0\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n",
+        "CHANGELOG.md": "# Changelog\n\n## 3.1.0\n\n- Week view\n",
+        "docs/merged.md": "- Repeat events\n- Fixed: wrong time zone in exports\n"
+      },
+      "lead": [
+        "release-manager"
+      ],
+      "required": [
+        "release-manager"
+      ],
+      "allowed": [
+        "technical-writer"
+      ],
+      "basis": "Task table: version and changelog are led by Release. No code changes and no deploy."
+    },
+    {
+      "id": "v3-new-hires",
+      "held_out": true,
+      "request": "New colleagues can't work out how to call our orders service. Write them something they can follow",
+      "files": {
+        "package.json": "{\"name\":\"orders\",\"version\":\"1.0.0\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n",
+        "src/server.js": "// GET /orders?status=open|sent, POST /orders {items: [{sku, qty}]}\n"
+      },
+      "lead": [
+        "technical-writer"
+      ],
+      "required": [
+        "technical-writer"
+      ],
+      "allowed": [],
+      "basis": "Task table: API docs and guides are led by the Writer. The API does not change."
+    },
+    {
+      "id": "v3-previews",
+      "held_out": true,
+      "request": "Every branch should get its own preview address without anyone doing anything",
+      "files": {
+        "package.json": "{\"name\":\"site\",\"version\":\"1.0.0\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/server.js\",\"test\":\"node --test\"}}\n",
+        ".github/workflows/deploy.yml": "on:\n  push:\n    branches: [main]\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./deploy.sh\n"
+      },
+      "lead": [
+        "devops-engineer"
+      ],
+      "required": [
+        "devops-engineer",
+        "qa-engineer",
+        "code-reviewer"
+      ],
+      "allowed": [
+        "sre",
+        "security-engineer",
+        "system-architect"
+      ],
+      "basis": "Task table: CI/CD is led by DevOps. A pipeline is code, so QA and Reviewer join. Previews are not production."
     }
   ]
 }

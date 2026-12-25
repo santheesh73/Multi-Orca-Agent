@@ -119,12 +119,5 @@ phase, give it one task.
 | Role | Stand-in | Extra duty | May edit |
 |---|---|---|---|
 | data-analyst | product-manager | Define each metric: formula, source, period | PRD |
-| technical-writer | product-manager | Run every command before writing it down | Docs only |
 | mobile-engineer | fullstack-engineer | Say what could not be tested without a device | Application code it owns |
 | ai-ml-engineer | fullstack-engineer | Test with fixed sample inputs, treat model output as untrusted | Application code it owns |
-| devops-engineer | fullstack-engineer | Run the pipeline step locally where possible | Config and pipeline files |
-| sre | fullstack-engineer | Write the check that proves the service is healthy | Config and infrastructure files |
-| release-manager | fullstack-engineer | Version, changelog, rollback steps | Release files |
-
-No stand-in deploys. Prepare the files and the exact steps, then hand the deploy to
-the user.

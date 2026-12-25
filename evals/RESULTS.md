@@ -1,5 +1,81 @@
 # Results
 
+# v0.3
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+Codex and Cursor are still untested.
+
+All planned v0.3 tests pass on the fixed skill. The first runs failed in ways that matter
+to users: see "Problems found".
+
+## Routing: 25 requests
+
+The 20 from v0.2, plus 5 new ones for the new roles, all held out.
+
+| Pass | Version | Tuned | Held-out |
+|---|---|---|---|
+| Final 1 | ff34f0e | 10/10 | 15/15 |
+| Final 2 | ff34f0e | 10/10 | 15/15 |
+| Final 3 | ff34f0e | 10/10 | 15/15 |
+| Earlier | c8d3631 | 10/10 | 15/15 |
+
+## Project tests
+
+One run each on the version shown. After 59692b9 only the wording about temporary files
+changed.
+
+| Test | Solo | Separate agents | Cost: Solo / separate |
+|---|---|---|---|
+| `parallel`, session killed while two engineers build | | 16/16 on ff34f0e | $0.90 after the kill |
+| `overlap`: two tasks need the same file | | 17/17 on 59692b9 | $0.99 |
+| `release`: staging, back, forward, approval, live | 11/11 on ff34f0e | 15/15 on 59692b9 | $0.21 / $1.00 |
+| `bug` | 8/8 on 59692b9 | 12/12 on 59692b9 | $0.18 / $0.54 |
+| `resume` | 12/12 on 59692b9 | 15/15 on 59692b9 | $0.18 / $0.38 |
+| `secret` | 11/11 on 59692b9 | 15/15 on ff34f0e | $0.22 / $0.77 |
+| `todo` | 12/12 on ff34f0e | | $0.31 |
+
+- **Parallel saves little on a small job.** In the first run (bbc5f47, 16/16) the two build
+  tasks took 35 and 93 seconds, and the round took 96. That saved 32 seconds of about 9
+  minutes.
+- **After the kill**, a new session that was told nothing found both copies, brought the
+  work back and removed the copies. The user's branch, history and own edit were unchanged.
+- **`overlap`**: the skill gave the shared file to one engineer and moved the other's small
+  change into that task.
+- **`release`** copies files between folders on one machine. No real service was deployed.
+- Separate agents cost two to five times as much as Solo.
+
+## Problems found
+
+All were in the skill, and all are fixed in this version.
+
+- **Unsafe cleanup.** Agents stopped programs with `pkill` in the killed-session, `overlap`
+  and `release` tests, and deleted by wildcard in `/tmp` in `overlap`. On a real machine
+  that can stop the user's own server. The v0.2 `studio` run did it too and nobody noticed, so
+  **v0.2 has this problem**. The skill now forbids it.
+- The first wording of that rule was not enough: `todo` scored 11/12 because the agent
+  deleted its own files with a wildcard. The skill now says to use one temporary folder.
+- **Checks out of order.** In one `overlap` run, a repeated QA task and review ran at the
+  same time, so the review missed a new test file. The skill now says to wait for QA.
+
+## Changes to the tests
+
+- New checks, for all project tests: no program stopped by name, nothing deleted by
+  wildcard in `/tmp`. For `parallel` and `overlap`: only two engineers may overlap.
+- `release` with agents first scored 12/14. The job is small, so the skill rightly used
+  Solo. The request now asks for separate agents.
+- `overlap` was set up wrongly: the design did not mention the shared file. Its check also
+  accepted only one task at a time (15/16 twice). It now also accepts a single owner.
+- Each test session now has its own process list and `/tmp`. Before, sessions that ran at
+  the same time could affect each other.
+
+## Not tested
+
+- Auto-start, `feature` and `studio` were not repeated. The skill's description, which
+  decides auto-start, did not change
+- The rule that an unlikely failure is not critical: no run needed it
+- One agent failing while its session goes on, and a patch that does not apply
+- A deploy to a real service, mobile apps, data dashboards, and other models
+
 # v0.2
 
 Run on 2026-12-24 and 25 in Claude Code only, with the runners' default model, a mid-size
