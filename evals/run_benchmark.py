@@ -122,7 +122,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--spend-log")
     parser.add_argument("--cap", type=float, default=10.0)
-    parser.add_argument("--turn-cap", type=float, default=2.0)
+    parser.add_argument("--turn-cap", type=float, default=4.0)  # The agent can see it. A low one makes it skip roles.
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--runs", type=int, default=2)
     parser.add_argument("--jobs", type=int, default=2)

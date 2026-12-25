@@ -69,7 +69,9 @@ those when it comes up.
 
 Judge how likely it is, not only how wrong. A failure that needs values or steps no real
 user would reach, such as an amount in the trillions, is minor, even if it breaks the words
-of a criterion. The exception is harm someone could cause on purpose: rate that by the harm.
+of a criterion. So is running slowly or out of memory on input far larger than real use. The
+exception is harm that an outsider could cause on purpose, for example through a public
+endpoint: rate that by the harm.
 
 ## When a check fails
 
