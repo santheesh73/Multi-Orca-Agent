@@ -302,7 +302,8 @@ v0.2 is done when:
 2. The skill still never commits for the user. Copies are made from a snapshot that no
    branch points to.
 3. A failure that real use would never reach is not critical.
-4. Usage cap for v0.3 test runs: $16, separate from earlier versions.
+4. Usage cap for v0.3 test runs: $16, separate from earlier versions. Raised to $21 on
+   2026-12-25 to finish the tests.
 5. Pushes: `feat/v0.3` may be pushed without asking. Ask before opening a pull request,
    merging, or pushing to any other branch.
 
