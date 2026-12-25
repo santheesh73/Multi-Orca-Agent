@@ -2,7 +2,44 @@
 
 # v1.1 (testing not finished)
 
-Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one. One
+run each is weak evidence: a difference of one check can be chance.
+
+## Larger tasks: after the seven rule fixes
+
+One run each, on 911cfad. These two tasks are no longer unseen: rules were added after their
+first runs. All sessions finished. **The skill scored no better than no skill, and cost 7 to 11
+times as much.**
+
+| Task | No skill | With skill |
+|---|---|---|
+| Library reservations | 16/16, $0.16, 0.8 min | 16/16, $1.17, 6.1 min |
+| Foreign currencies | 14/14, $0.11, 0.6 min | 13/14, $1.15, 7.7 min |
+
+- **Reservations**: the security check again raised weaknesses from before the job. This time
+  they were reported and not built.
+- **Currencies**: the same fault as in the first run. `amount` came back in euros instead of what
+  was entered. The rule against it, from 05bfcdd, was only in the architect's file, and the
+  product manager had already put the new meaning in the plan. The plan did ask the user to check
+  exactly this point, and our scripted "approved" said yes. The rule is now also in the product
+  manager's file. That has not been tested with a model.
+- **What the hidden checks do not measure**: in currencies, the checks found two serious faults
+  from before the job, a way to add lines to the bank file and an entry that breaks all reports.
+  Both were reported to the user.
+- Both runs used Mixed mode: three separate agents for the checks.
+
+A third larger task, `vouchers`, was written before any run and has not been run.
+
+## Project tests after the seven rule fixes
+
+One run each, on 911cfad, in Solo mode.
+
+| Test | Result | Cost |
+|---|---|---|
+| `bug` | 8/8 | $0.19 |
+| `again`: a second request after a finished job, against an old test | 15/15 | $0.23 |
+
+Not run yet: `secret`, `resume`, `feature`, `todo` and routing. These runs cost $3.01 together.
 
 ## Larger tasks: the first runs, before the last fixes
 
@@ -24,8 +61,7 @@ Finishing would not have fixed these:
 - **Currencies**: the design gave the existing field `amount` a new meaning, so what people
   entered did not come back.
 
-Two rules were added for this in 05bfcdd. They have not been tested with a model yet, and
-these two tasks are no longer unseen.
+Two rules were added for this in 05bfcdd. The runs above tested them.
 
 ## Small tasks: the trial
 
