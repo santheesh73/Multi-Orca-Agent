@@ -1,5 +1,26 @@
 # Results
 
+# v1.3.2
+
+Run on 2026-12-26 in Claude Code only, with the runners' default model and separate agents, on b05c979. The later
+commits changed only tests and documents. **One run each is weak evidence.** There was no comparison with using no skill.
+
+| Test | Result | v1.3.1 | Cost |
+|---|---|---|---|
+| `studio` | 14/14 | 12/14, in Mixed mode | $4.14 |
+| `release` | 15/15 | 14/15, twice | $0.82 |
+
+- **`studio`** ran in Subagent mode this time, named its budget and offered the cheaper way. It took about an
+  hour and three times the $1.41 of the Mixed run. QA found a bug that the maker had missed: a page that was out of
+  date could cancel the wrong booking. It was fixed before the end. The Mixed run found no critical or major problem
+  in its own app, so this does not show which mode is better.
+- **`release`** wrote the commands to go back separately for staging and live. Its first try did not start, because
+  the reserve of $3 a turn no longer fitted under the cap of $6. It then ran with $1 a turn.
+- **macOS and Windows:** the tests of the snapshot commands and of `check_team.py` pass there in CI, on Windows with
+  the bash that comes with Git. No agent has worked there with the skill.
+
+Not tested with v1.3.2: the other project tests, routing, Codex, Cursor, Antigravity and other models.
+
 # v1.3.1
 
 Run on 2026-12-26 in Claude Code only, with the runners' default model, a mid-size one. **One run each is

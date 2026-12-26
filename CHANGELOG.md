@@ -5,7 +5,7 @@ always has the newest one.
 
 ## 1.3.2 (2026-12-26)
 
-Tested with scripts only, not with a model.
+A new app in Subagent mode and a release now pass every check. [Results](evals/RESULTS.md).
 
 - Fixed: a snapshot could miss an edit that kept a file's size and was made in the same moment as a git
   command
