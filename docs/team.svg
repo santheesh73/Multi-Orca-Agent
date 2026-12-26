@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 768" width="860" height="768" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>The team: 1 supervisor and 19 roles in six phases</title>
+<rect x="1" y="1" width="858" height="766" rx="16" fill="#fff" stroke="#d1d5db"/>
+<rect x="28" y="28" width="120" height="68" rx="34" fill="#fff" stroke="#1f2937" stroke-width="2"/>
+<text x="88" y="68" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">You</text>
+<path d="M156 52 H232 M232 52 l-7 -5 v10 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<path d="M240 74 H164 M164 74 l7 -5 v10 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<text x="198" y="42" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">request</text>
+<text x="198" y="93" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">questions</text>
+<rect x="248" y="28" width="584" height="68" rx="12" fill="#1f2937"/>
+<text x="540" y="57" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Supervisor</text>
+<text x="540" y="80" font-size="15" font-weight="400" fill="#e5e7eb" text-anchor="middle">picks the roles, briefs them, checks their work, asks you</text>
+<path d="M540 98 V124 M540 128 l-6 -9 h12 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<rect x="28" y="136" width="804" height="76" rx="12" fill="#7c3aed" fill-opacity="0.08" stroke="#7c3aed" stroke-opacity="0.35"/>
+<text x="44" y="172.0" font-size="18" font-weight="700" fill="#7c3aed" text-anchor="start">1. Plan</text>
+<text x="44" y="192.0" font-size="13" font-weight="400" fill="#374151" text-anchor="start">you approve</text>
+<rect x="172" y="148" width="208" height="52" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="276.0" y="170" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Product manager</text>
+<text x="276.0" y="189" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">what to build, and why</text>
+<rect x="392" y="148" width="208" height="52" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="496.0" y="170" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Business analyst</text>
+<text x="496.0" y="189" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">exact rules, edge cases</text>
+<path d="M430 213 v10 M430 228 l-6 -8 h12 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<rect x="28" y="230" width="804" height="76" rx="12" fill="#2563eb" fill-opacity="0.08" stroke="#2563eb" stroke-opacity="0.35"/>
+<text x="44" y="266.0" font-size="18" font-weight="700" fill="#2563eb" text-anchor="start">2. Design</text>
+<text x="44" y="286.0" font-size="13" font-weight="400" fill="#374151" text-anchor="start">you approve</text>
+<rect x="172" y="242" width="208" height="52" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="276.0" y="264" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">System architect</text>
+<text x="276.0" y="283" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">how it is built</text>
+<rect x="392" y="242" width="208" height="52" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="496.0" y="264" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">UI/UX designer</text>
+<text x="496.0" y="283" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">screens and flows</text>
+<rect x="612" y="242" width="208" height="52" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="716.0" y="264" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Scrum master</text>
+<text x="716.0" y="283" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">splits a large job</text>
+<path d="M430 307 v10 M430 322 l-6 -8 h12 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<rect x="28" y="324" width="804" height="138" rx="12" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-opacity="0.35"/>
+<text x="44" y="399.0" font-size="18" font-weight="700" fill="#0f766e" text-anchor="start">3. Build</text>
+<rect x="172" y="336" width="208" height="52" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="276.0" y="358" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Frontend engineer</text>
+<text x="276.0" y="377" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">pages and components</text>
+<rect x="392" y="336" width="208" height="52" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="496.0" y="358" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Backend engineer</text>
+<text x="496.0" y="377" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">APIs and logic</text>
+<rect x="612" y="336" width="208" height="52" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="716.0" y="358" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Fullstack engineer</text>
+<text x="716.0" y="377" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">small jobs across both</text>
+<rect x="172" y="398" width="208" height="52" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="276.0" y="420" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Mobile engineer</text>
+<text x="276.0" y="439" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">iOS and Android</text>
+<rect x="392" y="398" width="208" height="52" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="496.0" y="420" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">AI/ML engineer</text>
+<text x="496.0" y="439" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">prompts and models</text>
+<rect x="612" y="398" width="208" height="52" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="716.0" y="420" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Database administrator</text>
+<text x="716.0" y="439" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">schemas and migrations</text>
+<path d="M430 463 v10 M430 478 l-6 -8 h12 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<rect x="28" y="480" width="804" height="76" rx="12" fill="#b45309" fill-opacity="0.08" stroke="#b45309" stroke-opacity="0.35"/>
+<text x="44" y="516.0" font-size="18" font-weight="700" fill="#b45309" text-anchor="start">4. Verify</text>
+<text x="44" y="536.0" font-size="13" font-weight="400" fill="#374151" text-anchor="start">problems go back</text>
+<rect x="172" y="492" width="208" height="52" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="276.0" y="514" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">QA engineer</text>
+<text x="276.0" y="533" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">runs it</text>
+<rect x="392" y="492" width="208" height="52" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="496.0" y="514" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Code reviewer</text>
+<text x="496.0" y="533" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">reads it</text>
+<rect x="612" y="492" width="208" height="52" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="716.0" y="514" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Security engineer</text>
+<text x="716.0" y="533" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">looks for abuse</text>
+<path d="M430 557 v10 M430 572 l-6 -8 h12 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<rect x="28" y="574" width="804" height="76" rx="12" fill="#be123c" fill-opacity="0.08" stroke="#be123c" stroke-opacity="0.35"/>
+<text x="44" y="610.0" font-size="18" font-weight="700" fill="#be123c" text-anchor="start">5. Ship</text>
+<text x="44" y="630.0" font-size="13" font-weight="400" fill="#374151" text-anchor="start">you approve</text>
+<rect x="172" y="586" width="208" height="52" rx="8" fill="#fff" stroke="#be123c" stroke-width="1.5"/>
+<text x="276.0" y="608" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">DevOps engineer</text>
+<text x="276.0" y="627" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">gets it live</text>
+<rect x="392" y="586" width="208" height="52" rx="8" fill="#fff" stroke="#be123c" stroke-width="1.5"/>
+<text x="496.0" y="608" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">SRE</text>
+<text x="496.0" y="627" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">keeps it running</text>
+<rect x="612" y="586" width="208" height="52" rx="8" fill="#fff" stroke="#be123c" stroke-width="1.5"/>
+<text x="716.0" y="608" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Release manager</text>
+<text x="716.0" y="627" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">version and way back</text>
+<path d="M430 651 v10 M430 666 l-6 -8 h12 z" stroke="#6b7280" stroke-width="2" fill="#6b7280"/>
+<rect x="28" y="668" width="804" height="76" rx="12" fill="#475569" fill-opacity="0.08" stroke="#475569" stroke-opacity="0.35"/>
+<text x="44" y="712.0" font-size="18" font-weight="700" fill="#475569" text-anchor="start">6. Support</text>
+<rect x="172" y="680" width="208" height="52" rx="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+<text x="276.0" y="702" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Technical writer</text>
+<text x="276.0" y="721" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">documentation</text>
+<rect x="392" y="680" width="208" height="52" rx="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+<text x="496.0" y="702" font-size="16" font-weight="600" fill="#111827" text-anchor="middle">Data analyst</text>
+<text x="496.0" y="721" font-size="13" font-weight="400" fill="#4b5563" text-anchor="middle">your numbers</text>
+</svg>
