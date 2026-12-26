@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Install steps for Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot CLI and OpenCode, and which
+  of them were seen to find the skill. None has done work with it in our tests yet
+- In Codex the skill has to be named, because Codex does not show its model what skills are for
+- The snapshot commands say that they need bash, also on Windows
+
 ## 1.3.0 (2026-12-26)
 
 The first release. It includes everything below: the earlier versions were steps on the way and were

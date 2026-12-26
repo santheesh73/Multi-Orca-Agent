@@ -29,7 +29,17 @@ validator the folder path as written above: it fails on `.`.
 
 ## Test another tool by hand
 
-These steps repeat the project tests in Codex, Cursor or any other tool. You need git,
+First see whether the tool finds the skill. This uses no model. In a project with the skill in
+`.agents/skills/`:
+
+| Tool | Command |
+|---|---|
+| Codex | `codex debug prompt-input hello`, then look for `multi-orca-agent` |
+| Gemini CLI | `gemini skills list`, in a folder you trust |
+| GitHub Copilot CLI | `copilot skill list` |
+| OpenCode | `opencode debug skill` |
+
+These steps repeat the project tests in Codex, Antigravity, Cursor or any other tool. You need git,
 Node and Python 3. Do them outside this repo, so the tool cannot find the answers.
 
 **Before each test**
@@ -41,7 +51,7 @@ Node and Python 3. Do them outside this repo, so the tool cannot find the answer
    ```
 
 2. Open that folder in the tool, in a new session. In Codex, start `codex` inside the
-   folder. In Cursor, open the folder and use the agent. If the tool does not list the
+   folder. In Antigravity or Cursor, open the folder and use the agent. If the tool does not list the
    skill, tell it to read `.agents/skills/multi-orca-agent/SKILL.md`.
 3. Do not show the tool the file next to the folder that ends in `.expected.json`.
 

@@ -91,7 +91,8 @@ repo everyone can read it. The skill asks you once.
 
 | What you see | What to do |
 |---|---|
-| It does not start | Name it: "Use the multi-orca-agent skill to ..." |
+| It does not start | Name it: "Use the multi-orca-agent skill to ...". In Codex, `$multi-orca-agent` |
+| Your tool does not know the skill | Start a new session. Then tell it to read `SKILL.md` in the folder where you installed the skill |
 | The team is too big or too small | Say which roles to add or drop, or "this is a small job" |
 | It stops after three attempts | Read the two ways forward it gives. Often the criterion needs to change |
 | It says done, but something is missing | Ask which criterion covers it. If none does, it was never planned: ask for it as a new feature |

@@ -28,7 +28,14 @@ Team: product-manager (lead) → system-architect → backend-engineer → qa-en
 npx skills add santheesh73/Multi-Orca-Agent
 ```
 
-Or copy `skills/multi-orca-agent` into the folder where your tool looks for skills.
+It asks which agents you use. To choose them yourself, for one project:
+
+```bash
+npx skills add santheesh73/Multi-Orca-Agent -s multi-orca-agent -a claude-code codex antigravity cursor gemini-cli
+```
+
+Or copy `skills/multi-orca-agent` into the folder where your tool looks for skills: `.claude/skills/`
+in Claude Code, `.agents/skills/` in the others [listed below](#status). Then start a new session.
 
 In Claude Code you can install it as a plugin instead:
 
@@ -50,8 +57,14 @@ Ask for the team, or for what it gives you:
 - "Carry on with this project." (when there is a `.team/` folder)
 
 Without such a wish it should stay out of the way, however large the work is. If you only ask for
-a plan, your agent may write one itself, without the team. Name the team to be sure. You can change the team at any time. If you drop QA
-or Security, it tells you what could be missed, then does as you say.
+a plan, your agent may write one itself, without the team. Name the team to be sure.
+
+**In Codex, always name the skill**, also to carry on: `$multi-orca-agent carry on with this project`.
+By default Codex tells its model only the names of skills, not what they are for, so "get the team
+to ..." may not start it. In any other tool, name it if it does not start.
+
+You can change the team at any time. If you drop QA or Security, it tells you what could be
+missed, then does as you say.
 
 The [guide](docs/GUIDE.md) shows a job from start to finish, and [examples](examples) has
 real results with their plans and handoffs.
@@ -88,13 +101,19 @@ used two to five times as much as Solo for the same job. Parallel saves time, no
 when there are several build tasks of about the same size. It never commits to your
 repository.
 
-| Tool | Status |
-|---|---|
-| Claude Code | Tested, see [the results](evals/RESULTS.md) |
-| Codex | Untested |
-| Cursor | Untested |
+| Tool | Finds the skill | Work done with it |
+|---|---|---|
+| Claude Code | Yes | Tested, see [the results](evals/RESULTS.md) |
+| Codex | Yes, CLI 0.180.0 | Untested |
+| Gemini CLI | Yes, 0.74.1 | Untested |
+| GitHub Copilot CLI | Yes, 1.0.129 | Untested |
+| OpenCode | Yes, 1.19.6 | Untested |
+| Antigravity | Not checked. The installer uses `.agents/skills/` | Untested |
+| Cursor | Not checked. The installer uses `.agents/skills/` | Untested |
 
-To test another tool, follow [TESTING.md](TESTING.md).
+"Finds the skill" means that the tool lists it, not that it follows it well. The skill uses only files,
+git and a shell, so other tools that read Agent Skills may work too. If a tool cannot start separate agents, the
+team works in Solo mode. To test a tool, follow [TESTING.md](TESTING.md).
 
 ## What to know before you rely on it
 
