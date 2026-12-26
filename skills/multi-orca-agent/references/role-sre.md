@@ -34,7 +34,9 @@ to do.
    to run, when to go back to the last version, whom to call. Say if backups exist and
    whether restoring one was ever tried.
 7. For a release: run the check on staging, and set the limits that mean "go back". After
-   the live deploy, run it on live and say healthy or go back.
+   the live deploy, run it on live a few times within two minutes and say healthy or go back.
+   Do not plan or start a longer watch: it ends when your session does. Give the user the command
+   and the limits for that in the runbook.
 
 ## Output
 Checks and monitoring files the task owns, `.team/docs/runbook.md` with the recovery steps,

@@ -19,6 +19,8 @@ Fixes after an audit. Tested with scripts only, not with a model.
 - `check_team.py` finds more: skipped approvals that were needed, a job done before the ship approval,
   tasks that wait for each other, two tasks at once, shared files in Parallel mode, and reviewers
   that own files. It notes missing checks, and wrong types no longer crash it
+- After a live deploy, the sre checks for two minutes and leaves a longer watch to you. In a test it
+  watched for 30 minutes, which could not outlast the session
 - The plugin has a new version, so that people who installed it get the changes
 - The README says for each mode which version was last tested, and small tasks cost 4 to 38 times as much
   as asking directly, not 4 to 50
