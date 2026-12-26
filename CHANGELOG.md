@@ -7,6 +7,7 @@ always has the newest one.
 
 - Install steps for Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot CLI and OpenCode, and which
   of them were seen to find the skill. None has done work with it in our tests yet
+- The README lists what you need, and how to install for all projects, by hand, update and remove
 - In Codex the skill has to be named, because Codex does not show its model what skills are for
 - The snapshot commands say that they need bash, also on Windows
 

@@ -22,30 +22,77 @@ Team: product-manager (lead) → system-architect → backend-engineer → qa-en
 - **Pick up where you left off.** Everything is in `.team/`, so a new session can
   continue.
 
+## Requirements
+
+| You need | For |
+|---|---|
+| A coding agent that reads [Agent Skills](https://agentskills.io) and can edit files and run commands | Everything. [Which ones were tried](#status) |
+| [Node.js](https://nodejs.org) 22.20 or newer | The `npx` install commands only. The plugin and the copy by hand work without it |
+| Git | Comparing what each task changed. Without git the team still works, but its checks are weaker |
+| Bash | The git snapshots. macOS and Linux have it. On Windows, use Git Bash, which comes with [Git for Windows](https://gitforwindows.org) |
+| Python 3.8 or newer, optional | `check_team.py`, which checks the `.team/` folder |
+
+The skill needs no API key or account of its own. It uses your agent's plan or credits, and
+[several times as much](#status) as asking directly.
+
 ## Install
+
+Pick one way. Start a new session of your agent afterwards.
+
+### Any agent, for one project
+
+Run this in your project's folder. It asks which agents you use:
 
 ```bash
 npx skills add santheesh73/Multi-Orca-Agent
 ```
 
-It asks which agents you use. To choose them yourself, for one project:
+Or name them yourself, and leave out the ones you do not use:
 
 ```bash
-npx skills add santheesh73/Multi-Orca-Agent -s multi-orca-agent -a claude-code codex antigravity cursor gemini-cli
+npx skills add santheesh73/Multi-Orca-Agent -s multi-orca-agent -a claude-code codex antigravity cursor gemini-cli github-copilot opencode
 ```
 
-Or copy `skills/multi-orca-agent` into the folder where your tool looks for skills: `.claude/skills/`
-in Claude Code, `.agents/skills/` in the others [listed below](#status). Then start a new session.
+### Any agent, for all your projects
 
-In Claude Code you can install it as a plugin instead:
+Add `-g`:
+
+```bash
+npx skills add santheesh73/Multi-Orca-Agent -g
+```
+
+### Claude Code, as a plugin
 
 ```bash
 claude plugin marketplace add santheesh73/Multi-Orca-Agent
+```
+
+```bash
 claude plugin install multi-orca-agent@multi-orca-agent
 ```
 
-The plugin adds one agent type per role, and those cannot start agents of their own. Use
-one of the two, not both.
+The plugin adds one agent type per role, and those cannot start agents of their own. Do not
+install the plugin and the skill together.
+
+### By hand
+
+```bash
+git clone https://github.com/santheesh73/Multi-Orca-Agent.git
+```
+
+Then copy the folder `skills/multi-orca-agent` into your project: to `.claude/skills/` for Claude Code,
+or to `.agents/skills/` for the other agents [listed below](#status).
+
+### Check, update, remove
+
+| | In a project | For all projects |
+|---|---|---|
+| Check | `npx skills list` | `npx skills list -g` |
+| Update | `npx skills update multi-orca-agent -p` | `npx skills update multi-orca-agent -g` |
+| Remove | `npx skills remove multi-orca-agent` | `npx skills remove multi-orca-agent -g` |
+
+To remove the plugin: `claude plugin uninstall multi-orca-agent@multi-orca-agent`. Removing the skill
+leaves the `.team/` folders in your projects alone.
 
 ## Use
 
