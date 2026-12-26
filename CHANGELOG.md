@@ -12,8 +12,8 @@ Fixes after an audit. Tested with scripts only, not with a model.
   back and for unpacking the old code
 - Fixed: a snapshot could put an untracked `.env` or key file into git's object store. Files whose
   name looks like a secret are now left out, and named to you once. **Snapshots from earlier versions may
-  still hold such a value** in your local `.git`. They were never part of a commit, so a push does not
-  send them. A secret in a file with an ordinary name is not recognised
+  still hold such a value** in your local `.git`. No branch points to it, so a normal push
+  does not send it. A secret in a file with an ordinary name is not recognised
 - Fixed: a snapshot that failed looked like a success. Git repos inside the project no longer stop it.
   They are named, because the scope check cannot see inside them
 - `check_team.py` finds more: skipped approvals that were needed, a job done before the ship approval,
