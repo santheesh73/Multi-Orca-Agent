@@ -40,6 +40,17 @@ class CheckingAgain(unittest.TestCase):
         self.assertIn("If it is lost, or that check never finished, check everything", read("run-modes"))
 
 
+class StartsOnRequest(unittest.TestCase):
+    def test_the_description_does_not_claim_all_work(self):
+        text = (REFERENCES.parent / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+        self.assertIn("only when the user asks for that", text)
+        self.assertIn("Do not load it just because the work is large, new or has many steps", text)
+
+    def test_what_the_user_asked_for_goes_before_the_size(self):
+        self.assertIn("If the user asked to approve a plan first, `approvals.plan` is `pending`", read("gates"))
+        self.assertIn("The user asked for independent checks", read("run-modes"))
+
+
 class PaymentsTrigger(unittest.TestCase):
     def test_a_price_alone_is_not_a_payment(self):
         self.assertIn("Payments means that money moves", read("routing"))

@@ -1,9 +1,9 @@
 ---
 name: multi-orca-agent
-description: Load this skill first, before exploring, planning or writing code, whenever the user wants something made that does not exist yet (an app, site, game, API, tool or script), a new feature in existing code, or other multi-step work, or wants to resume a project that has a .team/ folder. A casual wish counts as much as a specification, even if it never says app, software or team, and even if you could build it directly, because the user installed this to get a plan to approve, tests and a review instead of code straight away. It runs the work as a software team. One supervisor picks the roles the job needs (product manager, architect, designer, engineers, QA, code reviewer, security and more), runs them in order with written handoffs, and stops for user approval at each gate. Also load it when the user asks for the team or for one of these roles by name. Do not load it for one-line fixes, small tweaks, quick questions or explaining code, unless the user asks for the team.
+description: Runs work as a software team, but only when the user asks for that. Load it when the user names this skill, asks for a team of agents or for one of its roles (product manager, architect, designer, engineer, QA, code reviewer, security and more) to do the work, wants to approve a plan before anything is built, wants separate checks or a written record of the work, or wants to carry on with a project that has a .team/ folder. One supervisor picks the roles the job needs, runs them in order with written handoffs, and stops for user approval at each gate. Do not load it just because the work is large, new or has many steps. It costs several times as much as doing it directly, so the user decides. Without such a wish, build, fix, review or explain directly, and do not offer the team.
 license: Apache-2.0
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Multi-Orca-Agent: supervisor
@@ -93,8 +93,8 @@ answered, ask first.
 Read [run-modes.md](references/run-modes.md) and choose the mode before the first task:
 
 - **Solo**, for Small jobs: you take each role in turn.
-- **Mixed**, for Medium jobs when you can start a separate agent: you plan, design and
-  build, and each check goes to a fresh agent.
+- **Mixed**, for Medium jobs, and when the user wants independent checks, if you can start a
+  separate agent: you plan, design and build, and each check goes to a fresh agent.
 - **Subagent**, for Large jobs when you can start a separate agent: each task
   goes to a fresh one, one at a time, and you only supervise.
 - **Parallel**, only for build tasks and only if the user says yes: several agents at once,

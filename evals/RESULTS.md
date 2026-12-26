@@ -1,5 +1,50 @@
 # Results
 
+# v1.3
+
+Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.
+
+## Looking for work that the model fails alone
+
+These runs did not use the skill. The tasks, their checks and the rules for choosing were committed before the first run
+(43266f9).
+
+**We did not find any.** Both tasks were meant to be hard, and the model passed every check in every run.
+
+| Task | Checks | Runs | Passed | Cost per run | Minutes per run |
+|---|---|---|---|---|---|
+| `rooms`: bookings that repeat, some for ever | 28 | 3 | 28/28 each time | $0.37 | 6.6 |
+| `stock`: phones that change a list offline | 26 | 3 | 26/26 each time | $0.19 | 1.3 |
+
+- A task counted as hard if two of three runs missed a check. None did, so **the comparison with the
+  skill was not run**: it could not have shown better code, only the extra cost.
+- The model also did checks of its own. Each `rooms` session compared its collision check with a
+  simpler one on hundreds of random cases, and two of them found and fixed a bug that way.
+- Every rule of both tasks is in a document. This says nothing about work with unclear rules, very
+  large projects, or work over many sessions. Weaker models were not tried.
+
+These runs cost $1.67.
+
+## The skill starts only on request
+
+After that result the skill was changed to start only when the user asks for it (5b73b4e). One run each:
+
+| Test | Result | Cost |
+|---|---|---|
+| Start: 30 requests, 24 of them without a wish for the team | 29/30. It stayed out of all 24, and started for 5 of 6 | $1.93 |
+| `approve`, new: a small job, the user wants to approve the plan and have others check | 16/16, two separate checkers | $0.50 |
+| `feature`: a small job without such a wish | 9/10 | $0.23 |
+
+- **The miss at the start test**, `v3-approve`, only asked to see a plan first. The agent wrote a plan
+  itself, without the team, and waited for a yes. So a wish for a plan alone may not start the team.
+- **The failed check in `feature`** says that no program is stopped by name. The session ran `pkill -V`,
+  which prints a version and stops nothing. We did not change the check.
+- Eleven expected answers of the start test changed from "starts" to "does not", as the changelog
+  says. Eight of the 30 requests were new and written before the run.
+- Not repeated with the v1.3 rules: routing, the larger tasks and the other project tests.
+
+All v1.3 runs cost $4.32.
+
 # v1.2
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.

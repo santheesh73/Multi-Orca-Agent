@@ -177,8 +177,18 @@ class CheckTeam(unittest.TestCase):
         code, out = self.run_check()
         self.assertEqual(code, 0, out)
 
-    def test_small_job_has_no_pending_plan(self):
+    def test_small_job_stops_for_the_plan_only_before_building(self):
         self.state["approvals"]["plan"] = "pending"
+        self.assertProblem("approvals.plan is still 'pending'")
+        self.state["phase"] = "plan"
+        for task in self.state["tasks"]:
+            task["status"] = "todo"
+        (Path(self.tmp.name) / ".team" / "handoffs" / "T1-fullstack-engineer.md").unlink(missing_ok=True)
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_small_job_has_no_pending_design(self):
+        self.state["approvals"]["design"] = "pending"
         self.assertProblem("a small job does not stop for it")
 
     def test_a_build_task_owns_files(self):

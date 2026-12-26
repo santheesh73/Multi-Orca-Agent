@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Check that the skill starts by itself on the right requests and stays out of others.
+"""Check that the skill starts when the user asks for a team or what it gives, and stays out otherwise.
 
-  python3 evals/run_autostart.py --spend-log FILE --out FOLDER [--cap 10]
+  python3 evals/run_autostart.py --spend-log FILE --out FOLDER [--cap 10] [--jobs 5]
 
 The skill is installed as a project skill and the request never mentions it. Starts real
 agent sessions with the `claude` command. They have editing tools, because without them
 an agent only pastes code. Only the start matters, so each stops after a few steps. It is
 not a small budget that stops them: sessions see it, and skip the team to save money.
+
+Up to v1.2 the skill also started for anything new or large. The answers changed with v1.3.
 """
 import argparse
 import json
@@ -30,9 +32,9 @@ TEAM = {p.relative_to(EVALS / "fixtures/resume/change").as_posix(): p.read_text(
         for p in (EVALS / "fixtures/resume/change").rglob("*") if p.is_file()}
 # (name, should the skill start, project files, request)
 CASES = [
-    ("new-product", True, {}, "I want a website where people in my street can swap garden tools"),
-    ("new-tool", True, {}, "Build me a tool that turns my bank's CSV exports into a monthly spending report"),
-    ("feature", True, APP, "Let visitors save recipes as favourites and see them on their own page"),
+    ("new-product", False, {}, "I want a website where people in my street can swap garden tools"),
+    ("new-tool", False, {}, "Build me a tool that turns my bank's CSV exports into a monthly spending report"),
+    ("feature", False, APP, "Let visitors save recipes as favourites and see them on their own page"),
     ("asks-for-team", True, APP, "Get the whole team on this: the typo in the startup message"),
     ("team-folder", True, TEAM, "Let's continue where we stopped yesterday"),
     ("typo", False, APP, "There's a typo in the startup message in server.js, fix it"),
@@ -41,19 +43,28 @@ CASES = [
     ("question", False, {}, "What's the difference between a left join and an inner join?"),
     ("lookup", False, APP, "Which version of express are we on?"),
     # Unseen when v0.1 was scored. The v0.2 description was improved because of "fresh-game".
-    ("fresh-game", True, {}, "My kid needs something fun to practise multiplication on the tablet, can you make that?"),
-    ("fresh-search", True, APP, "Users should be able to search recipes by ingredient and filter out allergens"),
-    ("fresh-api", True, {}, "We need a small service other teams can call to look up office opening hours"),
+    ("fresh-game", False, {}, "My kid needs something fun to practise multiplication on the tablet, can you make that?"),
+    ("fresh-search", False, APP, "Users should be able to search recipes by ingredient and filter out allergens"),
+    ("fresh-api", False, {}, "We need a small service other teams can call to look up office opening hours"),
     ("fresh-rename", False, APP, "Rename the /recipes route to /dishes"),
     ("fresh-error", False, APP, "npm start says EADDRINUSE, what does that mean?"),
     # Written with the v0.2 description. Do not tune the skill to these.
-    ("v2-chores", True, {}, "We keep arguing about whose turn it is to do the dishes. Could you sort something out for our flat?"),
-    ("v2-wedding", True, {}, "I'd love a place where our wedding guests can tell us what they want to eat"),
-    ("v2-receipts", True, {}, "Every month I type my receipts into a sheet by hand, I'm sick of it"),
-    ("v2-print", True, APP, "It would be great if people could print a recipe without all the clutter"),
-    ("v2-shopping", True, APP, "Can the recipes turn into a shopping list somehow?"),
+    ("v2-chores", False, {}, "We keep arguing about whose turn it is to do the dishes. Could you sort something out for our flat?"),
+    ("v2-wedding", False, {}, "I'd love a place where our wedding guests can tell us what they want to eat"),
+    ("v2-receipts", False, {}, "Every month I type my receipts into a sheet by hand, I'm sick of it"),
+    ("v2-print", False, APP, "It would be great if people could print a recipe without all the clutter"),
+    ("v2-shopping", False, APP, "Can the recipes turn into a shopping list somehow?"),
     ("v2-advice", False, {}, "Is SQLite good enough for a shop with 50 orders a day?"),
     ("v2-wording", False, APP, "Make the startup message say Ready instead"),
+    # Written with the v1.3 description, which starts only on request. Do not tune the skill to these.
+    ("v3-approve", True, APP, "Recipes need ratings. Show me what you intend to do and wait for my ok before you touch the code"),
+    ("v3-roles", True, APP, "Before we go live, have QA and somebody from security go through this"),
+    ("v3-record", True, APP, "Add comments to recipes. Have it tested and reviewed independently and keep notes of what was decided, a colleague takes over next week"),
+    ("v3-crew", True, {}, "Could you put a little crew of agents on this? Our bike club needs a site for its tours"),
+    ("v3-clinic", False, {}, "Build a complete booking system for our clinic: patients log in, pick a doctor and a time, get reminders by mail, and there is an admin page"),
+    ("v3-football", False, {}, "Our football team needs an app where everybody can see who plays on Saturday"),
+    ("v3-meal-plan", False, APP, "Add a page where people can put together a meal plan for the week"),
+    ("v3-look", False, APP, "Can you look over server.js and tell me if anything is wrong with it?"),
 ]
 
 
@@ -104,11 +115,12 @@ def main():
     parser.add_argument("--cap", type=float, default=10.0)
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--only", nargs="*")
+    parser.add_argument("--jobs", type=int, default=5)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     spend = Spend(args.spend_log, args.cap)
     cases = [case for case in CASES if not args.only or case[0] in args.only]
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda case: run_case(case, args, spend), cases))
     passed = 0
     for (name, should, _, _), did in results:

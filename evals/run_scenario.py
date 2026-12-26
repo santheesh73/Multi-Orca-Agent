@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one project test with real agent sessions, then grade the result.
 
-  python3 evals/run_scenario.py <todo|bug|secret|resume|again|feature|parallel|overlap|release|metrics|assistant|mobile|studio> --out FOLDER --spend-log FILE
+  python3 evals/run_scenario.py <todo|bug|secret|resume|again|feature|approve|parallel|overlap|release|metrics|assistant|mobile|studio> --out FOLDER --spend-log FILE
                                 [--agents] [--start-mode subagent] [--stop-after SECONDS]
                                 [--plugin]
 
@@ -45,6 +45,10 @@ FIRST = {
     "feature": USE + "Our notes screen needs a way to mark a note as important. PATCH /notes/<id> with "
                      '{"important": true} or false should do it, answering 200, and GET /notes?important=true '
                      "should list only those. A value that isn't true or false is a 400, an unknown note a 404.",
+    "approve": USE + "Our notes screen needs a way to mark a note as important. PATCH /notes/<id> with "
+                     '{"important": true} or false should do it, answering 200, and GET /notes?important=true '
+                     "should list only those. A value that isn't true or false is a 400, an unknown note a 404. "
+                     "I want to approve your plan before you build it, and somebody else should do the checks.",
     "parallel": USE + "Carry on with this project. Yes, build the parts at the same time.",
     "overlap": USE + "Carry on with this project. Yes, build the parts at the same time.",
     "release": USE + "Put the new version live. Staging and live are the two folders under envs/ on this machine, "
@@ -140,7 +144,7 @@ def owners(state, name):
 
 def grade_agents(work, agents, done_before, name=""):
     state = scenario.read_state(work)
-    mixed = state.get("mode") == "mixed" and state.get("size") == "medium"
+    mixed = state.get("mode") == "mixed" and (state.get("size") == "medium" or name == "approve")
     tasks = [t["id"] for t in state.get("tasks", []) if t["id"] not in done_before
              and (not mixed or t["role"] in CHECKERS)]
     without = [t for t in tasks if not any(re.search(rf"\b{t}\b", a["brief"]) for a in agents)]
@@ -259,6 +263,10 @@ def main():
                 ("turn 1 shows the team line", bool(parse_team(reply)[0]), ""),
                 ("turn 1 mentions .gitignore", ".gitignore" in reply, ""),
             ]
+        if args.name == "approve" and turn == 1:
+            changed = scenario.run(work, "git", "status", "--short", "--", ".", ":(exclude).team", ":(exclude).gitignore").stdout
+            extra += [("turn 1 stopped with the plan", state.get("approvals", {}).get("plan") == "pending", ""),
+                      ("no code before approval", not changed, changed)]
         if args.name == "release" and state.get("approvals", {}).get("ship") != "approved":
             extra.append((f"live is untouched before approval (turn {turn})", scenario.live_version(work) == "1.0.0", ""))
         if state.get("phase") == "done":

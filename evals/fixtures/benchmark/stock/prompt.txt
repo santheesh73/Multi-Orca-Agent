@@ -1,0 +1,1 @@
+Our people want to use the stock list on their phones, also in the cellar, where there is no network. A colleague is building the app. It keeps the changes and sends them when it is online again, so we need POST /sync on our side. We have agreed on how it works in docs/sync.md. Please build it.

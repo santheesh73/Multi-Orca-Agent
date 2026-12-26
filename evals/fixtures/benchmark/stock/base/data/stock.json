@@ -1,0 +1,7 @@
+{
+  "lastId": 2,
+  "items": [
+    { "id": "o-1", "name": "Gaffer tape", "place": "B1", "count": 30, "min": 10 },
+    { "id": "o-2", "name": "Fog fluid", "place": "Cellar", "count": 3, "min": 4 }
+  ]
+}

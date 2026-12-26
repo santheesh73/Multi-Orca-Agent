@@ -20,7 +20,10 @@ trigger brought that role in. Every role on the team gets a task. Skip the other
 An approval is `pending` if the user will be asked, and `skipped` if not:
 
 - `approvals.plan` and `.design`, Small: `skipped`, even if the phase runs. Check its gate
-  yourself and go on without a stop.
+  yourself and go on without a stop. If the user asked to approve a plan first, `approvals.plan`
+  is `pending`: before the first build task, show the criteria, how it will be built and which
+  files change, and ask once. With no planning role, that is what you wrote in tasks.md, and
+  `phase` stays `plan` until the yes.
 - `approvals.plan` and `.design`, Medium and Large: `pending` if the phase runs.
   - Large: ask after each phase.
   - Medium: ask once, for both, after the last of the two that runs. Check the plan's gate

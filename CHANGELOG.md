@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+- **The skill starts only when you ask for it**: by name, for a team or a role, for a plan to approve,
+  for separate checks or a record, or to carry on with a `.team/` folder. Before, it started for
+  anything new or large. To get the team as before, add "use the team" to your request
+- A small job also stops for a plan if you ask to approve one, and uses separate checkers if you ask
+  for independent checks
+- The README says first what the skill does and does not give you
+- Two harder tasks in the comparison with using no skill, `rooms` and `stock`. The model
+  passed every check of both without the skill, in three runs each
+
 ## 1.2.0 (unreleased)
 
 - A feature that a document in the project already describes is a small job, without a product

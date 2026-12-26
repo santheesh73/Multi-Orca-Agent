@@ -4,7 +4,8 @@ How to work with the team. To install it, see the [README](../README.md).
 
 ## A job from start to finish
 
-1. **You ask.** The supervisor looks at the project and announces the team in one line, with
+1. **You ask for the team**, for a plan to approve, or for separate checks. Without that, your agent
+   works as usual. The supervisor looks at the project and announces the team in one line, with
    the size and the reason.
 2. **Plan.** For a feature or a new product, the product manager writes what will be built, as
    criteria that can be checked. For a new product you see a summary and say yes, or what to
@@ -19,7 +20,8 @@ How to work with the team. To install it, see the [README](../README.md).
    on a test copy. Then you are asked about that one version in that one place.
 7. **Support**, when it is needed: documentation or an analysis.
 
-A bug fix or a clear small feature has no approval for a plan or a design. A feature is also
+A bug fix or a clear small feature has no approval for a plan or a design, unless you ask to
+approve a plan first. A feature is also
 clear when a document in your project says how it should work. You get the
 engineer, QA and the reviewer without any questions in between. If such a job changes the
 database or an API that others use, the role for that joins, still without a stop.
@@ -89,7 +91,7 @@ repo everyone can read it. The skill asks you once.
 
 | What you see | What to do |
 |---|---|
-| It does not start by itself | Name it: "Use the multi-orca-agent skill to ..." |
+| It does not start | Name it: "Use the multi-orca-agent skill to ..." |
 | The team is too big or too small | Say which roles to add or drop, or "this is a small job" |
 | It stops after three attempts | Read the two ways forward it gives. Often the criterion needs to change |
 | It says done, but something is missing | Ask which criterion covers it. If none does, it was never planned: ask for it as a new feature |
@@ -105,9 +107,8 @@ python3 <skill folder>/scripts/check_team.py <project folder>
 
 ## When not to use it
 
-For a small fix, a question, an experiment you will throw away, or a small feature you can
-describe exactly, ask your agent directly. In [our comparison](../evals/RESULTS.md) the team
-scored the same on such tasks and cost 4 to 50 times as much. On three larger tasks it did not
+When you only want working code, ask your agent directly, also for something large. In
+[our comparison](../evals/RESULTS.md) the team scored the same on small, clear tasks and cost 4 to 50 times as much. On three larger tasks it did not
 score better either, for 7 to 14 times the cost. Version 1.2 costs less, 2.5 to 10 times, with the
 same scores as asking directly.
 

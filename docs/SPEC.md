@@ -394,3 +394,28 @@ The v1.1 tests showed no better code for a much higher cost. The owner asked for
    at the end and offered as a separate job.
 5. The payments trigger means that money moves, or that the work handles what moves it. Working
    out or showing a price does not count by itself.
+
+## 2026-12-25: start of v1.3
+
+The model alone passed all four larger tasks, so they cannot show whether the skill helps with hard
+work. v1.3 looks for work that the model fails alone, before any rule changes. Decided before the
+first run:
+
+1. Two new tasks, `rooms` and `stock`, with checks written before any run and never used for tuning.
+2. Screening: three runs of each without the skill. A task counts as hard if at least two of the
+   three miss a check. A check that is wrong or unfair is corrected before the comparison, with the
+   reason in RESULTS.md, and the screening of that task is repeated.
+3. Comparison: three new runs with the skill and three without, for each hard task. The screening runs
+   do not count, because picking a task for its failures makes the runs that picked it look worse
+   than usual.
+4. The skill stays as it was released in v1.2 until the comparison is over.
+
+## 2026-12-25: the skill starts only on request
+
+The model passed both new tasks alone, so there was no comparison. The owner decided that the skill
+no longer starts by itself. This replaces point 1 of the auto-start decisions for v0.1 and point 4
+for v0.2. It starts when the user names it, asks for a team or a role, wants to approve a plan, wants
+separate checks or a record, or carries on with a `.team/` folder. The size of the work is no reason.
+Eleven expected answers of the start test changed from "starts" to "does not".
+What the user asked for goes before the size: a Small job stops for a plan if the user wants to
+approve one, and has separate checkers if they want independent checks.
