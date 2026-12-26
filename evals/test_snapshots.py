@@ -4,6 +4,7 @@ import re
 import secrets
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -68,6 +69,20 @@ class Snapshots(unittest.TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertEqual(run.stdout, "")
         self.assertFalse(calls.exists())
+
+    def test_an_edit_right_after_a_git_command_is_seen(self):
+        # Same size, same second as git's index. Git reads such a file again only if the copy of
+        # the index keeps its time. The fixed times and checkStat make that moment repeatable.
+        then = time.time() // 1 - 60
+        self.sh("git config core.checkStat minimal")
+        os.utime(self.repo / "src/a.js", (then, then))
+        self.commit()
+        if (self.repo / ".git/index").exists():
+            os.utime(self.repo / ".git/index", (then, then))
+        before = self.sh(TAKE)
+        self.write("src/a.js", "two\n")
+        os.utime(self.repo / "src/a.js", (then, then))
+        self.assertEqual(self.changed(before, self.sh(TAKE)), ["src/a.js"])
 
     def test_a_moved_file_shows_both_names(self):
         self.commit()
