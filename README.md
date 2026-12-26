@@ -138,14 +138,13 @@ requirements, very large projects or weaker models is not known.
 
 | Mode | How it works | Used for | Last tested, in Claude Code |
 |---|---|---|---|
-| Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents | v1.3 |
-| Mixed | One agent plans and builds, a fresh agent does each check | Medium jobs | v1.3, on a small job. Medium jobs: v1.2 |
-| Subagent | A fresh agent per task, one at a time | Large jobs | v1.0 |
-| Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes | v1.0 |
+| Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents | v1.3.1 |
+| Mixed | One agent plans and builds, a fresh agent does each check | Medium jobs | v1.3.1, on a new app. Medium jobs: v1.2 |
+| Subagent | A fresh agent per task, one at a time | Large jobs | v1.3.1, on small jobs. A new app: v0.2 |
+| Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes | v1.3.1 |
 
-**No model has tested v1.3.1 yet**, only scripts have. The rules changed a lot after v1.0, so Subagent and
-Parallel mode may behave differently now. Releases, mobile apps, AI features and usage reports were also last
-tested on v1.0.
+These are mostly single runs, so weak evidence. In v1.3.1, releases passed 14 of 15 checks twice and a new
+app 12 of 14, [for these reasons](evals/RESULTS.md). Mobile, AI and usage report jobs passed all checks.
 
 Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents
 used two to five times as much as Solo for the same job. Parallel saves time, not money, and only

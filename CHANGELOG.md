@@ -5,7 +5,8 @@ always has the newest one.
 
 ## 1.3.1 (2026-12-26)
 
-Fixes after an audit. Tested with scripts only, not with a model.
+Fixes after an audit, and two more that the test runs led to: the sre's check and running the snapshot from
+the file. [Results](evals/RESULTS.md).
 
 - Fixed: when the project is a subfolder of a git repo, the scope check now sees changes in the whole
   repo and compares the names correctly. So do the commands for Parallel mode, for putting a file
