@@ -297,6 +297,54 @@ class Secrets(Throwaway):
         self.assertEqual(self.sh(f"grep -r {self.value} '{copies}' || true"), "")
 
 
+class Failures(Throwaway):
+    LOOK = "git status --porcelain; git diff --cached; git diff; git rev-parse HEAD; git for-each-ref; git stash list"
+
+    def nested(self, commits):
+        self.write("vendor/lib/n.js", "one\n")
+        self.sh("git init -q -b main" + (" && git add -A && " + COMMIT if commits else ""), self.repo / "vendor/lib")
+
+    def test_an_error_is_an_error(self):
+        # Each git command of the block fails once. The real git does the rest.
+        real = self.sh("command -v git")
+        steps = re.findall(r"\bgit ([a-z-]+)", TAKE)
+        self.assertGreaterEqual(len(steps), 4)
+        for step in sorted(set(steps)):
+            with self.subTest(step=step):
+                fake = self.tmp.parent / "bin" / "git"
+                fake.parent.mkdir(exist_ok=True)
+                fake.write_text(f'#!/bin/sh\n[ "$1" = {step} ] && exit 1\nexec {real} "$@"\n')
+                fake.chmod(0o755)
+                run = self.run_in(f'PATH="{fake.parent}:$PATH"\n{TAKE}')
+                self.assertNotEqual(run.returncode, 0)
+                self.assertEqual(run.stdout, "")
+                self.assertEqual(list(self.tmp.iterdir()), [])
+
+    def test_no_git_is_an_error(self):
+        self.write("../plain/a.js", "one\n")
+        run = self.run_in(TAKE, self.repo.parent / "plain")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual((run.stdout, list(self.tmp.iterdir())), ("", []))
+
+    def test_a_nested_repo_is_named_and_does_not_stop_the_job(self):
+        for commits in (False, True):
+            with self.subTest(commits=commits):
+                self.setUp()
+                self.nested(commits)
+                looked = self.sh(self.LOOK)
+                run = self.run_in(TAKE)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stderr, "left out: vendor/lib/\n")
+                self.assertEqual(self.names(run.stdout.strip()), ["src/a.js"])
+                self.assertEqual(self.sh(self.LOOK), looked)
+                self.assertEqual(list(self.tmp.iterdir()), [])
+
+    def test_a_submodule_is_named(self):
+        self.nested(True)
+        self.sh("git -c advice.addEmbeddedRepo=false add vendor/lib && " + COMMIT)
+        self.assertEqual(self.run_in(TAKE).stderr, "left out: inside vendor/lib\n")
+
+
 class OneRule(unittest.TestCase):
     def test_no_role_judges_scope_by_file_names_alone(self):
         for path in (SKILL / "references").glob("role-*.md"):

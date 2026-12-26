@@ -18,7 +18,7 @@ All of these must hold. Otherwise run the tasks one at a time.
 - At least two build tasks have all their `depends_on` done, and no file or glob appears in
   the `owns` of both. A manifest or lock file has one owner like any other file.
 - No task in the group needs or makes a file that the snapshot leaves out and that cannot be
-  made again, such as `.env`. Never copy such a file. Run that task on its own, in the project.
+  made again, such as `.env` or a git repo inside this one. Never copy one. Run that task on its own, in the project.
 
 If two tasks share a file only for a small change, such as one line in a list, give the file
 to one of them. Put the other's change in that task's brief, update `owns`, record it in

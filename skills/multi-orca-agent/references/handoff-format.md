@@ -51,28 +51,37 @@ leaves the branch, the staged files and the files themselves alone. Run this in 
 folder, in bash. On Windows, use the Git Bash that comes with Git, not PowerShell:
 
 ```bash
-d=$(mktemp -d) && {
-  cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
-  GIT_INDEX_FILE="$d/index" git add -u :/ &&
-  GIT_INDEX_FILE="$d/index" git ls-files -o --exclude-standard :/ > "$d/untracked" &&
-  awk '/\.env\.(example|sample|template)"?$/ { print; next }
-    tolower($0) ~ /(\.(env|pem|key|p12|pfx|jks|keystore)|\.env\.[^\/]*|(^|[\/"])(\.envrc|\.netrc|\.npmrc|credentials\.json|id_(rsa|dsa|ecdsa|ed25519)))"?$/ {
-      print "left out: " $0 > "/dev/stderr"; next }
-    { print }' "$d/untracked" > "$d/new" &&
-  GIT_INDEX_FILE="$d/index" git update-index --add --stdin < "$d/new" &&
-  GIT_INDEX_FILE="$d/index" git rm -rqf --cached --ignore-unmatch .team &&
-  GIT_INDEX_FILE="$d/index" git write-tree
-  rm -r "$d"
-}
+(
+  d=$(mktemp -d) || exit 1
+  trap 'rm -r "$d"' EXIT
+  index=$(git rev-parse --git-path index) || exit 1
+  [ ! -e "$index" ] || cp "$index" "$d/index" || exit 1
+  export GIT_INDEX_FILE="$d/index"
+  git add -u :/ &&
+  git ls-files -o --exclude-standard :/ > "$d/untracked" &&
+  awk '!/\.env\.(example|sample|template)"?$/ && tolower($0) ~ \
+    /(\/|\.(env|pem|key|p12|pfx|jks|keystore)|\.env\.[^\/]*|(^|[\/"])(\.(envrc|netrc|npmrc)|credentials\.json|id_(rsa|dsa|ecdsa|ed25519)))"?$/ {
+    print "left out: " $0 > "/dev/stderr"; next } 1' "$d/untracked" > "$d/new" &&
+  git update-index --add --stdin < "$d/new" &&
+  git ls-files -s :/ > "$d/all" &&
+  awk -F '\t' '/^160000/ { print "left out: inside " $2 }' "$d/all" >&2 &&
+  git rm -rqf --cached --ignore-unmatch .team &&
+  git write-tree
+)
 ```
 
-It prints an id. If it prints an error instead, there is no snapshot: solve that first.
+It prints an id. If it fails, it prints none and there is no snapshot: solve that first.
 
-**What it cannot see.** Files that git ignores are not in it. Neither are untracked files whose
-name looks like a secret, such as `.env` or `*.pem`, because git would keep a copy of the value. It
-names those as `left out:`. The scope check does not see changes to any of these. Tell the
-user once which files were left out, by name only, and advise them to add them to `.gitignore`. Do
-not edit it without asking, and carry on.
+**What it cannot see.** It names what it left out as `left out:`. Tell the user once, by name
+only, that the scope check does not see changes to these, and carry on:
+
+- Untracked files whose name looks like a secret, such as `.env` or `*.pem`, because git would
+  keep a copy of the value. Advise the user to add them to `.gitignore`, but do not edit it
+  without asking.
+- Git repos inside this one: a name that ends in `/`, or `inside <submodule>`. If a task has to
+  change files in one, stop and ask whether to run that work as a job in that repo instead.
+
+Files that git ignores are not in it either, and are not named.
 
 To see what changed since an earlier snapshot or commit, new files included, take a new one and
 compare:
