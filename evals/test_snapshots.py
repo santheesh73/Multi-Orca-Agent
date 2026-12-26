@@ -122,6 +122,100 @@ class NoCommits(Snapshots):
             self.assertEqual((Path(old) / "src/a.js").read_text(), "one\n")
 
 
+class Subfolder(unittest.TestCase):
+    """The project is the folder `my pkg` of a larger repo."""
+    commits = True
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.top = Path(tmp.name) / "repo"
+        self.project = self.top / "my pkg"
+        self.copies = Path(tmp.name) / "copies"
+        self.write("p.js", "one\n")
+        self.write("../p.js", "the same name, outside\n")
+        self.write("../lib/shared.js", "one\n")
+        self.write(".team/state.json", "{}")
+        self.sh("git init -q -b main ..")
+        if self.commits:
+            self.sh("git add -A :/ && git -c user.name=T -c user.email=t@example.com -c commit.gpgsign=false commit -qm start")
+        self.before = self.sh(TAKE)
+
+    def sh(self, command, cwd=None):
+        run = subprocess.run(["bash", "-c", command], cwd=cwd or self.project, capture_output=True, text=True)
+        self.assertEqual((run.returncode, run.stderr), (0, ""), command)
+        return run.stdout.strip()
+
+    def write(self, name, text):
+        path = self.project / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def outside_owns(self, owns):
+        """Do the scope check as the text says: the printed prefix goes in front of each path in `owns`."""
+        self.assertIn("in front of each path in `owns`", " ".join(TEXT.split()))
+        prefix = self.sh(re.search(r"`(git rev-parse --show-prefix)`", TEXT).group(1))
+        command = COMPARE.replace("<earlier id>", self.before).replace("<new id>", self.sh(TAKE))
+        names = self.sh(command.replace("git diff", "git diff --name-only")).splitlines()
+        return sorted(set(names) - {prefix + path for path in owns})
+
+    def test_the_tasks_own_file_is_inside_owns(self):
+        self.write("p.js", "two\n")
+        self.write(".team/state.json", "{ }")
+        self.assertEqual(self.outside_owns(["p.js"]), [])
+        self.assertEqual(self.outside_owns([]), ["my pkg/p.js"])
+
+    def test_changes_outside_the_project_are_seen(self):
+        self.write("../p.js", "two\n")
+        self.write("../lib/new.js", "new\n")
+        self.sh("rm ../lib/shared.js")
+        self.assertEqual(self.outside_owns(["p.js"]), ["lib/new.js", "lib/shared.js", "p.js"])
+
+    def test_putting_a_file_back(self):
+        self.write("p.js", "spoiled\n")
+        command = re.search(r"`(git show <before>[^`]*)`", TEXT).group(1)
+        self.sh(command.replace("<before>", self.before).replace("<path>", "p.js"))
+        self.assertEqual((self.project / "p.js").read_text(), "one\n")
+        self.assertEqual((self.top / "p.js").read_text(), "the same name, outside\n")
+
+    def test_qa_unpacks_the_whole_old_repo(self):
+        self.write("p.js", "fixed\n")
+        qa = " ".join((SKILL / "references" / "role-qa-engineer.md").read_text(encoding="utf-8").split())
+        self.assertIn("in the top folder of the repo (`git rev-parse --show-toplevel`)", qa)
+        self.copies.mkdir()
+        command = re.search(r"`(git archive [^`]*)`", qa).group(1)
+        self.sh(command.replace("<starting point>", self.before).replace("<temp folder>", str(self.copies)), cwd=self.top)
+        self.assertEqual((self.copies / "my pkg/p.js").read_text(), "one\n")
+        self.assertEqual((self.copies / "lib/shared.js").read_text(), "one\n")
+
+    def test_parallel_brings_back_every_file(self):
+        text = (SKILL / "references" / "parallel-mode.md").read_text(encoding="utf-8")
+        make, bring = (re.sub("^   ", "", b, flags=re.M) for b in re.findall(r"```bash\n(.*?)```", text, re.S)[:2])
+        if not self.commits:
+            make = make.replace("-p HEAD ", "")
+        self.copies.mkdir()
+        make = make.replace("$(mktemp -d)", f"'{self.copies}'").replace("<before>", self.before)
+        subprocess.run(["bash", "-c", make], cwd=self.project, check=True, capture_output=True)
+        copy = self.copies / "T3" / "my pkg"
+        (copy / "p.js").write_text("from the copy\n")
+        (copy / "new.bin").write_bytes(bytes(range(256)))
+        (copy / "../lib/shared.js").write_text("also from the copy\n")
+        after = self.sh(TAKE, cwd=copy)
+        look = "git -C .. status --porcelain | grep -v 'my pkg\\|lib' ; git diff --cached; git for-each-ref"
+        looked = self.sh(look)
+        bring = bring.replace("<before>", self.before).replace("<after>", after)
+        names = self.sh(f"copies='{self.copies}'\n" + bring).splitlines()
+        self.assertEqual(names, ["lib/shared.js", "my pkg/new.bin", "my pkg/p.js"])
+        self.assertEqual((self.project / "p.js").read_text(), "from the copy\n")
+        self.assertEqual((self.project / "new.bin").read_bytes(), bytes(range(256)))
+        self.assertEqual((self.top / "lib/shared.js").read_text(), "also from the copy\n")
+        self.assertEqual(self.sh(look), looked)
+
+
+class SubfolderNoCommits(Subfolder):
+    commits = False
+
+
 class OneRule(unittest.TestCase):
     def test_no_role_judges_scope_by_file_names_alone(self):
         for path in (SKILL / "references").glob("role-*.md"):

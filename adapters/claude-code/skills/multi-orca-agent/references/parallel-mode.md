@@ -43,15 +43,16 @@ time unless the user says yes. Record the answer in decisions.md.
    copies=$(mktemp -d) || exit 1
    snapshot=$(git -c user.name=team -c user.email=team@localhost commit-tree <before> -p HEAD -m "team snapshot")
    git -c core.hooksPath=/dev/null worktree add --detach "$copies/T3" "$snapshot"
+   mkdir -p "$copies/T3/$(git rev-parse --show-prefix)"
    ```
 
-   Leave out `-p HEAD` if the project has no commits yet. Repeat the last line for each
-   task, and write the folder in decisions.md.
+   Leave out `-p HEAD` if the project has no commits yet. Repeat the last two
+   lines for each task, and write the folder in decisions.md. A copy holds the whole repo.
 3. **Start one fresh agent per task, all at the same time**, with the brief from the run
    modes file and these changes:
 
    ```
-   Project: <the copy>. Work only in this folder. Do not commit.
+   Project: <the copy, and in it the project's subfolder if it has one>. Work only there. Do not commit.
    Team folder: <project>/.team. Wherever a file says `.team/`, use this one. Write only
    your own handoff there.
    Working at the same time: <the other tasks and the files they own>. Do not wait for
@@ -61,17 +62,20 @@ time unless the user says yes. Record the answer in decisions.md.
    Set up: ignored files are not in this copy. Run <install command> first, if there is one.
    ```
 
-4. **Wait until all of them have finished.** Then bring the work back, one task at a time:
+4. **Wait until all of them have finished.** Then bring the work back, one task at a time.
+   Take a snapshot in the copy, in the folder you gave as its project. With that id as `<after>`,
+   run in the project:
 
    ```bash
-   git -C "$copies/T3" add -A
-   git -C "$copies/T3" diff --cached --name-only --no-renames HEAD
-   git -C "$copies/T3" diff --cached --binary HEAD > "$copies/T3.patch"
-   git apply --check "$copies/T3.patch" && git apply "$copies/T3.patch"
+   git diff-tree -r --name-only <before> <after>
+   git diff-tree -r --binary <before> <after> > "$copies/T3.patch"
+   top=$(git rev-parse --show-toplevel)
+   git -C "$top" apply --check "$copies/T3.patch" && git -C "$top" apply "$copies/T3.patch"
    ```
 
-   The names are this task's scope check: compare them with its `owns` before you apply
-   anything. An empty patch means there is nothing to apply.
+   The names are this task's scope check: compare them with its `owns`, as the handoff format
+   file says, before you apply anything. Apply from the top folder: in a subfolder, git skips
+   files outside it without a word. An empty patch means there is nothing to apply.
 5. **Check the whole.** In the project, run the build and all the tests on the combined
    work, and check each handoff. Then set the tasks to `done`.
 6. **Clean up.** Remove only the copies you made: `git worktree remove --force <copy>` for

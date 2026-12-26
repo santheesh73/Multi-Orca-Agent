@@ -33,9 +33,9 @@ When checking again, cover only what "Checking again" in the run modes file says
    this machine has but the project does not declare, such as a browser driver, say so
    in `open_issues` with how to install it.
 4. Make sure each new test can fail: expect a wrong value once, see it fail, then
-   restore it. For a bug fix, also run the new test on the old code: in a temporary
-   folder, unpacked with `git archive <starting point> | tar -x -C <temp folder>`. It
-   must fail there. If there is no old version to unpack, copy the project there and take
+   restore it. For a bug fix, also run the new test on the old code. Unpack it into a
+   temporary folder: in the top folder of the repo (`git rev-parse --show-toplevel`), run
+   `git archive <starting point> | tar -x -C <temp folder>`. The test must fail there. If there is no old version to unpack, copy the project there and take
    the fix out of the copy. Remove the folder afterwards.
 5. Use the running program the way a user would: start it, call it or open it, and
    go through the main path and the error paths.

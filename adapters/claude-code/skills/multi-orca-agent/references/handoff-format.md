@@ -44,7 +44,8 @@ Task status:
 
 ## Snapshots and the scope check
 
-A snapshot records every file as it is now, committed or not. So what one task changed can
+A snapshot records every file of the repo as it is now, committed or not, also when the
+project is a subfolder of it. So what one task changed can
 be told apart from what was there before, even inside the same file. It adds no commit and
 leaves the branch, the staged files and the files themselves alone. Run this in the project
 folder, in bash. On Windows, use the Git Bash that comes with Git, not PowerShell:
@@ -52,7 +53,7 @@ folder, in bash. On Windows, use the Git Bash that comes with Git, not PowerShel
 ```bash
 d=$(mktemp -d) && {
   cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
-  GIT_INDEX_FILE="$d/index" git add -A . &&
+  GIT_INDEX_FILE="$d/index" git add -A :/ &&
   GIT_INDEX_FILE="$d/index" git rm -rqf --cached --ignore-unmatch .team &&
   GIT_INDEX_FILE="$d/index" git write-tree
   rm -r "$d"
@@ -63,15 +64,19 @@ It prints an id. If it prints an error instead, there is no snapshot: solve that
 earlier snapshot or commit, new files included, take a new one and compare:
 
 ```bash
-git diff --no-renames <earlier id> <new id> -- . ':(exclude).team'
+git diff --no-renames <earlier id> <new id> -- :/ ':(exclude).team'
 ```
 
 **The scope check**, the same in every mode: add `--name-only` and compare the task's
 `before` with a snapshot taken after its work. Every file listed must be in `owns`. What
 was already changed before the task is not the task's.
 
-To put a file back, use `git show <before>:<path> > <path>`. `git checkout` and
-`git restore` would also throw away what the user had changed in it.
+The names start at the top of the repo, and `owns` starts at the project folder. If
+`git rev-parse --show-prefix` prints something there, such as `pkg/`, put it in front of each
+path in `owns` before you compare. A file outside the project is always outside `owns`.
+
+To put a file back, use `git show <before>:"./<path>" > "<path>"` in the project folder.
+`git checkout` and `git restore` would also throw away what the user had changed in it.
 
 Without git, list the files with
 `find . -type f -newer .team/state.json -not -path './.team/*'` before you save state.json
