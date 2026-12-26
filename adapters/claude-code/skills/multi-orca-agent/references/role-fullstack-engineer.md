@@ -6,7 +6,6 @@ Build or fix the feature from data to screen, inside the files the task owns.
 ## Use when
 - A small feature or fix crosses the interface and the server.
 - One person can build the whole thing.
-- Another engineering role is needed but has no file yet (see routing.md).
 
 ## Don't use when
 - Interface and server are both large enough to split: frontend-engineer and

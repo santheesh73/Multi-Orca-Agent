@@ -3,8 +3,25 @@
 There are no published releases. The version numbers mark steps in the work, and the `main` branch
 always has the newest one.
 
-## Since 1.3.0
+## 1.3.1 (2026-12-26)
 
+Fixes after an audit. Tested with scripts only, not with a model.
+
+- Fixed: when the project is a subfolder of a git repo, the scope check now sees changes in the whole
+  repo and compares the names correctly. So do the commands for Parallel mode, for putting a file
+  back and for unpacking the old code
+- Fixed: a snapshot could put an untracked `.env` or key file into git's object store. Files whose
+  name looks like a secret are now left out, and named to you once. **Snapshots from earlier versions may
+  still hold such a value** in your local `.git`. They were never part of a commit, so a push does not
+  send them. A secret in a file with an ordinary name is not recognised
+- Fixed: a snapshot that failed looked like a success. Git repos inside the project no longer stop it.
+  They are named, because the scope check cannot see inside them
+- `check_team.py` finds more: skipped approvals that were needed, a job done before the ship approval,
+  tasks that wait for each other, two tasks at once, shared files in Parallel mode, and reviewers
+  that own files. It notes missing checks, and wrong types no longer crash it
+- The plugin has a new version, so that people who installed it get the changes
+- The README says for each mode which version was last tested, and small tasks cost 4 to 38 times as much
+  as asking directly, not 4 to 50
 - Install steps for Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot CLI and OpenCode, and which
   of them were seen to find the skill. None has done work with it in our tests yet
 - The README lists what you need, and how to install for all projects, by hand, update and remove

@@ -419,3 +419,14 @@ separate checks or a record, or carries on with a `.team/` folder. The size of t
 Eleven expected answers of the start test changed from "starts" to "does not".
 What the user asked for goes before the size: a Small job stops for a plan if the user wants to
 approve one, and has separate checkers if they want independent checks.
+
+## 2026-12-26: audit fixes in v1.3.1
+
+Where these differ from the text above, they win:
+
+1. A snapshot covers the whole repo, also when the project is a subfolder of it. `owns` stays relative to
+   the project, and a file outside the project is always outside `owns`.
+2. Untracked files whose name looks like a secret are never put in a snapshot, so the scope check does
+   not see changes to them. The user is told once, by name.
+3. A git repo inside the project does not stop the job. It is named, and the scope check does not see
+   inside it. Work inside it is a job of its own, if the user agrees.

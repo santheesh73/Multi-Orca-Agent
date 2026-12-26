@@ -118,13 +118,13 @@ real results with their plans and handoffs.
 
 ## Status
 
-This is v1.3, with all 19 roles.
+This is v1.3.1, with all 19 roles.
 
 **It has not made better code than asking directly** ([the numbers](evals/RESULTS.md)):
 
 | Compared with no skill | Hidden checks | Cost |
 |---|---|---|
-| Four small, clear tasks, v1.0 | The same | 4 to 50 times as much |
+| Four small, clear tasks, v1.0 | The same | 4 to 38 times as much |
 | Three larger tasks, v1.1, one or two runs each | The same, or one check worse | 7 to 14 times as much |
 | Four larger tasks, v1.2, latest run of each | The same | 2.5 to 10 times as much |
 
@@ -136,12 +136,16 @@ For v1.3 we looked for work that the model fails alone, with two tasks meant to 
 every check in six runs, so there was nothing to compare. Whether the skill helps with unclear
 requirements, very large projects or weaker models is not known.
 
-| Mode | How it works | Used for |
-|---|---|---|
-| Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents |
-| Mixed | One agent plans and builds, a fresh agent does each check | Medium jobs |
-| Subagent | A fresh agent per task, one at a time | Large jobs |
-| Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes |
+| Mode | How it works | Used for | Last tested, in Claude Code |
+|---|---|---|---|
+| Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents | v1.3 |
+| Mixed | One agent plans and builds, a fresh agent does each check | Medium jobs | v1.3, on a small job. Medium jobs: v1.2 |
+| Subagent | A fresh agent per task, one at a time | Large jobs | v1.0 |
+| Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes | v1.0 |
+
+**No model has tested v1.3.1 yet**, only scripts have. The rules changed a lot after v1.0, so Subagent and
+Parallel mode may behave differently now. Releases, mobile apps, AI features and usage reports were also last
+tested on v1.0.
 
 Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents
 used two to five times as much as Solo for the same job. Parallel saves time, not money, and only
@@ -150,7 +154,7 @@ repository.
 
 | Tool | Finds the skill | Work done with it |
 |---|---|---|
-| Claude Code | Yes | Tested, see [the results](evals/RESULTS.md) |
+| Claude Code | Yes | Tested, by mode [as above](#status). See [the results](evals/RESULTS.md) |
 | Codex | Yes, CLI 0.180.0 | Untested |
 | Gemini CLI | Yes, 0.74.1 | Untested |
 | GitHub Copilot CLI | Yes, 1.0.129 | Untested |
