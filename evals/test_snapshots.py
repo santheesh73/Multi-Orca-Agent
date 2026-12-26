@@ -276,6 +276,14 @@ class Secrets(Throwaway):
             self.assertIn("left out: " + name + "\n", run.stderr)
         self.assertNotIn(self.value, run.stderr)
 
+    def test_it_runs_from_the_file_without_retyping(self):
+        # In model runs, more than half of the retyped blocks had lost the lines that keep secrets out.
+        command = re.search(r"`(bash -c [^`]*)`", TEXT).group(1)
+        run = self.run_in(command.replace("<this file>", str(SKILL / "references" / "handoff-format.md")))
+        self.assertEqual((run.returncode, run.stdout.strip()), (0, self.sh(TAKE)), run.stderr)
+        self.assertIn("left out: .env\n", run.stderr)
+        self.assertEqual(self.stored(), "0")
+
     def test_a_file_that_git_tracks_is_still_compared(self):
         self.write("test/fake.pem", "one\n")
         self.sh("git add test/fake.pem && " + COMMIT)

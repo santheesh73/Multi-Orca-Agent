@@ -48,7 +48,13 @@ A snapshot records every file of the repo as it is now, committed or not, also w
 project is a subfolder of it. So what one task changed can
 be told apart from what was there before, even inside the same file. It adds no commit and
 leaves the branch, the staged files and the files themselves alone. Run this in the project
-folder, in bash. On Windows, use the Git Bash that comes with Git, not PowerShell:
+folder, with the absolute path of this file:
+
+`bash -c "$(sed -n '/^($/,/^)$/p' '<this file>')"`
+
+It runs the block below. Do not retype, shorten or replace the block, also not when you think that
+there are no secrets: a shorter one has put them into git. On Windows, use the Git Bash that comes
+with Git, not PowerShell.
 
 ```bash
 (

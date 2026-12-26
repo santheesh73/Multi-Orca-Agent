@@ -14,6 +14,8 @@ Fixes after an audit. Tested with scripts only, not with a model.
   name looks like a secret are now left out, and named to you once. **Snapshots from earlier versions may
   still hold such a value** in your local `.git`. No branch points to it, so a normal push
   does not send it. A secret in a file with an ordinary name is not recognised
+- The snapshot now runs straight from the skill's file. In our tests agents often retyped it shorter, and
+  lost the lines that keep secrets out
 - Fixed: a snapshot that failed looked like a success. Git repos inside the project no longer stop it.
   They are named, because the scope check cannot see inside them
 - `check_team.py` finds more: skipped approvals that were needed, a job done before the ship approval,
