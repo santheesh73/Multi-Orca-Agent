@@ -68,10 +68,14 @@ class Snapshots(unittest.TestCase):
         # A git that only notes that it was called: the real one would write to /index.
         self.write("bin/git", "")
         (self.repo / "bin/git").write_bytes(b'#!/bin/sh\necho called >> "$CALLS"\n')
-        (self.repo / "bin/git").chmod(0o755)
+        # On macOS, mktemp does not fail for a wrong TMPDIR: it uses the user's own folder.
+        (self.repo / "bin/mktemp").write_bytes(b"#!/bin/sh\nexit 1\n")
+        for name in ("git", "mktemp"):
+            (self.repo / "bin" / name).chmod(0o755)
         calls = self.repo / "calls"
         run = subprocess.run([SH, "-c", TAKE], cwd=self.repo, capture_output=True, text=True, env={
-            **os.environ, "TMPDIR": "/no/such/folder", "CALLS": calls.as_posix(), "PATH": f"{self.repo / 'bin'}{os.pathsep}{os.environ['PATH']}"})
+            **os.environ, "CALLS": calls.as_posix(),
+            "PATH": f"{self.repo / 'bin'}{os.pathsep}{os.environ['PATH']}"})
         self.assertNotEqual(run.returncode, 0)
         self.assertEqual(run.stdout, "")
         self.assertFalse(calls.exists())
