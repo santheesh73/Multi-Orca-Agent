@@ -16,7 +16,9 @@ Read [docs/SPEC.md](docs/SPEC.md) first. It holds the design rules and the miles
    python3 tools/build_adapters.py && python3 tools/check_repo.py && python3 -m unittest discover -s evals
    ```
 
-6. If you changed routing, a gate or a role, run the matching test in
+6. If users should get the change, raise `version` in `SKILL.md`: the plugin is updated only when
+   its version changes.
+7. If you changed routing, a gate or a role, run the matching test in
    [TESTING.md](TESTING.md) and put the output in your pull request, failures included.
 
 ## Change the examples
