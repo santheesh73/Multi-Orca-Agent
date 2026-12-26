@@ -47,7 +47,8 @@ class Again(unittest.TestCase):
         tasks = []
         for number, (role, file) in enumerate(work, first_id):
             (team / "handoffs" / f"T{number}-{role}.md").write_text(HANDOFF.format(id=f"T{number}", role=role, file=file))
-            tasks.append({"id": f"T{number}", "role": role, "status": "done", "owns": [file], "attempts": 0,
+            tasks.append({"id": f"T{number}", "role": role, "status": "done", "attempts": 0,
+                          "owns": [] if file == "none" else [file],
                           "depends_on": [tasks[-1]["id"]] if tasks else []})
         state.update(size="small", tasks=tasks, approvals={"plan": "skipped", "design": "skipped", "ship": "skipped"})
         (team / "state.json").write_text(json.dumps(state))

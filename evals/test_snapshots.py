@@ -1,6 +1,7 @@
 """Run the snapshot commands from handoff-format.md, as written, in real repos. Needs git."""
 import os
 import re
+import secrets
 import subprocess
 import tempfile
 import unittest
@@ -120,6 +121,236 @@ class NoCommits(Snapshots):
         with tempfile.TemporaryDirectory() as old:
             self.sh(command.replace("<starting point>", before).replace("<temp folder>", old))
             self.assertEqual((Path(old) / "src/a.js").read_text(), "one\n")
+
+
+class Subfolder(unittest.TestCase):
+    """The project is the folder `my pkg` of a larger repo."""
+    commits = True
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.top = Path(tmp.name) / "repo"
+        self.project = self.top / "my pkg"
+        self.copies = Path(tmp.name) / "copies"
+        self.write("p.js", "one\n")
+        self.write("../p.js", "the same name, outside\n")
+        self.write("../lib/shared.js", "one\n")
+        self.write(".team/state.json", "{}")
+        self.sh("git init -q -b main ..")
+        if self.commits:
+            self.sh("git add -A :/ && git -c user.name=T -c user.email=t@example.com -c commit.gpgsign=false commit -qm start")
+        self.before = self.sh(TAKE)
+
+    def sh(self, command, cwd=None):
+        run = subprocess.run(["bash", "-c", command], cwd=cwd or self.project, capture_output=True, text=True)
+        self.assertEqual((run.returncode, run.stderr), (0, ""), command)
+        return run.stdout.strip()
+
+    def write(self, name, text):
+        path = self.project / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def outside_owns(self, owns):
+        """Do the scope check as the text says: the printed prefix goes in front of each path in `owns`."""
+        self.assertIn("in front of each path in `owns`", " ".join(TEXT.split()))
+        prefix = self.sh(re.search(r"`(git rev-parse --show-prefix)`", TEXT).group(1))
+        command = COMPARE.replace("<earlier id>", self.before).replace("<new id>", self.sh(TAKE))
+        names = self.sh(command.replace("git diff", "git diff --name-only")).splitlines()
+        return sorted(set(names) - {prefix + path for path in owns})
+
+    def test_the_tasks_own_file_is_inside_owns(self):
+        self.write("p.js", "two\n")
+        self.write(".team/state.json", "{ }")
+        self.assertEqual(self.outside_owns(["p.js"]), [])
+        self.assertEqual(self.outside_owns([]), ["my pkg/p.js"])
+
+    def test_changes_outside_the_project_are_seen(self):
+        self.write("../p.js", "two\n")
+        self.write("../lib/new.js", "new\n")
+        self.sh("rm ../lib/shared.js")
+        self.assertEqual(self.outside_owns(["p.js"]), ["lib/new.js", "lib/shared.js", "p.js"])
+
+    def test_putting_a_file_back(self):
+        self.write("p.js", "spoiled\n")
+        command = re.search(r"`(git show <before>[^`]*)`", TEXT).group(1)
+        self.sh(command.replace("<before>", self.before).replace("<path>", "p.js"))
+        self.assertEqual((self.project / "p.js").read_text(), "one\n")
+        self.assertEqual((self.top / "p.js").read_text(), "the same name, outside\n")
+
+    def test_qa_unpacks_the_whole_old_repo(self):
+        self.write("p.js", "fixed\n")
+        qa = " ".join((SKILL / "references" / "role-qa-engineer.md").read_text(encoding="utf-8").split())
+        self.assertIn("in the top folder of the repo (`git rev-parse --show-toplevel`)", qa)
+        self.copies.mkdir()
+        command = re.search(r"`(git archive [^`]*)`", qa).group(1)
+        self.sh(command.replace("<starting point>", self.before).replace("<temp folder>", str(self.copies)), cwd=self.top)
+        self.assertEqual((self.copies / "my pkg/p.js").read_text(), "one\n")
+        self.assertEqual((self.copies / "lib/shared.js").read_text(), "one\n")
+
+    def test_parallel_brings_back_every_file(self):
+        text = (SKILL / "references" / "parallel-mode.md").read_text(encoding="utf-8")
+        make, bring = (re.sub("^   ", "", b, flags=re.M) for b in re.findall(r"```bash\n(.*?)```", text, re.S)[:2])
+        if not self.commits:
+            make = make.replace("-p HEAD ", "")
+        self.copies.mkdir()
+        make = make.replace("$(mktemp -d)", f"'{self.copies}'").replace("<before>", self.before)
+        subprocess.run(["bash", "-c", make], cwd=self.project, check=True, capture_output=True)
+        copy = self.copies / "T3" / "my pkg"
+        (copy / "p.js").write_text("from the copy\n")
+        (copy / "new.bin").write_bytes(bytes(range(256)))
+        (copy / "../lib/shared.js").write_text("also from the copy\n")
+        after = self.sh(TAKE, cwd=copy)
+        look = "git -C .. status --porcelain | grep -v 'my pkg\\|lib' ; git diff --cached; git for-each-ref"
+        looked = self.sh(look)
+        bring = bring.replace("<before>", self.before).replace("<after>", after)
+        names = self.sh(f"copies='{self.copies}'\n" + bring).splitlines()
+        self.assertEqual(names, ["lib/shared.js", "my pkg/new.bin", "my pkg/p.js"])
+        self.assertEqual((self.project / "p.js").read_text(), "from the copy\n")
+        self.assertEqual((self.project / "new.bin").read_bytes(), bytes(range(256)))
+        self.assertEqual((self.top / "lib/shared.js").read_text(), "also from the copy\n")
+        self.assertEqual(self.sh(look), looked)
+
+
+class SubfolderNoCommits(Subfolder):
+    commits = False
+
+
+class Throwaway(unittest.TestCase):
+    """A repo with one commit and a project in it. Shared by the tests below."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name) / "tmp"
+        self.tmp.mkdir()
+        self.repo = Path(tmp.name) / "repo"
+        self.write("src/a.js", "one\n")
+        self.sh("git init -q -b main && git add -A && " + COMMIT)
+
+    def run_in(self, command, cwd=None):
+        return subprocess.run(["bash", "-c", command], cwd=cwd or self.repo, capture_output=True, text=True,
+                              env={**os.environ, "TMPDIR": str(self.tmp)})
+
+    def sh(self, command, cwd=None):
+        run = self.run_in(command, cwd)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return run.stdout.strip()
+
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def names(self, snapshot):
+        return self.sh(f"git ls-tree -r --name-only {snapshot}").splitlines()
+
+
+COMMIT = "git -c user.name=T -c user.email=t@example.com -c commit.gpgsign=false commit -qm start"
+
+
+class Secrets(Throwaway):
+    LEFT_OUT = [".env", ".env.local", "config/prod.env", "certs/site.pem", "deep/er/server.KEY", "id_ed25519",
+                "my app/.env"]
+
+    def setUp(self):
+        super().setUp()
+        self.value = secrets.token_hex(20)  # Made here, so that no secret is ever committed.
+        for name in self.LEFT_OUT:
+            self.write(name, f"{name} {self.value}\n")
+
+    def stored(self):
+        """Every object in the store, also those that nothing points to."""
+        return self.sh("git cat-file --batch-all-objects --batch | grep -ac " + self.value + " || true")
+
+    def test_the_value_never_reaches_git(self):
+        self.write(".env.example", "KEY=\n")
+        self.write("src/keys.js", "code\n")
+        self.write("src/monkey", "code\n")
+        run = self.run_in(TAKE)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(self.stored(), "0")
+        self.assertEqual(self.names(run.stdout.strip()), [".env.example", "src/a.js", "src/keys.js", "src/monkey"])
+        for name in self.LEFT_OUT:
+            self.assertIn("left out: " + name + "\n", run.stderr)
+        self.assertNotIn(self.value, run.stderr)
+
+    def test_it_runs_from_the_file_without_retyping(self):
+        # In model runs, more than half of the retyped blocks had lost the lines that keep secrets out.
+        command = re.search(r"`(bash -c [^`]*)`", TEXT).group(1)
+        run = self.run_in(command.replace("<this file>", str(SKILL / "references" / "handoff-format.md")))
+        self.assertEqual((run.returncode, run.stdout.strip()), (0, self.sh(TAKE)), run.stderr)
+        self.assertIn("left out: .env\n", run.stderr)
+        self.assertEqual(self.stored(), "0")
+
+    def test_a_file_that_git_tracks_is_still_compared(self):
+        self.write("test/fake.pem", "one\n")
+        self.sh("git add test/fake.pem && " + COMMIT)
+        before = self.sh(TAKE)
+        self.write("test/fake.pem", "two\n")
+        self.assertEqual(self.sh(f"git diff --name-only {before} $({TAKE})"), "test/fake.pem")
+
+    def test_ignored_files_are_not_mentioned(self):
+        self.write(".gitignore", "".join(f"{name}\n" for name in self.LEFT_OUT))
+        self.assertEqual(self.run_in(TAKE).stderr, "")
+
+    def test_a_parallel_copy_does_not_have_it(self):
+        text = (SKILL / "references" / "parallel-mode.md").read_text(encoding="utf-8")
+        make = re.sub("^   ", "", re.search(r"```bash\n(.*?)```", text, re.S).group(1), flags=re.M)
+        copies = self.tmp / "copies"
+        copies.mkdir()
+        self.sh(make.replace("$(mktemp -d)", f"'{copies}'").replace("<before>", self.sh(TAKE)))
+        self.assertTrue((copies / "T3/src/a.js").is_file())
+        self.assertEqual(self.sh(f"grep -r {self.value} '{copies}' || true"), "")
+
+
+class Failures(Throwaway):
+    LOOK = "git status --porcelain; git diff --cached; git diff; git rev-parse HEAD; git for-each-ref; git stash list"
+
+    def nested(self, commits):
+        self.write("vendor/lib/n.js", "one\n")
+        self.sh("git init -q -b main" + (" && git add -A && " + COMMIT if commits else ""), self.repo / "vendor/lib")
+
+    def test_an_error_is_an_error(self):
+        # Each git command of the block fails once. The real git does the rest.
+        real = self.sh("command -v git")
+        steps = re.findall(r"\bgit ([a-z-]+)", TAKE)
+        self.assertGreaterEqual(len(steps), 4)
+        for step in sorted(set(steps)):
+            with self.subTest(step=step):
+                fake = self.tmp.parent / "bin" / "git"
+                fake.parent.mkdir(exist_ok=True)
+                fake.write_text(f'#!/bin/sh\n[ "$1" = {step} ] && exit 1\nexec {real} "$@"\n')
+                fake.chmod(0o755)
+                run = self.run_in(f'PATH="{fake.parent}:$PATH"\n{TAKE}')
+                self.assertNotEqual(run.returncode, 0)
+                self.assertEqual(run.stdout, "")
+                self.assertEqual(list(self.tmp.iterdir()), [])
+
+    def test_no_git_is_an_error(self):
+        self.write("../plain/a.js", "one\n")
+        run = self.run_in(TAKE, self.repo.parent / "plain")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual((run.stdout, list(self.tmp.iterdir())), ("", []))
+
+    def test_a_nested_repo_is_named_and_does_not_stop_the_job(self):
+        for commits in (False, True):
+            with self.subTest(commits=commits):
+                self.setUp()
+                self.nested(commits)
+                looked = self.sh(self.LOOK)
+                run = self.run_in(TAKE)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stderr, "left out: vendor/lib/\n")
+                self.assertEqual(self.names(run.stdout.strip()), ["src/a.js"])
+                self.assertEqual(self.sh(self.LOOK), looked)
+                self.assertEqual(list(self.tmp.iterdir()), [])
+
+    def test_a_submodule_is_named(self):
+        self.nested(True)
+        self.sh("git -c advice.addEmbeddedRepo=false add vendor/lib && " + COMMIT)
+        self.assertEqual(self.run_in(TAKE).stderr, "left out: inside vendor/lib\n")
 
 
 class OneRule(unittest.TestCase):

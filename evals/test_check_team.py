@@ -267,6 +267,138 @@ class CheckTeam(unittest.TestCase):
                 code, out = self.run_check(raw)
                 self.assertEqual(code, 1, out)
 
+    def tasks(self, *tasks, **state):
+        """Tasks as (id, role, status, depends_on, owns). Every finished one gets a handoff."""
+        self.state.update(state)
+        self.state["tasks"] = [
+            {"id": i, "role": r, "status": s, "depends_on": d, "owns": o, "attempts": 0, "before": "no git"}
+            for i, r, s, d, o in tasks]
+        self.handoffs = {f"{i}-{r}.md": HANDOFF.replace("T1", i).replace("fullstack-engineer", r)
+                         for i, r, s, d, o in tasks if s == "done"}
+
+    def assertValid(self):
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        return out
+
+    def test_an_approval_that_was_needed_is_not_skipped(self):
+        for size in ("medium", "large"):
+            for name, role in (("plan", "business-analyst"), ("design", "ui-ux-designer")):
+                with self.subTest(size=size, name=name):
+                    self.setUp()
+                    self.tasks(("T1", role, "todo", [], [".team/docs/x.md"]), size=size, phase=name)
+                    self.assertProblem(f"approvals.{name} is 'skipped', but {role} is on the team")
+
+    def test_a_phase_without_a_role_may_be_skipped(self):
+        self.tasks(("T1", "system-architect", "todo", [], [".team/docs/x.md"]), size="medium", phase="design")
+        self.state["approvals"]["design"] = "approved"
+        self.assertValid()
+
+    def test_done_needs_the_ship_approval(self):
+        self.tasks(("T1", "release-manager", "done", [], ["CHANGELOG.md"]), phase="done")
+        self.state["approvals"]["ship"] = "pending"
+        self.assertProblem("phase is 'done', but approvals.ship is still 'pending'")
+
+    def test_dependency_cycles(self):
+        self.tasks(("T1", "qa-engineer", "todo", ["T1"], []))
+        self.assertProblem("tasks wait for each other: T1 -> T1")
+        self.tasks(("T1", "qa-engineer", "todo", ["T3"], []), ("T2", "qa-engineer", "todo", ["T1"], []),
+                   ("T3", "qa-engineer", "todo", ["T2"], []), ("T4", "qa-engineer", "todo", ["T1"], []))
+        code, out = self.run_check()
+        self.assertEqual((code, out.count("wait for each other")), (1, 1), out)
+
+    def test_a_diamond_is_not_a_cycle(self):
+        self.tasks(("T1", "backend-engineer", "todo", [], ["a"]), ("T2", "qa-engineer", "todo", ["T1"], []),
+                   ("T3", "code-reviewer", "todo", ["T1", "T2"], []))
+        self.assertValid()
+
+    def test_one_task_at_a_time_outside_parallel_mode(self):
+        both = (("T1", "backend-engineer", "doing", [], ["a.js"]), ("T2", "frontend-engineer", "doing", [], ["b.js"]))
+        for mode in ("solo", "mixed", "subagent"):
+            self.tasks(*both, mode=mode, phase="build")
+            self.assertProblem("T1, T2 are doing at the same time")
+        self.tasks(*both, mode="parallel")
+        self.assertValid()
+
+    def test_parallel_tasks_do_not_share_files(self):
+        for one, other, shared in (
+                ("a.js", "a.js", True), ("./a.js", "a.js", True), ("src/**", "src/x/a.js", True),
+                ("src/*.js", "src/a.js", True), ("src", "src/a.js", True), ("src/", "src/a.js", True),
+                ("**/a.js", "a.js", True), ("src/**", "src/api/**", True), ("app/[id].js", "app/[id].js", True),
+                ("src/*.js", "src/x/a.js", False), ("src/a", "src/ab.js", False), ("src/**", "test/**", False),
+                ("app/[id].js", "app/i.js", False), ("a.js", "axjs", False)):
+            for pair in ((one, other), (other, one)):
+                with self.subTest(pair=pair):
+                    self.tasks(("T1", "backend-engineer", "doing", [], [pair[0]]),
+                               ("T2", "frontend-engineer", "doing", [], [pair[1]]), mode="parallel", phase="build")
+                    code, out = self.run_check()
+                    self.assertEqual(code, int(shared), out)
+                    self.assertEqual("are doing and both own" in out, shared, out)
+
+    def test_finished_tasks_may_own_the_same_file_in_turn(self):
+        self.tasks(("T1", "backend-engineer", "done", [], ["a.js"]), ("T2", "frontend-engineer", "doing", [], ["a.js"]),
+                   mode="parallel", phase="build")
+        self.assertValid()
+
+    def test_reviewers_own_nothing(self):
+        for role in ("code-reviewer", "security-engineer"):
+            self.tasks(("T1", role, "todo", [], ["src/a.js"]))
+            self.assertProblem(f"{role} only reports, but owns files")
+
+    def test_missing_checks_are_a_note(self):
+        self.tasks(("T1", "backend-engineer", "done", [], ["a.js"]))
+        out = self.assertValid()
+        self.assertIn("NOTE  ", out)
+        self.assertIn("no qa-engineer or code-reviewer task: check that decisions.md records it", out)
+        self.tasks(("T1", "backend-engineer", "done", [], ["a.js"]), ("T2", "qa-engineer", "todo", ["T1"], []))
+        self.assertIn("no code-reviewer task", self.assertValid())
+        self.tasks(("T1", "backend-engineer", "doing", [], ["a.js"]))
+        self.assertNotIn("NOTE", self.assertValid())
+
+    def test_schema_must_be_the_number_1(self):
+        for value in (True, 1.0, "1"):
+            self.state["schema"] = value
+            self.assertProblem("schema is")
+
+    def test_a_wrong_type_in_any_field_is_a_problem(self):
+        self.tasks(("T1", "backend-engineer", "done", [], ["a.js"]), ("T2", "qa-engineer", "todo", ["T1"], ["t.js"]),
+                   ("T3", "code-reviewer", "todo", ["T2"], []))
+        good = copy.deepcopy(self.state)
+        self.assertValid()
+        places = [([], f) for f in good] + [(["approvals"], f) for f in good["approvals"]]
+        places += [(["tasks", 1], f) for f in good["tasks"][1]]
+        places += [(["tasks", 1, "depends_on"], 0), (["tasks", 1, "owns"], 0), (["tasks"], 1)]
+        for path, field in places:
+            for value in (None, True, 3, 1.5, "", "x", "\ud800", [], ["x"], [[]], {}, {"x": 1}):
+                if (field in ("owns", "depends_on") and value in ([], ["x"])) or (path[-1:] == ["owns"] and value in ("x", "\ud800")):
+                    continue  # The right type.
+                if (field == "tasks" and value == []) or (field == "attempts" and value == 3):
+                    continue
+                with self.subTest(path=path, field=field, value=value):
+                    self.state = copy.deepcopy(good)
+                    target = self.state
+                    for step in path:
+                        target = target[step]
+                    target[field] = value
+                    code, out = self.run_check()
+                    self.assertEqual(code, 1, out)
+
+    def test_a_handoff_that_is_not_text(self):
+        self.run_check()
+        (Path(self.tmp.name) / ".team/handoffs/T2-qa-engineer.md").write_bytes(b"\xff\xfe")
+        self.assertProblem("T2-qa-engineer.md: cannot be read")
+
+    def test_every_state_we_ship_is_valid(self):
+        root = SKILL.parent.parent
+        found = [*root.glob("examples/*/.team"), *root.glob("evals/fixtures/*/change/.team")]
+        self.assertGreaterEqual(len(found), 8)
+        for team in found:
+            run = subprocess.run([sys.executable, str(SCRIPT), str(team.parent)], capture_output=True, text=True)
+            # `resume` was left halfway by a version that had no snapshots yet. That is its one problem.
+            expected = ["PROBLEM  task T3: is doing without 'before', so its changes cannot be told apart",
+                        "1 problem(s) found"] if team.parent.parent.name == "resume" else ["OK: state and handoffs are valid"]
+            self.assertEqual(run.stdout.splitlines(), expected, team)
+
 
 if __name__ == "__main__":
     unittest.main()

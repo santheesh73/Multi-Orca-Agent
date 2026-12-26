@@ -109,7 +109,7 @@ python3 <skill folder>/scripts/check_team.py <project folder>
 ## When not to use it
 
 When you only want working code, ask your agent directly, also for something large. In
-[our comparison](../evals/RESULTS.md) the team scored the same on small, clear tasks and cost 4 to 50 times as much. On three larger tasks it did not
+[our comparison](../evals/RESULTS.md) the team scored the same on small, clear tasks and cost 4 to 38 times as much. On three larger tasks it did not
 score better either, for 7 to 14 times the cost. Version 1.2 costs less, 2.5 to 10 times, with the
 same scores as asking directly.
 

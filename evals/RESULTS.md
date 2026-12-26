@@ -1,5 +1,42 @@
 # Results
 
+# v1.3.1
+
+Run on 2026-12-26 in Claude Code only, with the runners' default model, a mid-size one. **One run each is
+weak evidence.** No comparison with using no skill was made, so what we know about that has not changed.
+
+| Test | Version | Result | Cost |
+|---|---|---|---|
+| `metrics` | 79d206a | 13/13 | $0.31 |
+| `assistant` | 79d206a | 19/19 | $0.29 |
+| `mobile` | 79d206a | 16/16 | $0.31 |
+| `bug`, separate agents | 79d206a | 12/12 | $0.79 |
+| `release`, separate agents | 79d206a | **14/15** | $1.33 |
+| `release`, again | fcda1fe | **14/15**, another check | $0.92 |
+| `studio`, separate agents | fcda1fe | **12/14** | $1.41 |
+| `overlap`, separate agents | fcda1fe | 17/17 | $0.95 |
+| `parallel`, separate agents, not killed | fcda1fe | 17/17, but see below | $0.90 |
+| `parallel`, again | 6245bbc | 17/17 | $0.90 |
+| Routing: 41 requests, one pass | fcda1fe | Tuned 11/11, held-out 30/30 | $3.11 |
+
+- **`release`, first run: a real fault, fixed.** The sre planned to watch the live service for 30 minutes. The
+  session ended before that, twice, so the skill fell back to Solo mode, which the check does not accept.
+  The sre now checks for two minutes and leaves a longer watch to the user (fcda1fe). The second run did that.
+- **`release`, second run: a check that is too literal.** It looks for the text `envs/live/current` in the release
+  plan. The plan did have the exact way back, written as `envs/$E/current` with `E=live`. We changed neither
+  the check nor the result.
+- **`studio`: Subagent mode was not tested on a new app.** The session could see its $3 test budget, chose Mixed
+  mode to save money, and wrote that down. The same happened in v1.0. The 12 checks that passed include all those of the app. It
+  was not repeated, because the cap did not leave enough.
+- **`parallel`, first run: all checks passed, and still a real fault.** Agents retyped the snapshot commands from
+  memory. In the runs before the fix, 18 of 32 retyped blocks had lost the lines that keep secrets out of git. The
+  test projects hold no such files, so nothing leaked and no check noticed. The commands now run straight from the
+  skill's file (6245bbc). In the repeat, all nine snapshots did that.
+- In `metrics`, no snapshot was recorded for the two checks. The test does not look at that.
+
+Not tested: the other tests with the last change, a session killed in Parallel mode, a project in a subfolder
+or with an untracked `.env` with a model, macOS, Windows, Codex, Cursor and other models. All runs cost $11.23.
+
 # v1.3
 
 Run on 2026-12-25 in Claude Code only, with the runners' default model, a mid-size one.

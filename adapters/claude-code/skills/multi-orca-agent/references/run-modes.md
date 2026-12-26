@@ -39,7 +39,7 @@ of your plan or credits. Say 'solo' for the cheaper way."
    `git rev-parse HEAD`, or "no commits" if that fails because there are none yet. The
    snapshot works either way. List any files that `git status --short` already shows as
    changed: those edits are the user's, not the team's, and the snapshot keeps them
-   apart. Without git, write "no git".
+   apart. Without git, write "no git". Tell the user once what the snapshot left out.
 3. Add the tasks you know about to state.json. Checks are separate tasks: building,
    testing, reviewing and the security check each get their own id. QA depends on the
    build tasks it covers, the reviewer on QA, security on the reviewer. After the

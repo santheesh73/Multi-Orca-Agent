@@ -3,8 +3,30 @@
 There are no published releases. The version numbers mark steps in the work, and the `main` branch
 always has the newest one.
 
-## Since 1.3.0
+## 1.3.1 (2026-12-26)
 
+Fixes after an audit, and two more that the test runs led to: the sre's check and running the snapshot from
+the file. [Results](evals/RESULTS.md).
+
+- Fixed: when the project is a subfolder of a git repo, the scope check now sees changes in the whole
+  repo and compares the names correctly. So do the commands for Parallel mode, for putting a file
+  back and for unpacking the old code
+- Fixed: a snapshot could put an untracked `.env` or key file into git's object store. Files whose
+  name looks like a secret are now left out, and named to you once. **Snapshots from earlier versions may
+  still hold such a value** in your local `.git`. No branch points to it, so a normal push
+  does not send it. A secret in a file with an ordinary name is not recognised
+- The snapshot now runs straight from the skill's file. In our tests agents often retyped it shorter, and
+  lost the lines that keep secrets out
+- Fixed: a snapshot that failed looked like a success. Git repos inside the project no longer stop it.
+  They are named, because the scope check cannot see inside them
+- `check_team.py` finds more: skipped approvals that were needed, a job done before the ship approval,
+  tasks that wait for each other, two tasks at once, shared files in Parallel mode, and reviewers
+  that own files. It notes missing checks, and wrong types no longer crash it
+- After a live deploy, the sre checks for two minutes and leaves a longer watch to you. In a test it
+  watched for 30 minutes, which could not outlast the session
+- The plugin has a new version, so that people who installed it get the changes
+- The README says for each mode which version was last tested, and small tasks cost 4 to 38 times as much
+  as asking directly, not 4 to 50
 - Install steps for Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot CLI and OpenCode, and which
   of them were seen to find the skill. None has done work with it in our tests yet
 - The README lists what you need, and how to install for all projects, by hand, update and remove

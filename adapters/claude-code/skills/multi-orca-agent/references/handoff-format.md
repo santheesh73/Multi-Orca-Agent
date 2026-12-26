@@ -44,34 +44,68 @@ Task status:
 
 ## Snapshots and the scope check
 
-A snapshot records every file as it is now, committed or not. So what one task changed can
+A snapshot records every file of the repo as it is now, committed or not, also when the
+project is a subfolder of it. So what one task changed can
 be told apart from what was there before, even inside the same file. It adds no commit and
 leaves the branch, the staged files and the files themselves alone. Run this in the project
-folder, in bash. On Windows, use the Git Bash that comes with Git, not PowerShell:
+folder, with the absolute path of this file:
+
+`bash -c "$(sed -n '/^($/,/^)$/p' '<this file>')"`
+
+It runs the block below. Do not retype, shorten or replace the block, also not when you think that
+there are no secrets: a shorter one has put them into git. On Windows, use the Git Bash that comes
+with Git, not PowerShell.
 
 ```bash
-d=$(mktemp -d) && {
-  cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
-  GIT_INDEX_FILE="$d/index" git add -A . &&
-  GIT_INDEX_FILE="$d/index" git rm -rqf --cached --ignore-unmatch .team &&
-  GIT_INDEX_FILE="$d/index" git write-tree
-  rm -r "$d"
-}
+(
+  d=$(mktemp -d) || exit 1
+  trap 'rm -r "$d"' EXIT
+  index=$(git rev-parse --git-path index) || exit 1
+  [ ! -e "$index" ] || cp "$index" "$d/index" || exit 1
+  export GIT_INDEX_FILE="$d/index"
+  git add -u &&
+  git ls-files -o --exclude-standard :/ > "$d/untracked" &&
+  awk '!/\.env\.(example|sample|template)"?$/ && tolower($0) ~ \
+    /(\/|\.(env|pem|key|p12|pfx|jks|keystore)|\.env\.[^\/]*|(^|[\/"])(\.(envrc|netrc|npmrc)|credentials\.json|id_(rsa|dsa|ecdsa|ed25519)))"?$/ {
+    print "left out: " $0 > "/dev/stderr"; next } 1' "$d/untracked" > "$d/new" &&
+  git update-index --add --stdin < "$d/new" &&
+  git ls-files -s :/ > "$d/all" &&
+  awk -F '\t' '/^160000/ { print "left out: inside " $2 }' "$d/all" >&2 &&
+  git rm -rqf --cached --ignore-unmatch .team &&
+  git write-tree
+)
 ```
 
-It prints an id. If it prints an error instead, there is no snapshot: solve that first. Files that git ignores are not in it. To see what changed since an
-earlier snapshot or commit, new files included, take a new one and compare:
+It prints an id. If it fails, it prints none and there is no snapshot: solve that first.
+
+**What it cannot see.** It names what it left out as `left out:`. Tell the user once, by name
+only, that the scope check does not see changes to these, and carry on:
+
+- Untracked files whose name looks like a secret, such as `.env` or `*.pem`, because git would
+  keep a copy of the value. Advise the user to add them to `.gitignore`, but do not edit it
+  without asking.
+- Git repos inside this one: a name that ends in `/`, or `inside <submodule>`. If a task has to
+  change files in one, stop and ask whether to run that work as a job in that repo instead.
+
+Files that git ignores are not in it either, and are not named.
+
+To see what changed since an earlier snapshot or commit, new files included, take a new one and
+compare:
 
 ```bash
-git diff --no-renames <earlier id> <new id> -- . ':(exclude).team'
+git diff --no-renames <earlier id> <new id> -- :/ ':(exclude).team'
 ```
 
 **The scope check**, the same in every mode: add `--name-only` and compare the task's
 `before` with a snapshot taken after its work. Every file listed must be in `owns`. What
 was already changed before the task is not the task's.
 
-To put a file back, use `git show <before>:<path> > <path>`. `git checkout` and
-`git restore` would also throw away what the user had changed in it.
+The names start at the top of the repo, and `owns` starts at the project folder. If
+`git rev-parse --show-prefix` prints something there, such as `pkg/`, put it in front of each
+path in `owns` before you compare. A file outside the project is always outside `owns`.
+
+To put a file back, use `git show <before>:"./<path>" > "<path>"` in the project folder.
+`git checkout` and `git restore` would also throw away what the user had changed in it.
 
 Without git, list the files with
 `find . -type f -newer .team/state.json -not -path './.team/*'` before you save state.json
