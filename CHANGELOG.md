@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-26)
+
+The first release. It includes everything below: the earlier versions were steps on the way and were
+not released by themselves.
 
 - **The skill starts only when you ask for it**: by name, for a team or a role, for a plan to approve,
   for separate checks or a record, or to carry on with a `.team/` folder. Before, it started for
@@ -11,7 +14,7 @@
 - Two harder tasks in the comparison with using no skill, `rooms` and `stock`. The model
   passed every check of both without the skill, in three runs each
 
-## 1.2.0 (unreleased)
+## 1.2.0 (not released separately)
 
 - A feature that a document in the project already describes is a small job, without a product
   manager and an architect. A change to the database or a new screen still makes it a medium one
@@ -28,7 +31,7 @@
   does not count by itself
 - Six new routing requests for features that a document describes
 
-## 1.1.0 (unreleased)
+## 1.1.0 (not released separately)
 
 - A clear small feature is now a small job: engineer, QA and reviewer in one session, without
   stopping for a plan. A gap with a normal default is filled and named at the end
@@ -54,7 +57,7 @@
 - Fixed: nobody split the work when there was no architect or scrum master
 - Fixed: without a temporary folder, a snapshot could write a file outside the project
 
-## 1.0.0 (unreleased)
+## 1.0.0 (not released separately)
 
 - A guide, three examples from our own tests, and issue and pull request templates
 - A comparison with using no skill: four tasks with hidden checks, the same model and the
@@ -64,7 +67,7 @@
 - Fixed: a design could change what an existing function does without a need
 - Fixed: a review could send work back over input far larger than anyone would use
 
-## 0.4.0 (unreleased)
+## 0.4.0 (not released separately)
 
 Tested with a model as part of 1.0.0.
 
@@ -75,7 +78,7 @@ Tested with a model as part of 1.0.0.
 - New tests: one project per new role with hidden checks, running a project test through the
   plugin, and unseen routing requests
 
-## 0.3.0 (unreleased)
+## 0.3.0 (not released separately)
 
 - Parallel mode: engineers build at the same time, each in its own copy of the project, if
   the user says yes. Nothing is committed for the user
@@ -90,7 +93,7 @@ Tested with a model as part of 1.0.0.
 - New tests: two engineers at once, two tasks that share a file, a session killed during the
   build, a practice release, and unseen routing requests
 
-## 0.2.0 (unreleased)
+## 0.2.0 (not released separately)
 
 - Subagent mode: each task goes to a fresh agent, one at a time. Used for Medium and Large
   jobs when the tool can start separate agents, with Solo mode as the fallback
@@ -101,7 +104,7 @@ Tested with a model as part of 1.0.0.
   unseen routing and auto-start requests
 - Fixed: the project test runner counted some costs twice
 
-## 0.1.0 (unreleased)
+## 0.1.0 (not released separately)
 
 First version.
 
