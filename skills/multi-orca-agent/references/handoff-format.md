@@ -63,7 +63,7 @@ with Git, not PowerShell.
   index=$(git rev-parse --git-path index) || exit 1
   [ ! -e "$index" ] || cp "$index" "$d/index" || exit 1
   export GIT_INDEX_FILE="$d/index"
-  git add -u :/ &&
+  git add -u &&
   git ls-files -o --exclude-standard :/ > "$d/untracked" &&
   awk '!/\.env\.(example|sample|template)"?$/ && tolower($0) ~ \
     /(\/|\.(env|pem|key|p12|pfx|jks|keystore)|\.env\.[^\/]*|(^|[\/"])(\.(envrc|netrc|npmrc)|credentials\.json|id_(rsa|dsa|ecdsa|ed25519)))"?$/ {
