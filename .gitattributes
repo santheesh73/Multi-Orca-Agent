@@ -1,0 +1,3 @@
+# Only for GitHub's language label: leave out the practice projects and the example apps.
+evals/fixtures/** linguist-vendored
+examples/** linguist-documentation
