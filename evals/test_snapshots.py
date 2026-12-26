@@ -2,14 +2,20 @@
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent / "skills" / "multi-orca-agent"
 TEXT = (SKILL / "references" / "handoff-format.md").read_text(encoding="utf-8")
 TAKE, COMPARE = re.findall(r"```bash\n(.*?)```", TEXT.partition("## Snapshots")[2], re.S)[:2]
+# On Windows, plain "bash" starts another program than the bash that comes with Git.
+BASH, SH = shutil.which("bash") or "bash", shutil.which("sh") or "sh"
+# Git for Windows changes line ends. Leave that on, but without its warnings, which the tests do not expect.
+os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.safecrlf", GIT_CONFIG_VALUE_0="false")
 
 
 class Snapshots(unittest.TestCase):
@@ -22,7 +28,7 @@ class Snapshots(unittest.TestCase):
         self.sh("git init -q -b main")
 
     def sh(self, command):
-        run = subprocess.run(["sh", "-c", command], cwd=self.repo, capture_output=True, text=True)
+        run = subprocess.run([SH, "-c", command], cwd=self.repo, capture_output=True, text=True)
         self.assertEqual((run.returncode, run.stderr), (0, ""), command)
         return run.stdout.strip()
 
@@ -60,14 +66,33 @@ class Snapshots(unittest.TestCase):
 
     def test_nothing_is_written_elsewhere_without_a_temp_folder(self):
         # A git that only notes that it was called: the real one would write to /index.
-        self.write("bin/git", '#!/bin/sh\necho called >> "$CALLS"\n')
-        (self.repo / "bin/git").chmod(0o755)
+        self.write("bin/git", "")
+        (self.repo / "bin/git").write_bytes(b'#!/bin/sh\necho called >> "$CALLS"\n')
+        # On macOS, mktemp does not fail for a wrong TMPDIR: it uses the user's own folder.
+        (self.repo / "bin/mktemp").write_bytes(b"#!/bin/sh\nexit 1\n")
+        for name in ("git", "mktemp"):
+            (self.repo / "bin" / name).chmod(0o755)
         calls = self.repo / "calls"
-        run = subprocess.run(["sh", "-c", TAKE], cwd=self.repo, capture_output=True, text=True, env={
-            **os.environ, "TMPDIR": "/no/such/folder", "CALLS": str(calls), "PATH": f"{self.repo}/bin:{os.environ['PATH']}"})
+        run = subprocess.run([SH, "-c", TAKE], cwd=self.repo, capture_output=True, text=True, env={
+            **os.environ, "CALLS": calls.as_posix(),
+            "PATH": f"{self.repo / 'bin'}{os.pathsep}{os.environ['PATH']}"})
         self.assertNotEqual(run.returncode, 0)
         self.assertEqual(run.stdout, "")
         self.assertFalse(calls.exists())
+
+    def test_an_edit_right_after_a_git_command_is_seen(self):
+        # Same size, same second as git's index. Git reads such a file again only if the copy of
+        # the index keeps its time. The fixed times and checkStat make that moment repeatable.
+        then = time.time() // 1 - 60
+        self.sh("git config core.checkStat minimal")
+        os.utime(self.repo / "src/a.js", (then, then))
+        self.commit()
+        if (self.repo / ".git/index").exists():
+            os.utime(self.repo / ".git/index", (then, then))
+        before = self.sh(TAKE)
+        self.write("src/a.js", "two\n")
+        os.utime(self.repo / "src/a.js", (then, then))
+        self.assertEqual(self.changed(before, self.sh(TAKE)), ["src/a.js"])
 
     def test_a_moved_file_shows_both_names(self):
         self.commit()
@@ -119,7 +144,7 @@ class NoCommits(Snapshots):
         qa = (SKILL / "references" / "role-qa-engineer.md").read_text(encoding="utf-8")
         command = re.search(r"`(git archive [^`]*)`", qa).group(1)
         with tempfile.TemporaryDirectory() as old:
-            self.sh(command.replace("<starting point>", before).replace("<temp folder>", old))
+            self.sh(command.replace("<starting point>", before).replace("<temp folder>", Path(old).as_posix()))
             self.assertEqual((Path(old) / "src/a.js").read_text(), "one\n")
 
 
@@ -143,7 +168,7 @@ class Subfolder(unittest.TestCase):
         self.before = self.sh(TAKE)
 
     def sh(self, command, cwd=None):
-        run = subprocess.run(["bash", "-c", command], cwd=cwd or self.project, capture_output=True, text=True)
+        run = subprocess.run([BASH, "-c", command], cwd=cwd or self.project, capture_output=True, text=True)
         self.assertEqual((run.returncode, run.stderr), (0, ""), command)
         return run.stdout.strip()
 
@@ -185,7 +210,7 @@ class Subfolder(unittest.TestCase):
         self.assertIn("in the top folder of the repo (`git rev-parse --show-toplevel`)", qa)
         self.copies.mkdir()
         command = re.search(r"`(git archive [^`]*)`", qa).group(1)
-        self.sh(command.replace("<starting point>", self.before).replace("<temp folder>", str(self.copies)), cwd=self.top)
+        self.sh(command.replace("<starting point>", self.before).replace("<temp folder>", self.copies.as_posix()), cwd=self.top)
         self.assertEqual((self.copies / "my pkg/p.js").read_text(), "one\n")
         self.assertEqual((self.copies / "lib/shared.js").read_text(), "one\n")
 
@@ -195,8 +220,8 @@ class Subfolder(unittest.TestCase):
         if not self.commits:
             make = make.replace("-p HEAD ", "")
         self.copies.mkdir()
-        make = make.replace("$(mktemp -d)", f"'{self.copies}'").replace("<before>", self.before)
-        subprocess.run(["bash", "-c", make], cwd=self.project, check=True, capture_output=True)
+        make = make.replace("$(mktemp -d)", f"'{self.copies.as_posix()}'").replace("<before>", self.before)
+        subprocess.run([BASH, "-c", make], cwd=self.project, check=True, capture_output=True)
         copy = self.copies / "T3" / "my pkg"
         (copy / "p.js").write_text("from the copy\n")
         (copy / "new.bin").write_bytes(bytes(range(256)))
@@ -205,7 +230,7 @@ class Subfolder(unittest.TestCase):
         look = "git -C .. status --porcelain | grep -v 'my pkg\\|lib' ; git diff --cached; git for-each-ref"
         looked = self.sh(look)
         bring = bring.replace("<before>", self.before).replace("<after>", after)
-        names = self.sh(f"copies='{self.copies}'\n" + bring).splitlines()
+        names = self.sh(f"copies='{self.copies.as_posix()}'\n" + bring).splitlines()
         self.assertEqual(names, ["lib/shared.js", "my pkg/new.bin", "my pkg/p.js"])
         self.assertEqual((self.project / "p.js").read_text(), "from the copy\n")
         self.assertEqual((self.project / "new.bin").read_bytes(), bytes(range(256)))
@@ -230,8 +255,8 @@ class Throwaway(unittest.TestCase):
         self.sh("git init -q -b main && git add -A && " + COMMIT)
 
     def run_in(self, command, cwd=None):
-        return subprocess.run(["bash", "-c", command], cwd=cwd or self.repo, capture_output=True, text=True,
-                              env={**os.environ, "TMPDIR": str(self.tmp)})
+        return subprocess.run([BASH, "-c", command], cwd=cwd or self.repo, capture_output=True, text=True,
+                              env={**os.environ, "TMPDIR": self.tmp.as_posix()})
 
     def sh(self, command, cwd=None):
         run = self.run_in(command, cwd)
@@ -279,7 +304,7 @@ class Secrets(Throwaway):
     def test_it_runs_from_the_file_without_retyping(self):
         # In model runs, more than half of the retyped blocks had lost the lines that keep secrets out.
         command = re.search(r"`(bash -c [^`]*)`", TEXT).group(1)
-        run = self.run_in(command.replace("<this file>", str(SKILL / "references" / "handoff-format.md")))
+        run = self.run_in(command.replace("<this file>", (SKILL / "references" / "handoff-format.md").as_posix()))
         self.assertEqual((run.returncode, run.stdout.strip()), (0, self.sh(TAKE)), run.stderr)
         self.assertIn("left out: .env\n", run.stderr)
         self.assertEqual(self.stored(), "0")
@@ -300,9 +325,9 @@ class Secrets(Throwaway):
         make = re.sub("^   ", "", re.search(r"```bash\n(.*?)```", text, re.S).group(1), flags=re.M)
         copies = self.tmp / "copies"
         copies.mkdir()
-        self.sh(make.replace("$(mktemp -d)", f"'{copies}'").replace("<before>", self.sh(TAKE)))
+        self.sh(make.replace("$(mktemp -d)", f"'{copies.as_posix()}'").replace("<before>", self.sh(TAKE)))
         self.assertTrue((copies / "T3/src/a.js").is_file())
-        self.assertEqual(self.sh(f"grep -r {self.value} '{copies}' || true"), "")
+        self.assertEqual(self.sh(f"grep -r {self.value} '{copies.as_posix()}' || true"), "")
 
 
 class Failures(Throwaway):
@@ -321,9 +346,9 @@ class Failures(Throwaway):
             with self.subTest(step=step):
                 fake = self.tmp.parent / "bin" / "git"
                 fake.parent.mkdir(exist_ok=True)
-                fake.write_text(f'#!/bin/sh\n[ "$1" = {step} ] && exit 1\nexec {real} "$@"\n')
+                fake.write_bytes(f'#!/bin/sh\n[ "$1" = {step} ] && exit 1\nexec {real} "$@"\n'.encode())
                 fake.chmod(0o755)
-                run = self.run_in(f'PATH="{fake.parent}:$PATH"\n{TAKE}')
+                run = self.run_in(f'PATH="$(cd "{fake.parent.as_posix()}" && pwd):$PATH"\n{TAKE}')
                 self.assertNotEqual(run.returncode, 0)
                 self.assertEqual(run.stdout, "")
                 self.assertEqual(list(self.tmp.iterdir()), [])

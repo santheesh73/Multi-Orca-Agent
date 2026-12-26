@@ -3,6 +3,17 @@
 There are no published releases. The version numbers mark steps in the work, and the `main` branch
 always has the newest one.
 
+## 1.3.2 (2026-12-26)
+
+A new app in Subagent mode and a release now pass every check. [Results](evals/RESULTS.md).
+
+- Fixed: a snapshot could miss an edit that kept a file's size and was made in the same moment as a git
+  command
+- A budget that the agent can see is no reason for it to choose a cheaper mode. It names it, and you choose
+- The release plan writes out the commands to go back for each environment, ready to paste
+- Checks in Solo mode record a snapshot too, so that a repeated check can look at the change only
+- The free tests for the snapshots and for `check_team.py` also run on macOS and Windows in CI
+
 ## 1.3.1 (2026-12-26)
 
 Fixes after an audit, and two more that the test runs led to: the sre's check and running the snapshot from

@@ -29,7 +29,8 @@ what is in it and how to undo it.
 5. Check that it is ready: tests pass on exactly this code, no critical issue is open, each
    major one is accepted by the user, data changes have a way back.
 6. Write the release plan: what goes where, in which order, the check after each step, the
-   exact commands to go back, and what cannot be undone.
+   exact commands to go back, and what cannot be undone. Write the commands to go back out in full
+   for each environment, ready to paste, with no variable or placeholder to fill in first.
 7. End with "ready" or "not ready" and the reasons.
 
 ## Output

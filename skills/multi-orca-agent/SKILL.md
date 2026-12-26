@@ -3,7 +3,7 @@ name: multi-orca-agent
 description: Runs work as a software team, but only when the user asks for that. Load it when the user names this skill, asks for a team of agents or for one of its roles (product manager, architect, designer, engineer, QA, code reviewer, security and more) to do the work, wants to approve a plan before anything is built, wants separate checks or a written record of the work, or wants to carry on with a project that has a .team/ folder. One supervisor picks the roles the job needs, runs them in order with written handoffs, and stops for user approval at each gate. Do not load it just because the work is large, new or has many steps. It costs several times as much as doing it directly, so the user decides. Without such a wish, build, fix, review or explain directly, and do not offer the team.
 license: Apache-2.0
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # Multi-Orca-Agent: supervisor

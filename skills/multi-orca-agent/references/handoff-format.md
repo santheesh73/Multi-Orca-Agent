@@ -61,7 +61,7 @@ with Git, not PowerShell.
   d=$(mktemp -d) || exit 1
   trap 'rm -r "$d"' EXIT
   index=$(git rev-parse --git-path index) || exit 1
-  [ ! -e "$index" ] || cp "$index" "$d/index" || exit 1
+  [ ! -e "$index" ] || cp -p "$index" "$d/index" || exit 1
   export GIT_INDEX_FILE="$d/index"
   git add -u &&
   git ls-files -o --exclude-standard :/ > "$d/untracked" &&
