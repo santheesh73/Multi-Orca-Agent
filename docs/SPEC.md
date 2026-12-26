@@ -430,3 +430,8 @@ Where these differ from the text above, they win:
    not see changes to them. The user is told once, by name.
 3. A git repo inside the project does not stop the job. It is named, and the scope check does not see
    inside it. Work inside it is a job of its own, if the user agrees.
+
+## 2026-12-26: v1.3.2
+
+A budget or limit that the supervisor can see does not change the mode by itself. It names the limit, and the
+user chooses.

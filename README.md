@@ -118,7 +118,7 @@ real results with their plans and handoffs.
 
 ## Status
 
-This is v1.3.1, with all 19 roles.
+This is v1.3.2, with all 19 roles.
 
 **It has not made better code than asking directly** ([the numbers](evals/RESULTS.md)):
 
@@ -143,7 +143,7 @@ requirements, very large projects or weaker models is not known.
 | Subagent | A fresh agent per task, one at a time | Large jobs | v1.3.1, on small and medium jobs. A new app: v0.2 |
 | Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes | v1.3.1 |
 
-These are mostly single runs, so weak evidence. In v1.3.1, releases passed 14 of 15 checks twice and a new
+No model has tested the last changes, in v1.3.2. These are mostly single runs, so weak evidence. In v1.3.1, releases passed 14 of 15 checks twice and a new
 app 12 of 14, [for these reasons](evals/RESULTS.md). Mobile, AI and usage report jobs passed all checks.
 
 Say "solo" or "use separate agents" to choose yourself. In our tests, separate agents

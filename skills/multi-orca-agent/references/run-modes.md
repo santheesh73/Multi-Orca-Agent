@@ -21,6 +21,10 @@ All modes write the same files, so a project can change mode between two tasks.
    `subagent` for a Large one.
 5. Otherwise: `solo`.
 
+A budget or limit that you can see is no reason to choose a cheaper mode yourself. Name it when
+you tell the user the mode, and let them choose. If the session ends early, the files let the next
+one carry on.
+
 `parallel` is never chosen for the user. Offer it with the design, as the parallel mode
 file says, and switch to it only for the build phase. Back in the verify phase, use
 `subagent`.
@@ -58,7 +62,7 @@ made from it gets a new name.
 Repeat until no task is left:
 
 1. **Pick.** Take the first `todo` task whose `depends_on` are all `done`. Take a snapshot
-   and write it in the task's `before`. Do that on a retry too, unless the last try failed
+   and write it in the task's `before`, for a check too: a repeated check needs it. Do that on a retry too, unless the last try failed
    its scope check: then keep the old one. Set the task to `doing`, and `phase` to that
    task's phase.
 2. **Switch role.** Say which role you are now taking. Read its file again, even if
