@@ -46,7 +46,8 @@ Task status:
 
 A snapshot records every file as it is now, committed or not. So what one task changed can
 be told apart from what was there before, even inside the same file. It adds no commit and
-leaves the branch, the staged files and the files themselves alone. In the project folder:
+leaves the branch, the staged files and the files themselves alone. Run this in the project
+folder, in bash. On Windows, use the Git Bash that comes with Git, not PowerShell:
 
 ```bash
 d=$(mktemp -d) && {
