@@ -106,6 +106,31 @@ If you have Python 3, this checks a project's `.team/` folder and changes nothin
 python3 <skill folder>/scripts/check_team.py <project folder>
 ```
 
+## Choosing the mode
+
+The team chooses a mode by the size of the job, and you can always say "solo" or "use separate
+agents". In our tests, separate agents used two to five times as much as Solo for the same job.
+Parallel saves time, not money, and only when there are several build tasks of about the same size.
+
+## Other tools
+
+| Tool | Finds the skill | Work done with it |
+|---|---|---|
+| Claude Code | Yes | Tested. See [the results](../evals/RESULTS.md) |
+| Codex | Yes, CLI 0.180.0 | Untested |
+| Gemini CLI | Yes, 0.74.1 | Untested |
+| GitHub Copilot CLI | Yes, 1.0.129 | Untested |
+| OpenCode | Yes, 1.19.6 | Untested |
+| Antigravity | Not checked. The installer uses `.agents/skills/` | Untested |
+| Cursor | Not checked. The installer uses `.agents/skills/` | Untested |
+
+"Finds the skill" means that the tool lists it, not that it follows it well. The skill uses only files,
+git and a shell, so other tools that read Agent Skills may work too. If a tool cannot start separate
+agents, the team works in Solo mode. To test a tool, follow [TESTING.md](../TESTING.md).
+
+By default Codex tells its model only the names of skills, not what they are for. So name the skill there,
+also to carry on: `$multi-orca-agent carry on with this project`.
+
 ## When not to use it
 
 When you only want working code, ask your agent directly, also for something large. In

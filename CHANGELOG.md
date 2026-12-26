@@ -3,6 +3,11 @@
 There are no published releases. The version numbers mark steps in the work, and the `main` branch
 always has the newest one.
 
+## Since 1.3.2
+
+- The README is shorter and has a diagram of the team. Details about modes and other tools moved to the
+  guide
+
 ## 1.3.2 (2026-12-26)
 
 A new app in Subagent mode and a release now pass every check. [Results](evals/RESULTS.md).
