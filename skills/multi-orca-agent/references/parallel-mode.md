@@ -17,8 +17,8 @@ All of these must hold. Otherwise run the tasks one at a time.
 - The contract and the schema are finished, and every task they come from is `done`.
 - At least two build tasks have all their `depends_on` done, and no file or glob appears in
   the `owns` of both. A manifest or lock file has one owner like any other file.
-- No task in the group needs a file that git ignores and that cannot be made again, such as
-  `.env`. Never copy such a file. Run that task on its own, in the project.
+- No task in the group needs or makes a file that the snapshot leaves out and that cannot be
+  made again, such as `.env`. Never copy such a file. Run that task on its own, in the project.
 
 If two tasks share a file only for a small change, such as one line in a list, give the file
 to one of them. Put the other's change in that task's brief, update `owns`, record it in
@@ -59,7 +59,7 @@ time unless the user says yes. Record the answer in decisions.md.
    their work. Build against the contract, and list in `open_issues` what you could not
    try without them.
    Port: <a different one for each task>, if you start a server.
-   Set up: ignored files are not in this copy. Run <install command> first, if there is one.
+   Set up: files that git ignores or that look like secrets are not in this copy. Run <install command> first, if there is one.
    ```
 
 4. **Wait until all of them have finished.** Then bring the work back, one task at a time.

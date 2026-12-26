@@ -53,15 +53,29 @@ folder, in bash. On Windows, use the Git Bash that comes with Git, not PowerShel
 ```bash
 d=$(mktemp -d) && {
   cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
-  GIT_INDEX_FILE="$d/index" git add -A :/ &&
+  GIT_INDEX_FILE="$d/index" git add -u :/ &&
+  GIT_INDEX_FILE="$d/index" git ls-files -o --exclude-standard :/ > "$d/untracked" &&
+  awk '/\.env\.(example|sample|template)"?$/ { print; next }
+    tolower($0) ~ /(\.(env|pem|key|p12|pfx|jks|keystore)|\.env\.[^\/]*|(^|[\/"])(\.envrc|\.netrc|\.npmrc|credentials\.json|id_(rsa|dsa|ecdsa|ed25519)))"?$/ {
+      print "left out: " $0 > "/dev/stderr"; next }
+    { print }' "$d/untracked" > "$d/new" &&
+  GIT_INDEX_FILE="$d/index" git update-index --add --stdin < "$d/new" &&
   GIT_INDEX_FILE="$d/index" git rm -rqf --cached --ignore-unmatch .team &&
   GIT_INDEX_FILE="$d/index" git write-tree
   rm -r "$d"
 }
 ```
 
-It prints an id. If it prints an error instead, there is no snapshot: solve that first. Files that git ignores are not in it. To see what changed since an
-earlier snapshot or commit, new files included, take a new one and compare:
+It prints an id. If it prints an error instead, there is no snapshot: solve that first.
+
+**What it cannot see.** Files that git ignores are not in it. Neither are untracked files whose
+name looks like a secret, such as `.env` or `*.pem`, because git would keep a copy of the value. It
+names those as `left out:`. The scope check does not see changes to any of these. Tell the
+user once which files were left out, by name only, and advise them to add them to `.gitignore`. Do
+not edit it without asking, and carry on.
+
+To see what changed since an earlier snapshot or commit, new files included, take a new one and
+compare:
 
 ```bash
 git diff --no-renames <earlier id> <new id> -- :/ ':(exclude).team'

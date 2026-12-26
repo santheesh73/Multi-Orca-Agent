@@ -1,6 +1,7 @@
 """Run the snapshot commands from handoff-format.md, as written, in real repos. Needs git."""
 import os
 import re
+import secrets
 import subprocess
 import tempfile
 import unittest
@@ -214,6 +215,86 @@ class Subfolder(unittest.TestCase):
 
 class SubfolderNoCommits(Subfolder):
     commits = False
+
+
+class Throwaway(unittest.TestCase):
+    """A repo with one commit and a project in it. Shared by the tests below."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name) / "tmp"
+        self.tmp.mkdir()
+        self.repo = Path(tmp.name) / "repo"
+        self.write("src/a.js", "one\n")
+        self.sh("git init -q -b main && git add -A && " + COMMIT)
+
+    def run_in(self, command, cwd=None):
+        return subprocess.run(["bash", "-c", command], cwd=cwd or self.repo, capture_output=True, text=True,
+                              env={**os.environ, "TMPDIR": str(self.tmp)})
+
+    def sh(self, command, cwd=None):
+        run = self.run_in(command, cwd)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return run.stdout.strip()
+
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def names(self, snapshot):
+        return self.sh(f"git ls-tree -r --name-only {snapshot}").splitlines()
+
+
+COMMIT = "git -c user.name=T -c user.email=t@example.com -c commit.gpgsign=false commit -qm start"
+
+
+class Secrets(Throwaway):
+    LEFT_OUT = [".env", ".env.local", "config/prod.env", "certs/site.pem", "deep/er/server.KEY", "id_ed25519",
+                "my app/.env"]
+
+    def setUp(self):
+        super().setUp()
+        self.value = secrets.token_hex(20)  # Made here, so that no secret is ever committed.
+        for name in self.LEFT_OUT:
+            self.write(name, f"{name} {self.value}\n")
+
+    def stored(self):
+        """Every object in the store, also those that nothing points to."""
+        return self.sh("git cat-file --batch-all-objects --batch | grep -ac " + self.value + " || true")
+
+    def test_the_value_never_reaches_git(self):
+        self.write(".env.example", "KEY=\n")
+        self.write("src/keys.js", "code\n")
+        self.write("src/monkey", "code\n")
+        run = self.run_in(TAKE)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(self.stored(), "0")
+        self.assertEqual(self.names(run.stdout.strip()), [".env.example", "src/a.js", "src/keys.js", "src/monkey"])
+        for name in self.LEFT_OUT:
+            self.assertIn("left out: " + name + "\n", run.stderr)
+        self.assertNotIn(self.value, run.stderr)
+
+    def test_a_file_that_git_tracks_is_still_compared(self):
+        self.write("test/fake.pem", "one\n")
+        self.sh("git add test/fake.pem && " + COMMIT)
+        before = self.sh(TAKE)
+        self.write("test/fake.pem", "two\n")
+        self.assertEqual(self.sh(f"git diff --name-only {before} $({TAKE})"), "test/fake.pem")
+
+    def test_ignored_files_are_not_mentioned(self):
+        self.write(".gitignore", "".join(f"{name}\n" for name in self.LEFT_OUT))
+        self.assertEqual(self.run_in(TAKE).stderr, "")
+
+    def test_a_parallel_copy_does_not_have_it(self):
+        text = (SKILL / "references" / "parallel-mode.md").read_text(encoding="utf-8")
+        make = re.sub("^   ", "", re.search(r"```bash\n(.*?)```", text, re.S).group(1), flags=re.M)
+        copies = self.tmp / "copies"
+        copies.mkdir()
+        self.sh(make.replace("$(mktemp -d)", f"'{copies}'").replace("<before>", self.sh(TAKE)))
+        self.assertTrue((copies / "T3/src/a.js").is_file())
+        self.assertEqual(self.sh(f"grep -r {self.value} '{copies}' || true"), "")
 
 
 class OneRule(unittest.TestCase):
