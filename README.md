@@ -140,7 +140,7 @@ requirements, very large projects or weaker models is not known.
 |---|---|---|---|
 | Solo | One agent takes each role in turn | Small jobs, and tools that cannot start separate agents | v1.3.1 |
 | Mixed | One agent plans and builds, a fresh agent does each check | Medium jobs | v1.3.1, on a new app. Medium jobs: v1.2 |
-| Subagent | A fresh agent per task, one at a time | Large jobs | v1.3.1, on small jobs. A new app: v0.2 |
+| Subagent | A fresh agent per task, one at a time | Large jobs | v1.3.1, on small and medium jobs. A new app: v0.2 |
 | Parallel | Engineers build at the same time, each in its own copy | The build step, only if you say yes | v1.3.1 |
 
 These are mostly single runs, so weak evidence. In v1.3.1, releases passed 14 of 15 checks twice and a new

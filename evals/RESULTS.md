@@ -32,6 +32,7 @@ weak evidence.** No comparison with using no skill was made, so what we know abo
   memory. In the runs before the fix, 18 of 32 retyped blocks had lost the lines that keep secrets out of git. The
   test projects hold no such files, so nothing leaked and no check noticed. The commands now run straight from the
   skill's file (6245bbc). In the repeat, all nine snapshots did that.
+- In `metrics`, no snapshot was recorded for the two checks. The test does not look at that.
 
 Not tested: the other tests with the last change, a session killed in Parallel mode, a project in a subfolder
 or with an untracked `.env` with a model, macOS, Windows, Codex, Cursor and other models. All runs cost $11.23.
